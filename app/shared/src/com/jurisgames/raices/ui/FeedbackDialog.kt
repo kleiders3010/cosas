@@ -157,7 +157,7 @@ fun FeedbackDialog(node: KtNode, onSent: () -> Unit, onClose: () -> Unit) {
                     Checkbox(include, null)
                     Text(tr("Include technical details"))
                 }
-                Text(tr("Sync state, relays, storage sizes, app version and system. Never your recipes, lists or names."), style = MaterialTheme.typography.bodySmall)
+                Text(tr("Sync state, relays, storage sizes, app version and system. Never your tree, its people or names."), style = MaterialTheme.typography.bodySmall)
                 TextButton(onClick = { preview = !preview }, modifier = Modifier.testTag("feedbackSee")) {
                     Text(if (preview) tr("Hide what's sent") else tr("See what's sent"))
                 }

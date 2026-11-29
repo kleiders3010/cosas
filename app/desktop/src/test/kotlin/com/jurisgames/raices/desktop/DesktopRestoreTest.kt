@@ -31,7 +31,7 @@ class DesktopRestoreTest {
         val old = openIn(Files.createTempDirectory("kt-old").toFile())
         old.setDisplayName("Alex")
         val diary = old.createList(null, "Diary")
-        old.setRecipe(diary.id, null, com.jurisgames.raices.core.RecipeDraft("private note", 0, 0, "", "", emptyList(), "", ""))
+        old.setRelative(diary.id, null, com.jurisgames.raices.core.RelativeDraft("private note", "", "", "", "", "", "", false, ""))
         val file = File(Files.createTempDirectory("kt-bk").toFile(), "tasks.ktbackup")
         old.writeBackup(file.path)
         old.close()
@@ -44,20 +44,20 @@ class DesktopRestoreTest {
         rule.onNodeWithTag("restore").performClick()
         rule.waitUntil(20_000) { rule.onAllNodes(hasTestTag("list-Diary")).fetchSemanticsNodes().isNotEmpty() }
         check(rule.onAllNodes(hasTestTag("restoredInfo")).fetchSemanticsNodes().isNotEmpty())
-        // APP-RULE 273: Restore stays offered once there are kitchens (on a device in use it adds the recipes)
+        // APP-RULE 273: Restore stays offered once there are trees (on a device in use it adds the people)
         check(rule.onAllNodes(hasTestTag("restore")).fetchSemanticsNodes().isNotEmpty()) { "restore stays in the menu" }
         val n = node.value
         check(n.displayName() == "Alex")
-        check(n.recipes(n.lists().first { it.name == "Diary" }.id).single().name == "private note")
-        // The recipes export through the bridge names its app (what Import and restoreError look for).
-        check(n.recipesExportJson(n.lists().first { it.name == "Diary" }.id).contains("\"raices\"")) // pinned: the export's app id
+        check(n.relatives(n.lists().first { it.name == "Diary" }.id).single().given == "private note")
+        // The tree export through the bridge names its app (what Import and restoreError look for).
+        check(n.treeExportJson(n.lists().first { it.name == "Diary" }.id).contains("\"raices\"")) // pinned: the export's app id
     }
 
     @Test
     fun aLockedBackupAsksForItsPassword() {
         val old = openIn(Files.createTempDirectory("kt-old").toFile())
         val diary = old.createList(null, "Diary")
-        old.setRecipe(diary.id, null, com.jurisgames.raices.core.RecipeDraft("private note", 0, 0, "", "", emptyList(), "", ""))
+        old.setRelative(diary.id, null, com.jurisgames.raices.core.RelativeDraft("private note", "", "", "", "", "", "", false, ""))
         old.setBackupPassword("correct horse")
         val file = File(Files.createTempDirectory("kt-bk").toFile(), "tasks.ktbackup")
         old.writeBackup(file.path)
@@ -82,7 +82,7 @@ class DesktopRestoreTest {
         rule.onNodeWithTag("restorePwOk").performClick()
         rule.waitUntil(30_000) { rule.onAllNodes(hasTestTag("list-Diary")).fetchSemanticsNodes().isNotEmpty() }
         val n = node.value
-        check(n.recipes(n.lists().first { it.name == "Diary" }.id).single().name == "private note") // pinned: a restore brings back what was backed up
+        check(n.relatives(n.lists().first { it.name == "Diary" }.id).single().given == "private note") // pinned: a restore brings back what was backed up
         check(n.hasBackupPassword()) { "the new computer keeps the password for its own backups" }
     }
 }

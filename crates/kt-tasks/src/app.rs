@@ -477,12 +477,12 @@ impl App {
     }
 
     /// APP-RULE 273 (Hoy U-H1): a backup opened on a device that is already in use. The device keeps its own identity
-    /// and kitchens; the recipes of every kitchen in the backup are added to the kitchen here with the same name (or to
-    /// a new kitchen), so restoring the same file twice adds nothing. Shared kitchens come back by themselves from the
-    /// family's devices; this is for the recipes. Every document is checked in the import sandbox first. Returns
-    /// (kitchens added, recipes added, recipes already here).
+    /// and trees; the people of every tree in the backup are added to the tree here with the same name (or to a new
+    /// tree), so restoring the same file twice adds nothing. Shared trees come back by themselves from the family's
+    /// devices; this is for the rest. Every document is checked in the import sandbox first. Returns (trees added,
+    /// people added, people already here).
     pub fn merge_backup(&self, b: &kt_engine::replica::backup::Backup, now_ms: u64) -> Result<(usize, usize, usize)> {
-        let mut found: Vec<(String, Vec<crate::kitchen::Recipe>)> = Vec::new();
+        let mut found: Vec<(String, String, usize)> = Vec::new();
         {
             let r = self.lock();
             for g in &b.groups {
@@ -491,29 +491,29 @@ impl App {
                     if doc_kind(&doc).as_deref() != Some("list") {
                         continue;
                     }
-                    found.push((crate::list_name(&doc), crate::kitchen::recipes(&doc)));
+                    let n = crate::tree::people(&doc).len();
+                    found.push((crate::list_name(&doc), crate::tree::export_json(&doc), n));
                 }
             }
         }
-        let (mut kitchens, mut added, mut same) = (0, 0, 0);
-        for (name, recipes) in found {
-            if recipes.is_empty() {
+        let (mut trees, mut added, mut same) = (0, 0, 0);
+        for (name, json, n) in found {
+            if n == 0 {
                 continue;
             }
-            let name = if name.trim().is_empty() { "Raices".to_string() } else { name }; // "Raices" reads the same in both languages (U-O9)
+            let name = if name.trim().is_empty() { "Raíces".to_string() } else { name };
             let list = match self.lists().into_iter().find(|l| l.name.trim().eq_ignore_ascii_case(name.trim())) {
                 Some(l) => l,
                 None => {
-                    kitchens += 1;
+                    trees += 1;
                     self.create_list(None, &name)?
                 }
             };
-            let json = crate::kitchen::export_json(&recipes);
-            let r = self.edit(&list, |d| crate::kitchen::import_json(d, &json, now_ms))?;
+            let r = self.edit(&list, |d| crate::tree::import_json(d, &json, now_ms))?;
             added += r.added;
             same += r.same;
         }
-        Ok((kitchens, added, same))
+        Ok((trees, added, same))
     }
 
     /// Import a `.tasklist` file as a new list in `group` (or the personal group). The

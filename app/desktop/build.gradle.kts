@@ -25,7 +25,7 @@ compose.desktop {
             packageName = "Raices"
             packageVersion = "1.0.0"
             vendor = "Juris Games"
-            description = "Recipes, meal plan and shopping list on all your devices, no accounts"
+            description = "A family tree you build together with your relatives, no accounts"
             // JNA needs sun.misc.Unsafe; the rest is Compose's default runtime.
             modules("jdk.unsupported", "java.naming")
             // scripts/package-desktop.sh puts kt_ffi and the import worker here, per OS.

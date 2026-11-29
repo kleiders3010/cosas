@@ -12,7 +12,9 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import com.jurisgames.raices.ui.ReminderPrefs
-import com.jurisgames.raices.ui.mealsToday
+import com.jurisgames.raices.ui.birthdaysToday
+import com.jurisgames.raices.ui.turnsOn
+import com.jurisgames.raices.ui.fullName
 import com.jurisgames.raices.ui.tr
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -56,14 +58,12 @@ object Reminders {
             val today = LocalDate.now().toString()
             val posted = ctx.getSharedPreferences("reminders-posted", Context.MODE_PRIVATE)
             if (posted.getString("daily", "") == today) return@runCatching
-            // Raices: today's planned meals, by name, from every kitchen (nothing planned: no reminder)
+            // Raíces: whose birthday it is, from every tree (nobody's: no reminder)
+            val day = LocalDate.now()
             val names = node.lists().flatMap { l ->
-                runCatching {
-                    val recipes = node.recipes(l.id).associate { it.id to it.name }
-                    node.plan(l.id, today, today).map { m -> if (m.recipeId.isNotEmpty()) recipes[m.recipeId].orEmpty() else m.text }
-                }.getOrDefault(emptyList())
+                runCatching { node.relatives(l.id).mapNotNull { p -> turnsOn(p, day)?.let { fullName(p) to it } } }.getOrDefault(emptyList())
             }
-            val text = mealsToday(names) ?: return@runCatching
+            val text = birthdaysToday(names) ?: return@runCatching
             posted.edit().putString("daily", today).apply()
             post(ctx, text)
         }
@@ -76,10 +76,10 @@ object Reminders {
         nm.createNotificationChannel(NotificationChannel(CHANNEL, tr("Reminders"), NotificationManager.IMPORTANCE_DEFAULT))
         val open = PendingIntent.getActivity(ctx, 0, Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         // on the lock screen only "Raices reminder": nothing about the home shows before the phone is unlocked
-        val public = Notification.Builder(ctx, CHANNEL).setSmallIcon(R.drawable.ic_notify).setContentTitle(tr("Raices reminder")).build()
+        val public = Notification.Builder(ctx, CHANNEL).setSmallIcon(R.drawable.ic_notify).setContentTitle(tr("Raíces reminder")).build()
         val n = Notification.Builder(ctx, CHANNEL)
             .setSmallIcon(R.drawable.ic_notify)
-            .setContentTitle("Raices")
+            .setContentTitle("Raíces")
             .setContentText(text)
             .setStyle(Notification.BigTextStyle().bigText(text))
             .setVisibility(Notification.VISIBILITY_PRIVATE)

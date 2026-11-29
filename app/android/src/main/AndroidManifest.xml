@@ -7,8 +7,6 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <!-- Cook mode: "40 min" in a step sets a timer in the clock app (a normal permission, granted at install) -->
-    <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
     <!-- The daily reminder (Reminders.kt): set again after a restart. No exact-alarm permission: a 10-minute window. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Same-Wi-Fi discovery beacons (multicast) while the app is open (§6). -->
@@ -45,12 +43,6 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="apps.jurisgames.com" android:pathPrefix="/raices/join" />
                 <data android:scheme="https" android:host="apps.jurisgames.com" android:pathPrefix="/raices/link" />
-            </intent-filter>
-            <!-- a recipe page shared from the browser: Share > Raices opens "From a web page" with its address -->
-            <intent-filter>
-                <action android:name="android.intent.action.SEND" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
         <provider

@@ -181,22 +181,22 @@ fn a_tasklist_file_round_trips() {
     assert!(b.import_list_file(None, &a.backup(30).unwrap()).is_err(), "a backup isn't a list file");
 }
 
-/// pinned: APP-RULE 273 in Raices, a backup opened on a device already in use adds its recipes (same kitchen name = same
-/// kitchen, else a new one) and keeps what is here; the same file twice adds nothing.
+/// pinned: APP-RULE 273 in Raíces, a backup opened on a device already in use adds its people (same tree name = same
+/// tree, else a new one) and keeps what is here; the same file twice adds nothing.
 #[test]
-fn a_backup_merges_recipes_into_a_device_in_use() {
-    use tk::kitchen as k;
+fn a_backup_merges_people_into_a_device_in_use() {
+    use tk::tree as t;
     let (ra, rb) = (root("ma"), root("mb"));
     let a = App::open(&ra.join("identity"), &ra.join("data"), sandbox()).unwrap();
     let b = App::open(&rb.join("identity"), &rb.join("data"), sandbox()).unwrap();
-    let mine = a.create_list(None, "Our kitchen").unwrap();
-    a.edit(&mine, |d| k::set_recipe(d, None, &k::Draft { name: "Soup".into(), ..Default::default() }, 1)).unwrap();
+    let mine = a.create_list(None, "Our family").unwrap();
+    a.edit(&mine, |d| t::set_person(d, None, &t::Draft { given: "Rosa".into(), ..Default::default() }, 1)).unwrap();
     let file = a.backup(30).unwrap();
     let bk = kt_engine::replica::backup::open_with(&file, None).unwrap();
-    let here = b.create_list(None, "our kitchen").unwrap();
-    b.edit(&here, |d| k::set_recipe(d, None, &k::Draft { name: "Cake".into(), ..Default::default() }, 2)).unwrap();
+    let here = b.create_list(None, "our family").unwrap();
+    b.edit(&here, |d| t::set_person(d, None, &t::Draft { given: "Ana".into(), ..Default::default() }, 2)).unwrap();
     assert_eq!(b.merge_backup(&bk, 9).unwrap(), (0, 1, 0));
-    let names: Vec<String> = b.read(&here, k::recipes).unwrap().into_iter().map(|r| r.name).collect();
-    assert_eq!(names, vec!["Cake", "Soup"]);
+    let names: Vec<String> = b.read(&here, t::people).unwrap().into_iter().map(|p| p.given).collect();
+    assert_eq!(names, vec!["Ana", "Rosa"]);
     assert_eq!(b.merge_backup(&bk, 10).unwrap(), (0, 0, 1), "the same file twice adds nothing");
 }

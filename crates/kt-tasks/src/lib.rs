@@ -19,8 +19,7 @@
 use std::collections::BTreeMap;
 
 pub mod app;
-pub mod kitchen;
-pub mod recipe_page;
+pub mod tree;
 pub mod appearance;
 pub mod export;
 pub mod history;
@@ -1082,6 +1081,6 @@ impl kt_engine::replica::DocSemantics for TaskSemantics {
         rebase(base, local, target).map_err(|e| kt_engine::Error::Invalid(e.to_string()))
     }
     fn kept_authors(&self, before: &LoroDoc, prior: &kt_engine::replica::Authors) -> Vec<u8> {
-        kitchen::kept_authors(before, prior)
+        tree::kept_authors(before, prior)
     }
 }

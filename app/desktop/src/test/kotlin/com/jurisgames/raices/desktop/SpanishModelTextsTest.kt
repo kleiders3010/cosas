@@ -31,10 +31,18 @@ class SpanishModelTextsTest {
     }
 
     @Test
-    fun theScanSeesTheMealNames() {
-        // the guard must keep seeing the case it was made for
-        val kitchen = File(ui, "Kitchen.kt").readText()
-        check(Regex(""""dinner" to "Dinner"""").containsMatchIn(kitchen)) { "MEALS moved: update the scan" } // pinned: the U-O2 case
-        check("Dinner" in ES)
+    fun theScanSeesTheDarkModeLabels() {
+        // the guard must keep seeing a case of its kind (Raíces has no meal names any more; the enum labels remain)
+        val look = File(ui, "Appearance.kt").readText()
+        check(Regex("""\("system", "Same as the system"\)""").containsMatchIn(look)) { "DarkMode moved: update the scan" } // pinned: an enum label
+        check("Same as the system" in ES)
+    }
+
+    /** Raíces: a list of texts indexed into tr() (the generation titles were one) is invisible to every scan. */
+    @Test
+    fun noTextListIsIndexedIntoTr() {
+        val indexed = Regex("""tr\([A-Z_]+\[""") // pinned: tr(GENERATION_TITLES[gen - 1])
+        val found = sources().flatMap { f -> f.readLines().mapIndexedNotNull { i, l -> if (indexed.containsMatchIn(l)) "${f.name}:${i + 1}" else null } }
+        check(found.isEmpty()) { "use tr(\"...\") per text instead:\n" + found.joinToString("\n") }
     }
 }

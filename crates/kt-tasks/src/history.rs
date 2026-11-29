@@ -173,14 +173,14 @@ fn undo_fields(then: &LoroMap, hist: &LoroMap, now: &LoroMap, authors: &HashSet<
     Ok(n)
 }
 
-/// A kitchen (Raices; from Cada's home, Sobres safety audit 2026-11-24 S4-1: undo walked only the task tree, so a budget always had "nothing to
+/// A tree (Raíces; from Cada's home, Sobres safety audit 2026-11-24 S4-1: undo walked only the task tree, so a budget always had "nothing to
 /// undo"): things and log entries they added since go (things the way the app removes them), log entries they
 /// deleted come back with who logged them, and fields they changed (an interval, a deletion mark on a thing, the
 /// home's name) go back. A task list has none of these maps: nothing happens there.
 fn undo_home(now: &LoroDoc, history: &LoroDoc, then: &LoroDoc, authors: &HashSet<u64>) -> Result<usize> {
     let mut undone = undo_fields(&then.get_map("meta"), &history.get_map("meta"), &now.get_map("meta"), authors)?;
     let now_ms = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(1);
-    for root in ["recipe", "plan", "shop"] {
+    for root in ["person", "family"] {
         let (r_then, r_hist, r_now) = (then.get_map(root), history.get_map(root), now.get_map(root));
         let keys: BTreeSet<String> = r_then.keys().chain(r_hist.keys()).map(|k| k.to_string()).collect();
         for k in keys {
@@ -192,9 +192,8 @@ fn undo_home(now: &LoroDoc, history: &LoroDoc, then: &LoroDoc, authors: &HashSet
                         continue;
                     }
                     match root {
-                        "recipe" => crate::kitchen::delete_recipe(now, &k, now_ms, false)?,
-                        "plan" => crate::kitchen::delete_meal(now, &k)?,
-                        _ => crate::kitchen::delete_item(now, &k)?,
+                        "person" => crate::tree::delete_person(now, &k, now_ms, false)?,
+                        _ => crate::tree::delete_family(now, &k, now_ms, false)?,
                     }
                     undone += 1;
                 }

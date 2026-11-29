@@ -1,64 +1,62 @@
-# Google Play listing: Olla (com.jurisgames.olla)
+# Google Play listing: Raíces (com.jurisgames.raices)
 
 Play rules kept: no price or promo words in the title, short description or feature graphic, and the length limits (SelfSustainment/tools/play_listing_check.py checks both).
-Every line below is something the app does (checked against Kitchen.kt, kitchen.rs, recipe_page.rs, Reminders.kt, 2026-11-29).
+Every line below is something the app does (checked against Tree.kt, tree.rs, Reminders.kt, 2026-11-29).
 
 ## en-US
-**Title (≤30):** Olla: recipes & meal planner
+**Title (≤30):** Raíces: family tree together
 
-**Short description (≤80):** Save recipes from any site, plan the week, and the shopping list fills itself.
+**Short description (≤80):** Build your family tree with your relatives, each from their own phone. Offline.
 
 **Full description:**
-The recipe from that website, the one your mum sent in a message, and the one you know by heart: all in one place, and the whole family sees the same ones.
+Grandma knows her side, your cousin knows his, and you know yours. Raíces puts it all in one family tree that everyone adds to from their own phone or computer.
 
-• Save a recipe from a web page: share it to Olla from your browser, or paste its address. Your phone reads the page itself; nothing goes through us
-• Paste a recipe from a message or a note: the name, the ingredients and the steps go to their places
-• Or write your own, with servings, time, tags and notes
-• Change the servings and every amount changes with them (1 1/2 cups for 4 becomes 3/4 cup for 2)
-• Cook mode: the screen stays on, you tick off each step and ingredient, and "simmer 40 minutes" starts a timer
-• Plan the week: breakfast, lunch, dinner or anything else on any day, from a recipe or just "leftovers"
-• Send a recipe's ingredients, or the rest of the week's, to the shopping list; keep off what you always have at home (salt, oil); amounts for the same thing from two recipes add up, and the list says which recipes each thing is for
-• Tick things off in the shop; clear them all at once, with Undo
-• Search by name or ingredient, and by tag
-• A reminder each day with what's planned for today (off until you turn it on)
-• Share the kitchen with your family: invite with a link, a QR code or 8 words, and everyone adds and ticks from their own phone
-• Works offline; two people changing things at the same time both keep theirs
-• Undo someone's changes, backups, export your recipes as a file, dark mode, English and Spanish
+• Add a person with their names, birth and death dates and places, and notes: stories, work, where they lived
+• Dates as you know them: a year, a month or a full day, or "about 1920"
+• From anyone's page, add their parents, partners and children, someone new or someone already in the tree
+• See each person's parents, brothers and sisters, partners and children on one page
+• Ancestors: parents, grandparents and great-grandparents, with an Add where someone isn't known yet
+• Descendants: children, grandchildren and further down, generation by generation
+• Find anyone by name, place or year
+• Opens and saves GEDCOM files, the format every family tree program reads
+• Birthday reminders for living relatives, with how old they turn (off until you turn them on)
+• Share the tree with your family: invite with a link, a QR code or 8 words
+• Works offline; two relatives adding people at the same time both keep theirs
+• Undo someone's changes, backups, dark mode, English and Spanish
 • A Windows app too
 
-No account, no ads. Your recipes are encrypted on your devices; our small mailbox server only ever holds encrypted copies, and the app works without it. Open source.
+No account, no ads. Your tree is encrypted on your devices; our small mailbox server only ever holds encrypted copies, and the app works without it. Open source.
 
 ## es-419
-**Título (≤30):** Olla: recetas y menú semanal
+**Título (≤30):** Raíces: árbol genealógico
 
-**Descripción breve (≤80):** Guardá recetas de cualquier página, planeá la semana y armá la lista de compras.
+**Descripción breve (≤80):** Armá el árbol de tu familia junto con tus parientes, cada uno desde su teléfono.
 
 **Descripción completa:**
-La receta de esa página, la que te mandó tu mamá por mensaje y la que sabés de memoria: todas en un lugar, y toda la familia ve las mismas.
+La abuela sabe de su lado, tu prima del suyo y vos del tuyo. Raíces junta todo en un árbol familiar al que cada uno suma desde su teléfono o su computadora.
 
-• Guardá una receta de una página web: compartila a Olla desde el navegador o pegá la dirección. Tu teléfono lee la página; nada pasa por nosotros
-• Pegá una receta de un mensaje o una nota: el nombre, los ingredientes y los pasos van a su lugar
-• O escribí la tuya, con porciones, tiempo, etiquetas y notas
-• Cambiá las porciones y todas las cantidades cambian con ellas (1 1/2 tazas para 4 pasa a 3/4 de taza para 2)
-• Modo cocina: la pantalla queda encendida, tachás cada paso e ingrediente, y "cocinar 40 minutos" pone un temporizador
-• Planeá la semana: desayuno, almuerzo, cena u otra comida en cualquier día, con una receta o con "lo que sobró"
-• Mandá a la lista de compras los ingredientes de una receta, o los del resto de la semana; dejá afuera lo que siempre hay en casa (sal, aceite); las cantidades de lo mismo en dos recetas se suman, y la lista dice para qué recetas es cada cosa
-• Tachá lo que comprás; sacá todo lo tachado de una vez, con Deshacer
-• Buscá por nombre, ingrediente o etiqueta
-• Un recordatorio por día con lo que hay planeado (apagado hasta que lo activás)
-• Compartí la cocina con tu familia: invitá con un enlace, un código QR u 8 palabras, y cada uno agrega y tacha desde su teléfono
-• Funciona sin conexión; si dos personas cambian algo a la vez, se guardan las dos cosas
-• Deshacer cambios de alguien, copias, exportar tus recetas a un archivo, modo oscuro, inglés y español
+• Agregá a una persona con sus nombres, fechas y lugares de nacimiento y muerte, y notas: historias, trabajo, dónde vivió
+• Fechas como las sepas: un año, un mes o el día completo, o "hacia 1920"
+• Desde la página de cualquiera, agregá a sus padres, parejas e hijos: alguien nuevo o alguien que ya está en el árbol
+• Mirá en una página los padres, hermanos, parejas e hijos de cada persona
+• Antepasados: padres, abuelos y bisabuelos, con un Agregar donde todavía no se sabe quién es
+• Descendientes: hijos, nietos y más abajo, generación por generación
+• Encontrá a cualquiera por nombre, lugar o año
+• Abre y guarda archivos GEDCOM, el formato que leen todos los programas de árboles genealógicos
+• Avisos de cumpleaños de los familiares vivos, con cuántos cumplen (apagados hasta que los activás)
+• Compartí el árbol con tu familia: invitá con un enlace, un código QR u 8 palabras
+• Funciona sin conexión; si dos parientes agregan personas a la vez, se guardan las dos cosas
+• Deshacer cambios de alguien, copias, modo oscuro, inglés y español
 • También para Windows
 
-Sin cuenta, sin publicidad. Tus recetas se cifran en tus dispositivos; nuestro pequeño servidor buzón solo guarda copias cifradas, y la app funciona sin él. Código abierto.
+Sin cuenta, sin publicidad. Tu árbol se cifra en tus dispositivos; nuestro pequeño servidor buzón solo guarda copias cifradas, y la app funciona sin él. Código abierto.
 
 ## Data safety (same answers as Tasks)
 - Collected only when the person sends feedback, all optional: **Email address**, **App info and performance >
   Diagnostics**. Not shared with third parties; encrypted in transit; deletion on request. Nothing else is collected.
-- The recipe web page is fetched by the device directly from the site the person picked; nothing about it reaches us.
+- The tree (names, dates, places of relatives) stays on the family's devices, end-to-end encrypted; it is not collected.
 - Privacy policy: https://apps.jurisgames.com/privacy/
 
 ## Category / contact
-- Category: Food & Drink. Tags: recipes, meal planning, shopping list.
+- Category: Lifestyle. Tags: family tree, genealogy, family history.
 - Contact email: hello@jurisgames.com. Website: https://apps.jurisgames.com

@@ -25,15 +25,15 @@ import androidx.compose.ui.unit.dp
 import java.io.File
 
 /**
- * Reminders, per device (a plain file next to the app's data; the phone's alarm reads it): what is planned today, at a
- * time of the person's choosing (from Ciclo's reminders). Off until asked: the offer shows once a meal is planned, and
- * only a yes asks the phone for notifications (Ciclo UX review U-C9).
+ * Reminders, per device (a plain file next to the app's data; the phone's alarm reads it): whose birthday it is today,
+ * at a time of the person's choosing (from Ciclo's reminders). Off until asked: the offer shows once a birthday is in a
+ * tree, and only a yes asks the phone for notifications (Ciclo UX review U-C9).
  */
 data class ReminderPrefs(
     val daily: Boolean = false,
     /** Minutes after midnight, device time. */
-    // before cooking (APP-RULE 278: the default fits the app's moment)
-    val at: Int = 17 * 60,
+    // the morning, in time to call (APP-RULE 278: the default fits the app's moment)
+    val at: Int = 9 * 60,
     /** The offer was answered (Turn on or No thanks): it isn't shown again. */
     val offered: Boolean = false,
 ) {
@@ -56,14 +56,6 @@ object PhoneHooks {
     @Volatile var notificationsEnabled: (() -> Boolean)? = null
     /** Ask the phone for notifications (its own dialog, or its settings once refused); [onDone] when back. */
     @Volatile var askNotifications: ((onDone: () -> Unit) -> Unit)? = null
-}
-
-/** The day's reminder: what is planned today, by name ("Today: Soup, Salad"); null = nothing planned (no reminder). */
-fun mealsToday(names: List<String>): String? {
-    val v = names.filter { it.isNotBlank() }.distinct()
-    if (v.isEmpty()) return null
-    val list = if (v.size <= 4) v.joinToString(", ") else v.take(3).joinToString(", ") + " " + tr("and {n} more", "n" to v.size - 3) // n>=2: shown from 5 names
-    return tr("Today: {names}", "names" to list)
 }
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
@@ -90,7 +82,7 @@ fun ReminderOffer(env: Env) {
     fun put(n: ReminderPrefs) { p = n; n.write(dir); PhoneHooks.onRemindersChanged?.invoke() }
     androidx.compose.material3.Card(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).testTag("reminderOffer")) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(tr("Raices can tell you each day at {time} what is planned for today.", "time" to timeText(p.at)), modifier = Modifier.testTag("offerText"))
+            Text(tr("Raíces can tell you at {time} on a relative's birthday, with how old they turn.", "time" to timeText(p.at)), modifier = Modifier.testTag("offerText"))
             var pick by remember { mutableStateOf(false) }
             if (pick) TimeDialog(p.at, onPick = { put(p.copy(at = it)) }, onClose = { pick = false })
             @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
@@ -124,7 +116,7 @@ fun RemindersDialog(env: Env, onClose: () -> Unit) {
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (!notifyOn) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.testTag("notifyOff")) {
-                    Text(tr("Notifications are off for Raices, so this won't ring."), Modifier.weight(1f), color = MaterialTheme.colorScheme.error)
+                    Text(tr("Notifications are off for Raíces, so this won't ring."), Modifier.weight(1f), color = MaterialTheme.colorScheme.error)
                     TextButton(onClick = { PhoneHooks.askNotifications?.invoke { notifyOn = PhoneHooks.notificationsEnabled?.invoke() ?: true } }) { Text(tr("Turn on")) }
                 }
                 // U-C14: the whole row, words included, is the switch (48 dp), read as one by a screen reader
@@ -132,14 +124,14 @@ fun RemindersDialog(env: Env, onClose: () -> Unit) {
                     Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(p.daily, role = androidx.compose.ui.semantics.Role.Switch, onValueChange = { put(p.copy(daily = it)) }).testTag("remDaily"),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(tr("Each day, today's meals"), Modifier.weight(1f))
+                    Text(tr("On birthdays"), Modifier.weight(1f))
                     Switch(p.daily, null)
                 }
                 if (p.daily) Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(tr("At"), Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
                     TextButton(onClick = { pickTime = true }, modifier = Modifier.widthIn(min = 72.dp).heightIn(min = 48.dp).testTag("remAt-value")) { Text(timeText(p.at)) }
                 }
-                Text(tr("Only on days with a meal planned. The lock screen shows only \"Raices reminder\"."), style = MaterialTheme.typography.bodySmall)
+                Text(tr("Only for living relatives with a full birth date. The lock screen shows only \"Raíces reminder\"."), style = MaterialTheme.typography.bodySmall)
             }
         },
     )

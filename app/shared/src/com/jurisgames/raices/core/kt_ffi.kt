@@ -747,19 +747,9 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_kt_ffi_checksum_func_themes(
     ): Int
-    external fun uniffi_kt_ffi_checksum_func_add_days(
+    external fun uniffi_kt_ffi_checksum_func_clean_when(
     ): Int
-    external fun uniffi_kt_ffi_checksum_func_first_link(
-    ): Int
-    external fun uniffi_kt_ffi_checksum_func_ingredient_lines(
-    ): Int
-    external fun uniffi_kt_ffi_checksum_func_recipe_from_html(
-    ): Int
-    external fun uniffi_kt_ffi_checksum_func_recipe_from_text(
-    ): Int
-    external fun uniffi_kt_ffi_checksum_func_scale_ingredient(
-    ): Int
-    external fun uniffi_kt_ffi_checksum_func_week_start(
+    external fun uniffi_kt_ffi_checksum_func_year_of(
     ): Int
     external fun uniffi_kt_ffi_checksum_func_set_key_vault(
     ): Int
@@ -929,59 +919,47 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_kt_ffi_checksum_method_ktnode_write_backup(
     ): Int
-    external fun uniffi_kt_ffi_checksum_method_ktnode_add_lines_for_recipe(
+    external fun uniffi_kt_ffi_checksum_method_ktnode_add_child(
     ): Int
-    external fun uniffi_kt_ffi_checksum_method_ktnode_add_meal(
+    external fun uniffi_kt_ffi_checksum_method_ktnode_add_parent(
     ): Int
-    external fun uniffi_kt_ffi_checksum_method_ktnode_add_plan_to_list(
+    external fun uniffi_kt_ffi_checksum_method_ktnode_add_partner(
     ): Int
-    external fun uniffi_kt_ffi_checksum_method_ktnode_add_recipe_to_list(
+    external fun uniffi_kt_ffi_checksum_method_ktnode_delete_family(
     ): Int
-    external fun uniffi_kt_ffi_checksum_method_ktnode_add_to_list(
+    external fun uniffi_kt_ffi_checksum_method_ktnode_delete_relative(
     ): Int
-    external fun uniffi_kt_ffi_checksum_method_ktnode_clear_ticked(
+    external fun uniffi_kt_ffi_checksum_method_ktnode_deleted_trees(
     ): Int
-    external fun uniffi_kt_ffi_checksum_method_ktnode_delete_item(
+    external fun uniffi_kt_ffi_checksum_method_ktnode_descendants(
     ): Int
-    external fun uniffi_kt_ffi_checksum_method_ktnode_delete_meal(
-    ): Int
-    external fun uniffi_kt_ffi_checksum_method_ktnode_delete_recipe(
-    ): Int
-    external fun uniffi_kt_ffi_checksum_method_ktnode_deleted_kitchens(
+    external fun uniffi_kt_ffi_checksum_method_ktnode_family(
     ): Int
     external fun uniffi_kt_ffi_checksum_method_ktnode_merge_backup(
     ): Int
-    external fun uniffi_kt_ffi_checksum_method_ktnode_plan(
+    external fun uniffi_kt_ffi_checksum_method_ktnode_pedigree(
     ): Int
-    external fun uniffi_kt_ffi_checksum_method_ktnode_recipe(
+    external fun uniffi_kt_ffi_checksum_method_ktnode_relative(
     ): Int
-    external fun uniffi_kt_ffi_checksum_method_ktnode_recipe_from_url(
+    external fun uniffi_kt_ffi_checksum_method_ktnode_relative_page(
     ): Int
-    external fun uniffi_kt_ffi_checksum_method_ktnode_recipe_tags(
+    external fun uniffi_kt_ffi_checksum_method_ktnode_relatives(
     ): Int
-    external fun uniffi_kt_ffi_checksum_method_ktnode_recipe_text(
+    external fun uniffi_kt_ffi_checksum_method_ktnode_search_relatives(
     ): Int
-    external fun uniffi_kt_ffi_checksum_method_ktnode_recipes(
+    external fun uniffi_kt_ffi_checksum_method_ktnode_set_family(
     ): Int
-    external fun uniffi_kt_ffi_checksum_method_ktnode_recipes_export_json(
+    external fun uniffi_kt_ffi_checksum_method_ktnode_set_parents(
     ): Int
-    external fun uniffi_kt_ffi_checksum_method_ktnode_recipes_import_json(
+    external fun uniffi_kt_ffi_checksum_method_ktnode_set_relative(
     ): Int
-    external fun uniffi_kt_ffi_checksum_method_ktnode_rename_item(
+    external fun uniffi_kt_ffi_checksum_method_ktnode_tree_export_gedcom(
     ): Int
-    external fun uniffi_kt_ffi_checksum_method_ktnode_restore_items(
+    external fun uniffi_kt_ffi_checksum_method_ktnode_tree_export_json(
     ): Int
-    external fun uniffi_kt_ffi_checksum_method_ktnode_restore_meal(
+    external fun uniffi_kt_ffi_checksum_method_ktnode_tree_import_gedcom(
     ): Int
-    external fun uniffi_kt_ffi_checksum_method_ktnode_search_recipes(
-    ): Int
-    external fun uniffi_kt_ffi_checksum_method_ktnode_set_meal(
-    ): Int
-    external fun uniffi_kt_ffi_checksum_method_ktnode_set_recipe(
-    ): Int
-    external fun uniffi_kt_ffi_checksum_method_ktnode_shopping(
-    ): Int
-    external fun uniffi_kt_ffi_checksum_method_ktnode_tick_item(
+    external fun uniffi_kt_ffi_checksum_method_ktnode_tree_import_json(
     ): Int
     external fun uniffi_kt_ffi_checksum_method_keyvault_seal(
     ): Int
@@ -1193,60 +1171,48 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_kt_ffi_fn_method_ktnode_write_backup(`ptr`: Long,`path`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
-    external fun uniffi_kt_ffi_fn_method_ktnode_add_lines_for_recipe(`ptr`: Long,`listId`: RustBuffer.ByValue,`recipeId`: RustBuffer.ByValue,`lines`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Int
-    external fun uniffi_kt_ffi_fn_method_ktnode_add_meal(`ptr`: Long,`listId`: RustBuffer.ByValue,`day`: RustBuffer.ByValue,`meal`: RustBuffer.ByValue,`recipeId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`serves`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_kt_ffi_fn_method_ktnode_add_child(`ptr`: Long,`listId`: RustBuffer.ByValue,`parentId`: RustBuffer.ByValue,`otherParentId`: RustBuffer.ByValue,`childId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
-    external fun uniffi_kt_ffi_fn_method_ktnode_add_plan_to_list(`ptr`: Long,`listId`: RustBuffer.ByValue,`from`: RustBuffer.ByValue,`to`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Int
-    external fun uniffi_kt_ffi_fn_method_ktnode_add_recipe_to_list(`ptr`: Long,`listId`: RustBuffer.ByValue,`recipeId`: RustBuffer.ByValue,`serves`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): Int
-    external fun uniffi_kt_ffi_fn_method_ktnode_add_to_list(`ptr`: Long,`listId`: RustBuffer.ByValue,`lines`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Int
-    external fun uniffi_kt_ffi_fn_method_ktnode_clear_ticked(`ptr`: Long,`listId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_kt_ffi_fn_method_ktnode_add_parent(`ptr`: Long,`listId`: RustBuffer.ByValue,`childId`: RustBuffer.ByValue,`parentId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
-    external fun uniffi_kt_ffi_fn_method_ktnode_delete_item(`ptr`: Long,`listId`: RustBuffer.ByValue,`itemId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_kt_ffi_fn_method_ktnode_add_partner(`ptr`: Long,`listId`: RustBuffer.ByValue,`personId`: RustBuffer.ByValue,`partnerId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_kt_ffi_fn_method_ktnode_delete_family(`ptr`: Long,`listId`: RustBuffer.ByValue,`familyId`: RustBuffer.ByValue,`undo`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
-    external fun uniffi_kt_ffi_fn_method_ktnode_delete_meal(`ptr`: Long,`listId`: RustBuffer.ByValue,`mealId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_kt_ffi_fn_method_ktnode_delete_relative(`ptr`: Long,`listId`: RustBuffer.ByValue,`personId`: RustBuffer.ByValue,`undo`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
-    external fun uniffi_kt_ffi_fn_method_ktnode_delete_recipe(`ptr`: Long,`listId`: RustBuffer.ByValue,`recipeId`: RustBuffer.ByValue,`undo`: Byte,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    external fun uniffi_kt_ffi_fn_method_ktnode_deleted_kitchens(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_kt_ffi_fn_method_ktnode_deleted_trees(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_kt_ffi_fn_method_ktnode_descendants(`ptr`: Long,`listId`: RustBuffer.ByValue,`personId`: RustBuffer.ByValue,`generations`: Int,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_kt_ffi_fn_method_ktnode_family(`ptr`: Long,`listId`: RustBuffer.ByValue,`familyId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_kt_ffi_fn_method_ktnode_merge_backup(`ptr`: Long,`backup`: RustBuffer.ByValue,`password`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
-    external fun uniffi_kt_ffi_fn_method_ktnode_plan(`ptr`: Long,`listId`: RustBuffer.ByValue,`from`: RustBuffer.ByValue,`to`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_kt_ffi_fn_method_ktnode_pedigree(`ptr`: Long,`listId`: RustBuffer.ByValue,`personId`: RustBuffer.ByValue,`generations`: Int,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
-    external fun uniffi_kt_ffi_fn_method_ktnode_recipe(`ptr`: Long,`listId`: RustBuffer.ByValue,`recipeId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_kt_ffi_fn_method_ktnode_relative(`ptr`: Long,`listId`: RustBuffer.ByValue,`personId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
-    external fun uniffi_kt_ffi_fn_method_ktnode_recipe_from_url(`ptr`: Long,`url`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_kt_ffi_fn_method_ktnode_relative_page(`ptr`: Long,`listId`: RustBuffer.ByValue,`personId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
-    external fun uniffi_kt_ffi_fn_method_ktnode_recipe_tags(`ptr`: Long,`listId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_kt_ffi_fn_method_ktnode_relatives(`ptr`: Long,`listId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
-    external fun uniffi_kt_ffi_fn_method_ktnode_recipe_text(`ptr`: Long,`listId`: RustBuffer.ByValue,`recipeId`: RustBuffer.ByValue,`servesWord`: RustBuffer.ByValue,`minsWord`: RustBuffer.ByValue,`ingredientsWord`: RustBuffer.ByValue,`stepsWord`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_kt_ffi_fn_method_ktnode_search_relatives(`ptr`: Long,`listId`: RustBuffer.ByValue,`query`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
-    external fun uniffi_kt_ffi_fn_method_ktnode_recipes(`ptr`: Long,`listId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_kt_ffi_fn_method_ktnode_recipes_export_json(`ptr`: Long,`listId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_kt_ffi_fn_method_ktnode_recipes_import_json(`ptr`: Long,`listId`: RustBuffer.ByValue,`json`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_kt_ffi_fn_method_ktnode_rename_item(`ptr`: Long,`listId`: RustBuffer.ByValue,`itemId`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_kt_ffi_fn_method_ktnode_set_family(`ptr`: Long,`listId`: RustBuffer.ByValue,`family`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
-    external fun uniffi_kt_ffi_fn_method_ktnode_restore_items(`ptr`: Long,`listId`: RustBuffer.ByValue,`items`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_kt_ffi_fn_method_ktnode_set_parents(`ptr`: Long,`listId`: RustBuffer.ByValue,`childId`: RustBuffer.ByValue,`familyId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
-    external fun uniffi_kt_ffi_fn_method_ktnode_restore_meal(`ptr`: Long,`listId`: RustBuffer.ByValue,`meal`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    external fun uniffi_kt_ffi_fn_method_ktnode_search_recipes(`ptr`: Long,`listId`: RustBuffer.ByValue,`query`: RustBuffer.ByValue,`tag`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_kt_ffi_fn_method_ktnode_set_relative(`ptr`: Long,`listId`: RustBuffer.ByValue,`personId`: RustBuffer.ByValue,`person`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
-    external fun uniffi_kt_ffi_fn_method_ktnode_set_meal(`ptr`: Long,`listId`: RustBuffer.ByValue,`mealId`: RustBuffer.ByValue,`day`: RustBuffer.ByValue,`meal`: RustBuffer.ByValue,`recipeId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`serves`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    external fun uniffi_kt_ffi_fn_method_ktnode_set_recipe(`ptr`: Long,`listId`: RustBuffer.ByValue,`recipeId`: RustBuffer.ByValue,`recipe`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_kt_ffi_fn_method_ktnode_tree_export_gedcom(`ptr`: Long,`listId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
-    external fun uniffi_kt_ffi_fn_method_ktnode_shopping(`ptr`: Long,`listId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_kt_ffi_fn_method_ktnode_tree_export_json(`ptr`: Long,`listId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
-    external fun uniffi_kt_ffi_fn_method_ktnode_tick_item(`ptr`: Long,`listId`: RustBuffer.ByValue,`itemId`: RustBuffer.ByValue,`done`: Byte,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
+    external fun uniffi_kt_ffi_fn_method_ktnode_tree_import_gedcom(`ptr`: Long,`listId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_kt_ffi_fn_method_ktnode_tree_import_json(`ptr`: Long,`listId`: RustBuffer.ByValue,`json`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_kt_ffi_fn_clone_keyvault(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Long
     external fun uniffi_kt_ffi_fn_free_keyvault(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -1279,20 +1245,10 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_kt_ffi_fn_func_themes(uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
-    external fun uniffi_kt_ffi_fn_func_add_days(`day`: RustBuffer.ByValue,`n`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_kt_ffi_fn_func_clean_when(`when`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
-    external fun uniffi_kt_ffi_fn_func_first_link(`text`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_kt_ffi_fn_func_ingredient_lines(`ingredients`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_kt_ffi_fn_func_recipe_from_html(`html`: RustBuffer.ByValue,`url`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_kt_ffi_fn_func_recipe_from_text(`text`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_kt_ffi_fn_func_scale_ingredient(`line`: RustBuffer.ByValue,`recipeServes`: Long,`want`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_kt_ffi_fn_func_week_start(`day`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
+    external fun uniffi_kt_ffi_fn_func_year_of(`when`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Long
     external fun uniffi_kt_ffi_fn_func_set_key_vault(`vault`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun ffi_kt_ffi_rustbuffer_alloc(`size`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -1447,25 +1403,10 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_kt_ffi_checksum_func_themes() and 0xFFFF) != 24043) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_kt_ffi_checksum_func_add_days() and 0xFFFF) != 8860) {
+    if ((lib.uniffi_kt_ffi_checksum_func_clean_when() and 0xFFFF) != 46772) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_kt_ffi_checksum_func_first_link() and 0xFFFF) != 9428) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_kt_ffi_checksum_func_ingredient_lines() and 0xFFFF) != 5286) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_kt_ffi_checksum_func_recipe_from_html() and 0xFFFF) != 3324) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_kt_ffi_checksum_func_recipe_from_text() and 0xFFFF) != 52630) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_kt_ffi_checksum_func_scale_ingredient() and 0xFFFF) != 29854) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_kt_ffi_checksum_func_week_start() and 0xFFFF) != 2326) {
+    if ((lib.uniffi_kt_ffi_checksum_func_year_of() and 0xFFFF) != 50731) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_kt_ffi_checksum_func_set_key_vault() and 0xFFFF) != 50155) {
@@ -1720,85 +1661,67 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_kt_ffi_checksum_method_ktnode_write_backup() and 0xFFFF) != 29557) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_add_lines_for_recipe() and 0xFFFF) != 10604) {
+    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_add_child() and 0xFFFF) != 2591) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_add_meal() and 0xFFFF) != 46088) {
+    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_add_parent() and 0xFFFF) != 8828) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_add_plan_to_list() and 0xFFFF) != 20356) {
+    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_add_partner() and 0xFFFF) != 50746) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_add_recipe_to_list() and 0xFFFF) != 43212) {
+    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_delete_family() and 0xFFFF) != 47608) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_add_to_list() and 0xFFFF) != 35147) {
+    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_delete_relative() and 0xFFFF) != 25144) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_clear_ticked() and 0xFFFF) != 45800) {
+    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_deleted_trees() and 0xFFFF) != 32836) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_delete_item() and 0xFFFF) != 45791) {
+    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_descendants() and 0xFFFF) != 56204) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_delete_meal() and 0xFFFF) != 16091) {
+    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_family() and 0xFFFF) != 24981) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_delete_recipe() and 0xFFFF) != 52799) {
+    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_merge_backup() and 0xFFFF) != 25690) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_deleted_kitchens() and 0xFFFF) != 39466) {
+    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_pedigree() and 0xFFFF) != 24137) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_merge_backup() and 0xFFFF) != 61022) {
+    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_relative() and 0xFFFF) != 53820) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_plan() and 0xFFFF) != 12684) {
+    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_relative_page() and 0xFFFF) != 38542) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_recipe() and 0xFFFF) != 60243) {
+    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_relatives() and 0xFFFF) != 3825) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_recipe_from_url() and 0xFFFF) != 58245) {
+    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_search_relatives() and 0xFFFF) != 45235) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_recipe_tags() and 0xFFFF) != 329) {
+    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_set_family() and 0xFFFF) != 46964) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_recipe_text() and 0xFFFF) != 65118) {
+    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_set_parents() and 0xFFFF) != 55770) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_recipes() and 0xFFFF) != 20919) {
+    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_set_relative() and 0xFFFF) != 38367) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_recipes_export_json() and 0xFFFF) != 2552) {
+    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_tree_export_gedcom() and 0xFFFF) != 39871) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_recipes_import_json() and 0xFFFF) != 57392) {
+    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_tree_export_json() and 0xFFFF) != 11361) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_rename_item() and 0xFFFF) != 64723) {
+    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_tree_import_gedcom() and 0xFFFF) != 47707) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_restore_items() and 0xFFFF) != 346) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_restore_meal() and 0xFFFF) != 8598) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_search_recipes() and 0xFFFF) != 16968) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_set_meal() and 0xFFFF) != 14970) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_set_recipe() and 0xFFFF) != 59228) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_shopping() and 0xFFFF) != 22212) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_tick_item() and 0xFFFF) != 33894) {
+    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_tree_import_json() and 0xFFFF) != 65193) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_kt_ffi_checksum_method_keyvault_seal() and 0xFFFF) != 1760) {
@@ -3427,117 +3350,102 @@ public interface KtNodeInterface {
     fun `writeBackup`(`path`: kotlin.String)
     
     /**
-     * Chosen lines of a recipe (already scaled; staples left out by the person) onto the list, counted as that
-     * recipe's (amounts from other recipes add up; the same recipe again adds nothing). Returns how many were added.
+     * `child` becomes a child of `parent` and `other_parent` ("" = not known). Returns the family id.
      */
-    fun `addLinesForRecipe`(`listId`: kotlin.String, `recipeId`: kotlin.String, `lines`: List<kotlin.String>): kotlin.UInt
+    fun `addChild`(`listId`: kotlin.String, `parentId`: kotlin.String, `otherParentId`: kotlin.String, `childId`: kotlin.String): kotlin.String
     
     /**
-     * Plan a recipe (`recipe_id`) or a free text on a day. Returns its id.
+     * `parent` becomes a parent of `child`. Errors: "loop" (they would be their own ancestor), "two parents already".
      */
-    fun `addMeal`(`listId`: kotlin.String, `day`: kotlin.String, `meal`: kotlin.String, `recipeId`: kotlin.String, `text`: kotlin.String, `serves`: kotlin.Long): kotlin.String
+    fun `addParent`(`listId`: kotlin.String, `childId`: kotlin.String, `parentId`: kotlin.String): kotlin.String
     
     /**
-     * Every planned recipe from `from` to `to`, each for its planned servings. Returns how many lines were added.
+     * `partner` becomes a partner of `person` (a family of the two). Returns the family id.
      */
-    fun `addPlanToList`(`listId`: kotlin.String, `from`: kotlin.String, `to`: kotlin.String): kotlin.UInt
+    fun `addPartner`(`listId`: kotlin.String, `personId`: kotlin.String, `partnerId`: kotlin.String): kotlin.String
     
     /**
-     * A recipe's ingredients for `serves` (0 = as written). Returns how many lines were added.
+     * Remove a couple (its children keep their own entries, with no parents); `undo` brings it back.
      */
-    fun `addRecipeToList`(`listId`: kotlin.String, `recipeId`: kotlin.String, `serves`: kotlin.Long): kotlin.UInt
+    fun `deleteFamily`(`listId`: kotlin.String, `familyId`: kotlin.String, `undo`: kotlin.Boolean)
     
     /**
-     * Add lines (a line already on the list and not ticked isn't added twice). Returns how many were added.
+     * Delete a person; `undo` = true brings them back.
      */
-    fun `addToList`(`listId`: kotlin.String, `lines`: List<kotlin.String>): kotlin.UInt
+    fun `deleteRelative`(`listId`: kotlin.String, `personId`: kotlin.String, `undo`: kotlin.Boolean)
     
     /**
-     * Remove every ticked item; returns them for Undo ([`KtNode::restore_items`]).
+     * Deleted trees (APP-RULE 276), each with how many people; put one back with `restore_list`.
      */
-    fun `clearTicked`(`listId`: kotlin.String): List<ShopItem>
-    
-    fun `deleteItem`(`listId`: kotlin.String, `itemId`: kotlin.String)
-    
-    fun `deleteMeal`(`listId`: kotlin.String, `mealId`: kotlin.String)
+    fun `deletedTrees`(): List<DeletedTreeItem>
     
     /**
-     * Delete a recipe; `undo` = true brings it back.
+     * Everyone descending from `person`, depth first, for `generations` levels.
      */
-    fun `deleteRecipe`(`listId`: kotlin.String, `recipeId`: kotlin.String, `undo`: kotlin.Boolean)
+    fun `descendants`(`listId`: kotlin.String, `personId`: kotlin.String, `generations`: kotlin.UInt): List<DescendantItem>
+    
+    fun `family`(`listId`: kotlin.String, `familyId`: kotlin.String): FamilyItem?
     
     /**
-     * Deleted kitchens (APP-RULE 276), each with its recipes; put one back with `restore_list`.
+     * Restore a backup file on a device already in use (APP-RULE 273): its people are added to the trees here with
+     * the same names (new trees for the others). `families` = trees added.
      */
-    fun `deletedKitchens`(): List<DeletedKitchenItem>
+    fun `mergeBackup`(`backup`: kotlin.ByteArray, `password`: kotlin.String?): TreeImported
     
     /**
-     * Restore a backup file on a device already in use (APP-RULE 273): its recipes are added to the kitchens here
-     * with the same names (new kitchens for the others). `skipped` = kitchens added.
+     * The pedigree of `person`: `generations` levels (1 = only them).
      */
-    fun `mergeBackup`(`backup`: kotlin.ByteArray, `password`: kotlin.String?): RecipesImported
+    fun `pedigree`(`listId`: kotlin.String, `personId`: kotlin.String, `generations`: kotlin.UInt): List<PedigreeSlot>
+    
+    fun `relative`(`listId`: kotlin.String, `personId`: kotlin.String): RelativeItem?
     
     /**
-     * Meals planned from `from` to `to` (both included).
+     * A person with their parents, brothers and sisters, partners and children (None when they are gone).
      */
-    fun `plan`(`listId`: kotlin.String, `from`: kotlin.String, `to`: kotlin.String): List<MealItem>
-    
-    fun `recipe`(`listId`: kotlin.String, `recipeId`: kotlin.String): RecipeItem?
+    fun `relativePage`(`listId`: kotlin.String, `personId`: kotlin.String): RelativePage?
     
     /**
-     * Download a recipe page and read its recipe (never through our servers: this device asks the site). Off the UI
-     * thread: up to 20 s. Errors: "not a web address", "no connection", "the site refused", "couldn't open that
-     * page" (not found, or not a page), "no recipe found on that page".
+     * Everyone in the tree, by surname then given name.
      */
-    fun `recipeFromUrl`(`url`: kotlin.String): RecipeDraft
-    
-    fun `recipeTags`(`listId`: kotlin.String): List<KitchenTag>
+    fun `relatives`(`listId`: kotlin.String): List<RelativeItem>
     
     /**
-     * A recipe as plain text (to share or print), with the words in the app's language.
+     * People with every word of `query` in their names, places, dates or notes (case and accents ignored).
      */
-    fun `recipeText`(`listId`: kotlin.String, `recipeId`: kotlin.String, `servesWord`: kotlin.String, `minsWord`: kotlin.String, `ingredientsWord`: kotlin.String, `stepsWord`: kotlin.String): kotlin.String
+    fun `searchRelatives`(`listId`: kotlin.String, `query`: kotlin.String): List<RelativeItem>
     
     /**
-     * Every recipe, by name.
+     * Change a family: its partners, when and where they married, whether it ended.
      */
-    fun `recipes`(`listId`: kotlin.String): List<RecipeItem>
+    fun `setFamily`(`listId`: kotlin.String, `family`: FamilyItem)
     
     /**
-     * Every recipe as one JSON file (Raices's own format; import takes it back).
+     * Whose child `child` is: a family id, or "" (parents not known: takes them off their parents).
      */
-    fun `recipesExportJson`(`listId`: kotlin.String): kotlin.String
-    
-    fun `recipesImportJson`(`listId`: kotlin.String, `json`: kotlin.String): RecipesImported
-    
-    fun `renameItem`(`listId`: kotlin.String, `itemId`: kotlin.String, `name`: kotlin.String)
-    
-    fun `restoreItems`(`listId`: kotlin.String, `items`: List<ShopItem>)
+    fun `setParents`(`listId`: kotlin.String, `childId`: kotlin.String, `familyId`: kotlin.String)
     
     /**
-     * Put a deleted meal back (Undo), as it was read.
+     * Save a new person (`person_id` None) or change one; only what changed is written. Returns their id.
+     * Errors: "name" (no name at all), "date" (a date that isn't one).
      */
-    fun `restoreMeal`(`listId`: kotlin.String, `meal`: MealItem)
+    fun `setRelative`(`listId`: kotlin.String, `personId`: kotlin.String?, `person`: RelativeDraft): kotlin.String
     
     /**
-     * Recipes with every word of `query` (name, ingredients, tags, notes; case and accents ignored) and the tag
-     * `tag` ("" = any).
+     * The whole tree as GEDCOM 5.5.1, for any family tree program.
      */
-    fun `searchRecipes`(`listId`: kotlin.String, `query`: kotlin.String, `tag`: kotlin.String): List<RecipeItem>
-    
-    fun `setMeal`(`listId`: kotlin.String, `mealId`: kotlin.String, `day`: kotlin.String, `meal`: kotlin.String, `recipeId`: kotlin.String, `text`: kotlin.String, `serves`: kotlin.Long)
+    fun `treeExportGedcom`(`listId`: kotlin.String): kotlin.String
     
     /**
-     * Save a new recipe (`recipe_id` None) or change one; only what changed is written. Returns its id.
+     * The whole tree as a Raíces JSON backup.
      */
-    fun `setRecipe`(`listId`: kotlin.String, `recipeId`: kotlin.String?, `recipe`: RecipeDraft): kotlin.String
+    fun `treeExportJson`(`listId`: kotlin.String): kotlin.String
     
     /**
-     * To buy first (in the order added), then ticked ones.
+     * Add the people of a GEDCOM file from another program (each one as new). Errors: "not a GEDCOM file".
      */
-    fun `shopping`(`listId`: kotlin.String): List<ShopItem>
+    fun `treeImportGedcom`(`listId`: kotlin.String, `text`: kotlin.String): TreeImported
     
-    fun `tickItem`(`listId`: kotlin.String, `itemId`: kotlin.String, `done`: kotlin.Boolean)
+    fun `treeImportJson`(`listId`: kotlin.String, `json`: kotlin.String): TreeImported
     
     companion object
 }
@@ -5049,42 +4957,19 @@ open class KtNode: Disposable, AutoCloseable, KtNodeInterface
 
     
     /**
-     * Chosen lines of a recipe (already scaled; staples left out by the person) onto the list, counted as that
-     * recipe's (amounts from other recipes add up; the same recipe again adds nothing). Returns how many were added.
+     * `child` becomes a child of `parent` and `other_parent` ("" = not known). Returns the family id.
      */
-    @Throws(KtException::class)override fun `addLinesForRecipe`(`listId`: kotlin.String, `recipeId`: kotlin.String, `lines`: List<kotlin.String>): kotlin.UInt {
-            return FfiConverterUInt.lift(
-    callWithHandle {
-    uniffiRustCallWithError(KtException) { _status ->
-    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_add_lines_for_recipe(
-        it,
-        
-        FfiConverterString.lower(`listId`),
-        FfiConverterString.lower(`recipeId`),
-        FfiConverterSequenceString.lower(`lines`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Plan a recipe (`recipe_id`) or a free text on a day. Returns its id.
-     */
-    @Throws(KtException::class)override fun `addMeal`(`listId`: kotlin.String, `day`: kotlin.String, `meal`: kotlin.String, `recipeId`: kotlin.String, `text`: kotlin.String, `serves`: kotlin.Long): kotlin.String {
+    @Throws(KtException::class)override fun `addChild`(`listId`: kotlin.String, `parentId`: kotlin.String, `otherParentId`: kotlin.String, `childId`: kotlin.String): kotlin.String {
             return FfiConverterString.lift(
     callWithHandle {
     uniffiRustCallWithError(KtException) { _status ->
-    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_add_meal(
+    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_add_child(
         it,
         
         FfiConverterString.lower(`listId`),
-        FfiConverterString.lower(`day`),
-        FfiConverterString.lower(`meal`),
-        FfiConverterString.lower(`recipeId`),
-        FfiConverterString.lower(`text`),
-        FfiConverterLong.lower(`serves`),_status)
+        FfiConverterString.lower(`parentId`),
+        FfiConverterString.lower(`otherParentId`),
+        FfiConverterString.lower(`childId`),_status)
 }
     }
     )
@@ -5093,18 +4978,18 @@ open class KtNode: Disposable, AutoCloseable, KtNodeInterface
 
     
     /**
-     * Every planned recipe from `from` to `to`, each for its planned servings. Returns how many lines were added.
+     * `parent` becomes a parent of `child`. Errors: "loop" (they would be their own ancestor), "two parents already".
      */
-    @Throws(KtException::class)override fun `addPlanToList`(`listId`: kotlin.String, `from`: kotlin.String, `to`: kotlin.String): kotlin.UInt {
-            return FfiConverterUInt.lift(
+    @Throws(KtException::class)override fun `addParent`(`listId`: kotlin.String, `childId`: kotlin.String, `parentId`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
     callWithHandle {
     uniffiRustCallWithError(KtException) { _status ->
-    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_add_plan_to_list(
+    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_add_parent(
         it,
         
         FfiConverterString.lower(`listId`),
-        FfiConverterString.lower(`from`),
-        FfiConverterString.lower(`to`),_status)
+        FfiConverterString.lower(`childId`),
+        FfiConverterString.lower(`parentId`),_status)
 }
     }
     )
@@ -5113,18 +4998,18 @@ open class KtNode: Disposable, AutoCloseable, KtNodeInterface
 
     
     /**
-     * A recipe's ingredients for `serves` (0 = as written). Returns how many lines were added.
+     * `partner` becomes a partner of `person` (a family of the two). Returns the family id.
      */
-    @Throws(KtException::class)override fun `addRecipeToList`(`listId`: kotlin.String, `recipeId`: kotlin.String, `serves`: kotlin.Long): kotlin.UInt {
-            return FfiConverterUInt.lift(
+    @Throws(KtException::class)override fun `addPartner`(`listId`: kotlin.String, `personId`: kotlin.String, `partnerId`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
     callWithHandle {
     uniffiRustCallWithError(KtException) { _status ->
-    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_add_recipe_to_list(
+    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_add_partner(
         it,
         
         FfiConverterString.lower(`listId`),
-        FfiConverterString.lower(`recipeId`),
-        FfiConverterLong.lower(`serves`),_status)
+        FfiConverterString.lower(`personId`),
+        FfiConverterString.lower(`partnerId`),_status)
 }
     }
     )
@@ -5133,84 +5018,17 @@ open class KtNode: Disposable, AutoCloseable, KtNodeInterface
 
     
     /**
-     * Add lines (a line already on the list and not ticked isn't added twice). Returns how many were added.
+     * Remove a couple (its children keep their own entries, with no parents); `undo` brings it back.
      */
-    @Throws(KtException::class)override fun `addToList`(`listId`: kotlin.String, `lines`: List<kotlin.String>): kotlin.UInt {
-            return FfiConverterUInt.lift(
-    callWithHandle {
-    uniffiRustCallWithError(KtException) { _status ->
-    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_add_to_list(
-        it,
-        
-        FfiConverterString.lower(`listId`),
-        FfiConverterSequenceString.lower(`lines`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Remove every ticked item; returns them for Undo ([`KtNode::restore_items`]).
-     */
-    @Throws(KtException::class)override fun `clearTicked`(`listId`: kotlin.String): List<ShopItem> {
-            return FfiConverterSequenceTypeShopItem.lift(
-    callWithHandle {
-    uniffiRustCallWithError(KtException) { _status ->
-    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_clear_ticked(
-        it,
-        
-        FfiConverterString.lower(`listId`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    @Throws(KtException::class)override fun `deleteItem`(`listId`: kotlin.String, `itemId`: kotlin.String)
+    @Throws(KtException::class)override fun `deleteFamily`(`listId`: kotlin.String, `familyId`: kotlin.String, `undo`: kotlin.Boolean)
         = 
     callWithHandle {
     uniffiRustCallWithError(KtException) { _status ->
-    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_delete_item(
+    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_delete_family(
         it,
         
         FfiConverterString.lower(`listId`),
-        FfiConverterString.lower(`itemId`),_status)
-}
-    }
-    
-    
-
-    
-    @Throws(KtException::class)override fun `deleteMeal`(`listId`: kotlin.String, `mealId`: kotlin.String)
-        = 
-    callWithHandle {
-    uniffiRustCallWithError(KtException) { _status ->
-    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_delete_meal(
-        it,
-        
-        FfiConverterString.lower(`listId`),
-        FfiConverterString.lower(`mealId`),_status)
-}
-    }
-    
-    
-
-    
-    /**
-     * Delete a recipe; `undo` = true brings it back.
-     */
-    @Throws(KtException::class)override fun `deleteRecipe`(`listId`: kotlin.String, `recipeId`: kotlin.String, `undo`: kotlin.Boolean)
-        = 
-    callWithHandle {
-    uniffiRustCallWithError(KtException) { _status ->
-    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_delete_recipe(
-        it,
-        
-        FfiConverterString.lower(`listId`),
-        FfiConverterString.lower(`recipeId`),
+        FfiConverterString.lower(`familyId`),
         FfiConverterBoolean.lower(`undo`),_status)
 }
     }
@@ -5219,12 +5037,31 @@ open class KtNode: Disposable, AutoCloseable, KtNodeInterface
 
     
     /**
-     * Deleted kitchens (APP-RULE 276), each with its recipes; put one back with `restore_list`.
-     */override fun `deletedKitchens`(): List<DeletedKitchenItem> {
-            return FfiConverterSequenceTypeDeletedKitchenItem.lift(
+     * Delete a person; `undo` = true brings them back.
+     */
+    @Throws(KtException::class)override fun `deleteRelative`(`listId`: kotlin.String, `personId`: kotlin.String, `undo`: kotlin.Boolean)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(KtException) { _status ->
+    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_delete_relative(
+        it,
+        
+        FfiConverterString.lower(`listId`),
+        FfiConverterString.lower(`personId`),
+        FfiConverterBoolean.lower(`undo`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Deleted trees (APP-RULE 276), each with how many people; put one back with `restore_list`.
+     */override fun `deletedTrees`(): List<DeletedTreeItem> {
+            return FfiConverterSequenceTypeDeletedTreeItem.lift(
     callWithHandle {
     uniffiRustCall() { _status ->
-    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_deleted_kitchens(
+    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_deleted_trees(
         it,
         _status)
 }
@@ -5235,11 +5072,47 @@ open class KtNode: Disposable, AutoCloseable, KtNodeInterface
 
     
     /**
-     * Restore a backup file on a device already in use (APP-RULE 273): its recipes are added to the kitchens here
-     * with the same names (new kitchens for the others). `skipped` = kitchens added.
+     * Everyone descending from `person`, depth first, for `generations` levels.
      */
-    @Throws(KtException::class)override fun `mergeBackup`(`backup`: kotlin.ByteArray, `password`: kotlin.String?): RecipesImported {
-            return FfiConverterTypeRecipesImported.lift(
+    @Throws(KtException::class)override fun `descendants`(`listId`: kotlin.String, `personId`: kotlin.String, `generations`: kotlin.UInt): List<DescendantItem> {
+            return FfiConverterSequenceTypeDescendantItem.lift(
+    callWithHandle {
+    uniffiRustCallWithError(KtException) { _status ->
+    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_descendants(
+        it,
+        
+        FfiConverterString.lower(`listId`),
+        FfiConverterString.lower(`personId`),
+        FfiConverterUInt.lower(`generations`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    @Throws(KtException::class)override fun `family`(`listId`: kotlin.String, `familyId`: kotlin.String): FamilyItem? {
+            return FfiConverterOptionalTypeFamilyItem.lift(
+    callWithHandle {
+    uniffiRustCallWithError(KtException) { _status ->
+    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_family(
+        it,
+        
+        FfiConverterString.lower(`listId`),
+        FfiConverterString.lower(`familyId`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Restore a backup file on a device already in use (APP-RULE 273): its people are added to the trees here with
+     * the same names (new trees for the others). `families` = trees added.
+     */
+    @Throws(KtException::class)override fun `mergeBackup`(`backup`: kotlin.ByteArray, `password`: kotlin.String?): TreeImported {
+            return FfiConverterTypeTreeImported.lift(
     callWithHandle {
     uniffiRustCallWithError(KtException) { _status ->
     UniffiLib.uniffi_kt_ffi_fn_method_ktnode_merge_backup(
@@ -5255,18 +5128,18 @@ open class KtNode: Disposable, AutoCloseable, KtNodeInterface
 
     
     /**
-     * Meals planned from `from` to `to` (both included).
+     * The pedigree of `person`: `generations` levels (1 = only them).
      */
-    @Throws(KtException::class)override fun `plan`(`listId`: kotlin.String, `from`: kotlin.String, `to`: kotlin.String): List<MealItem> {
-            return FfiConverterSequenceTypeMealItem.lift(
+    @Throws(KtException::class)override fun `pedigree`(`listId`: kotlin.String, `personId`: kotlin.String, `generations`: kotlin.UInt): List<PedigreeSlot> {
+            return FfiConverterSequenceTypePedigreeSlot.lift(
     callWithHandle {
     uniffiRustCallWithError(KtException) { _status ->
-    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_plan(
+    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_pedigree(
         it,
         
         FfiConverterString.lower(`listId`),
-        FfiConverterString.lower(`from`),
-        FfiConverterString.lower(`to`),_status)
+        FfiConverterString.lower(`personId`),
+        FfiConverterUInt.lower(`generations`),_status)
 }
     }
     )
@@ -5274,15 +5147,15 @@ open class KtNode: Disposable, AutoCloseable, KtNodeInterface
     
 
     
-    @Throws(KtException::class)override fun `recipe`(`listId`: kotlin.String, `recipeId`: kotlin.String): RecipeItem? {
-            return FfiConverterOptionalTypeRecipeItem.lift(
+    @Throws(KtException::class)override fun `relative`(`listId`: kotlin.String, `personId`: kotlin.String): RelativeItem? {
+            return FfiConverterOptionalTypeRelativeItem.lift(
     callWithHandle {
     uniffiRustCallWithError(KtException) { _status ->
-    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_recipe(
+    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_relative(
         it,
         
         FfiConverterString.lower(`listId`),
-        FfiConverterString.lower(`recipeId`),_status)
+        FfiConverterString.lower(`personId`),_status)
 }
     }
     )
@@ -5291,18 +5164,17 @@ open class KtNode: Disposable, AutoCloseable, KtNodeInterface
 
     
     /**
-     * Download a recipe page and read its recipe (never through our servers: this device asks the site). Off the UI
-     * thread: up to 20 s. Errors: "not a web address", "no connection", "the site refused", "couldn't open that
-     * page" (not found, or not a page), "no recipe found on that page".
+     * A person with their parents, brothers and sisters, partners and children (None when they are gone).
      */
-    @Throws(KtException::class)override fun `recipeFromUrl`(`url`: kotlin.String): RecipeDraft {
-            return FfiConverterTypeRecipeDraft.lift(
+    @Throws(KtException::class)override fun `relativePage`(`listId`: kotlin.String, `personId`: kotlin.String): RelativePage? {
+            return FfiConverterOptionalTypeRelativePage.lift(
     callWithHandle {
     uniffiRustCallWithError(KtException) { _status ->
-    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_recipe_from_url(
+    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_relative_page(
         it,
         
-        FfiConverterString.lower(`url`),_status)
+        FfiConverterString.lower(`listId`),
+        FfiConverterString.lower(`personId`),_status)
 }
     }
     )
@@ -5310,11 +5182,14 @@ open class KtNode: Disposable, AutoCloseable, KtNodeInterface
     
 
     
-    @Throws(KtException::class)override fun `recipeTags`(`listId`: kotlin.String): List<KitchenTag> {
-            return FfiConverterSequenceTypeKitchenTag.lift(
+    /**
+     * Everyone in the tree, by surname then given name.
+     */
+    @Throws(KtException::class)override fun `relatives`(`listId`: kotlin.String): List<RelativeItem> {
+            return FfiConverterSequenceTypeRelativeItem.lift(
     callWithHandle {
     uniffiRustCallWithError(KtException) { _status ->
-    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_recipe_tags(
+    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_relatives(
         it,
         
         FfiConverterString.lower(`listId`),_status)
@@ -5326,21 +5201,75 @@ open class KtNode: Disposable, AutoCloseable, KtNodeInterface
 
     
     /**
-     * A recipe as plain text (to share or print), with the words in the app's language.
+     * People with every word of `query` in their names, places, dates or notes (case and accents ignored).
      */
-    @Throws(KtException::class)override fun `recipeText`(`listId`: kotlin.String, `recipeId`: kotlin.String, `servesWord`: kotlin.String, `minsWord`: kotlin.String, `ingredientsWord`: kotlin.String, `stepsWord`: kotlin.String): kotlin.String {
+    @Throws(KtException::class)override fun `searchRelatives`(`listId`: kotlin.String, `query`: kotlin.String): List<RelativeItem> {
+            return FfiConverterSequenceTypeRelativeItem.lift(
+    callWithHandle {
+    uniffiRustCallWithError(KtException) { _status ->
+    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_search_relatives(
+        it,
+        
+        FfiConverterString.lower(`listId`),
+        FfiConverterString.lower(`query`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Change a family: its partners, when and where they married, whether it ended.
+     */
+    @Throws(KtException::class)override fun `setFamily`(`listId`: kotlin.String, `family`: FamilyItem)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(KtException) { _status ->
+    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_set_family(
+        it,
+        
+        FfiConverterString.lower(`listId`),
+        FfiConverterTypeFamilyItem.lower(`family`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Whose child `child` is: a family id, or "" (parents not known: takes them off their parents).
+     */
+    @Throws(KtException::class)override fun `setParents`(`listId`: kotlin.String, `childId`: kotlin.String, `familyId`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(KtException) { _status ->
+    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_set_parents(
+        it,
+        
+        FfiConverterString.lower(`listId`),
+        FfiConverterString.lower(`childId`),
+        FfiConverterString.lower(`familyId`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Save a new person (`person_id` None) or change one; only what changed is written. Returns their id.
+     * Errors: "name" (no name at all), "date" (a date that isn't one).
+     */
+    @Throws(KtException::class)override fun `setRelative`(`listId`: kotlin.String, `personId`: kotlin.String?, `person`: RelativeDraft): kotlin.String {
             return FfiConverterString.lift(
     callWithHandle {
     uniffiRustCallWithError(KtException) { _status ->
-    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_recipe_text(
+    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_set_relative(
         it,
         
         FfiConverterString.lower(`listId`),
-        FfiConverterString.lower(`recipeId`),
-        FfiConverterString.lower(`servesWord`),
-        FfiConverterString.lower(`minsWord`),
-        FfiConverterString.lower(`ingredientsWord`),
-        FfiConverterString.lower(`stepsWord`),_status)
+        FfiConverterOptionalString.lower(`personId`),
+        FfiConverterTypeRelativeDraft.lower(`person`),_status)
 }
     }
     )
@@ -5349,31 +5278,13 @@ open class KtNode: Disposable, AutoCloseable, KtNodeInterface
 
     
     /**
-     * Every recipe, by name.
+     * The whole tree as GEDCOM 5.5.1, for any family tree program.
      */
-    @Throws(KtException::class)override fun `recipes`(`listId`: kotlin.String): List<RecipeItem> {
-            return FfiConverterSequenceTypeRecipeItem.lift(
-    callWithHandle {
-    uniffiRustCallWithError(KtException) { _status ->
-    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_recipes(
-        it,
-        
-        FfiConverterString.lower(`listId`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Every recipe as one JSON file (Raices's own format; import takes it back).
-     */
-    @Throws(KtException::class)override fun `recipesExportJson`(`listId`: kotlin.String): kotlin.String {
+    @Throws(KtException::class)override fun `treeExportGedcom`(`listId`: kotlin.String): kotlin.String {
             return FfiConverterString.lift(
     callWithHandle {
     uniffiRustCallWithError(KtException) { _status ->
-    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_recipes_export_json(
+    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_tree_export_gedcom(
         it,
         
         FfiConverterString.lower(`listId`),_status)
@@ -5384,11 +5295,48 @@ open class KtNode: Disposable, AutoCloseable, KtNodeInterface
     
 
     
-    @Throws(KtException::class)override fun `recipesImportJson`(`listId`: kotlin.String, `json`: kotlin.String): RecipesImported {
-            return FfiConverterTypeRecipesImported.lift(
+    /**
+     * The whole tree as a Raíces JSON backup.
+     */
+    @Throws(KtException::class)override fun `treeExportJson`(`listId`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
     callWithHandle {
     uniffiRustCallWithError(KtException) { _status ->
-    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_recipes_import_json(
+    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_tree_export_json(
+        it,
+        
+        FfiConverterString.lower(`listId`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Add the people of a GEDCOM file from another program (each one as new). Errors: "not a GEDCOM file".
+     */
+    @Throws(KtException::class)override fun `treeImportGedcom`(`listId`: kotlin.String, `text`: kotlin.String): TreeImported {
+            return FfiConverterTypeTreeImported.lift(
+    callWithHandle {
+    uniffiRustCallWithError(KtException) { _status ->
+    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_tree_import_gedcom(
+        it,
+        
+        FfiConverterString.lower(`listId`),
+        FfiConverterString.lower(`text`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    @Throws(KtException::class)override fun `treeImportJson`(`listId`: kotlin.String, `json`: kotlin.String): TreeImported {
+            return FfiConverterTypeTreeImported.lift(
+    callWithHandle {
+    uniffiRustCallWithError(KtException) { _status ->
+    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_tree_import_json(
         it,
         
         FfiConverterString.lower(`listId`),
@@ -5397,150 +5345,6 @@ open class KtNode: Disposable, AutoCloseable, KtNodeInterface
     }
     )
     }
-    
-
-    
-    @Throws(KtException::class)override fun `renameItem`(`listId`: kotlin.String, `itemId`: kotlin.String, `name`: kotlin.String)
-        = 
-    callWithHandle {
-    uniffiRustCallWithError(KtException) { _status ->
-    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_rename_item(
-        it,
-        
-        FfiConverterString.lower(`listId`),
-        FfiConverterString.lower(`itemId`),
-        FfiConverterString.lower(`name`),_status)
-}
-    }
-    
-    
-
-    
-    @Throws(KtException::class)override fun `restoreItems`(`listId`: kotlin.String, `items`: List<ShopItem>)
-        = 
-    callWithHandle {
-    uniffiRustCallWithError(KtException) { _status ->
-    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_restore_items(
-        it,
-        
-        FfiConverterString.lower(`listId`),
-        FfiConverterSequenceTypeShopItem.lower(`items`),_status)
-}
-    }
-    
-    
-
-    
-    /**
-     * Put a deleted meal back (Undo), as it was read.
-     */
-    @Throws(KtException::class)override fun `restoreMeal`(`listId`: kotlin.String, `meal`: MealItem)
-        = 
-    callWithHandle {
-    uniffiRustCallWithError(KtException) { _status ->
-    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_restore_meal(
-        it,
-        
-        FfiConverterString.lower(`listId`),
-        FfiConverterTypeMealItem.lower(`meal`),_status)
-}
-    }
-    
-    
-
-    
-    /**
-     * Recipes with every word of `query` (name, ingredients, tags, notes; case and accents ignored) and the tag
-     * `tag` ("" = any).
-     */
-    @Throws(KtException::class)override fun `searchRecipes`(`listId`: kotlin.String, `query`: kotlin.String, `tag`: kotlin.String): List<RecipeItem> {
-            return FfiConverterSequenceTypeRecipeItem.lift(
-    callWithHandle {
-    uniffiRustCallWithError(KtException) { _status ->
-    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_search_recipes(
-        it,
-        
-        FfiConverterString.lower(`listId`),
-        FfiConverterString.lower(`query`),
-        FfiConverterString.lower(`tag`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    @Throws(KtException::class)override fun `setMeal`(`listId`: kotlin.String, `mealId`: kotlin.String, `day`: kotlin.String, `meal`: kotlin.String, `recipeId`: kotlin.String, `text`: kotlin.String, `serves`: kotlin.Long)
-        = 
-    callWithHandle {
-    uniffiRustCallWithError(KtException) { _status ->
-    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_set_meal(
-        it,
-        
-        FfiConverterString.lower(`listId`),
-        FfiConverterString.lower(`mealId`),
-        FfiConverterString.lower(`day`),
-        FfiConverterString.lower(`meal`),
-        FfiConverterString.lower(`recipeId`),
-        FfiConverterString.lower(`text`),
-        FfiConverterLong.lower(`serves`),_status)
-}
-    }
-    
-    
-
-    
-    /**
-     * Save a new recipe (`recipe_id` None) or change one; only what changed is written. Returns its id.
-     */
-    @Throws(KtException::class)override fun `setRecipe`(`listId`: kotlin.String, `recipeId`: kotlin.String?, `recipe`: RecipeDraft): kotlin.String {
-            return FfiConverterString.lift(
-    callWithHandle {
-    uniffiRustCallWithError(KtException) { _status ->
-    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_set_recipe(
-        it,
-        
-        FfiConverterString.lower(`listId`),
-        FfiConverterOptionalString.lower(`recipeId`),
-        FfiConverterTypeRecipeDraft.lower(`recipe`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * To buy first (in the order added), then ticked ones.
-     */
-    @Throws(KtException::class)override fun `shopping`(`listId`: kotlin.String): List<ShopItem> {
-            return FfiConverterSequenceTypeShopItem.lift(
-    callWithHandle {
-    uniffiRustCallWithError(KtException) { _status ->
-    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_shopping(
-        it,
-        
-        FfiConverterString.lower(`listId`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    @Throws(KtException::class)override fun `tickItem`(`listId`: kotlin.String, `itemId`: kotlin.String, `done`: kotlin.Boolean)
-        = 
-    callWithHandle {
-    uniffiRustCallWithError(KtException) { _status ->
-    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_tick_item(
-        it,
-        
-        FfiConverterString.lower(`listId`),
-        FfiConverterString.lower(`itemId`),
-        FfiConverterBoolean.lower(`done`),_status)
-}
-    }
-    
     
 
     
@@ -5708,10 +5512,10 @@ public object FfiConverterTypeChangeItem: FfiConverterRustBuffer<ChangeItem> {
 
 
 
-data class DeletedKitchenItem (
+data class DeletedTreeItem (
     var `list`: ListItem
     , 
-    var `recipes`: kotlin.UInt
+    var `people`: kotlin.UInt
     
 ){
     
@@ -5725,22 +5529,68 @@ data class DeletedKitchenItem (
 /**
  * @suppress
  */
-public object FfiConverterTypeDeletedKitchenItem: FfiConverterRustBuffer<DeletedKitchenItem> {
-    override fun read(buf: ByteBuffer): DeletedKitchenItem {
-        return DeletedKitchenItem(
+public object FfiConverterTypeDeletedTreeItem: FfiConverterRustBuffer<DeletedTreeItem> {
+    override fun read(buf: ByteBuffer): DeletedTreeItem {
+        return DeletedTreeItem(
             FfiConverterTypeListItem.read(buf),
             FfiConverterUInt.read(buf),
         )
     }
 
-    override fun allocationSize(value: DeletedKitchenItem) = (
+    override fun allocationSize(value: DeletedTreeItem) = (
             FfiConverterTypeListItem.allocationSize(value.`list`) +
-            FfiConverterUInt.allocationSize(value.`recipes`)
+            FfiConverterUInt.allocationSize(value.`people`)
     )
 
-    override fun write(value: DeletedKitchenItem, buf: ByteBuffer) {
+    override fun write(value: DeletedTreeItem, buf: ByteBuffer) {
             FfiConverterTypeListItem.write(value.`list`, buf)
-            FfiConverterUInt.write(value.`recipes`, buf)
+            FfiConverterUInt.write(value.`people`, buf)
+    }
+}
+
+
+
+data class DescendantItem (
+    /**
+     * 1 = children, 2 = grandchildren...
+     */
+    var `generation`: kotlin.UInt
+    , 
+    var `person`: RelativeItem
+    , 
+    var `familyId`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeDescendantItem: FfiConverterRustBuffer<DescendantItem> {
+    override fun read(buf: ByteBuffer): DescendantItem {
+        return DescendantItem(
+            FfiConverterUInt.read(buf),
+            FfiConverterTypeRelativeItem.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: DescendantItem) = (
+            FfiConverterUInt.allocationSize(value.`generation`) +
+            FfiConverterTypeRelativeItem.allocationSize(value.`person`) +
+            FfiConverterString.allocationSize(value.`familyId`)
+    )
+
+    override fun write(value: DescendantItem, buf: ByteBuffer) {
+            FfiConverterUInt.write(value.`generation`, buf)
+            FfiConverterTypeRelativeItem.write(value.`person`, buf)
+            FfiConverterString.write(value.`familyId`, buf)
     }
 }
 
@@ -5859,6 +5709,70 @@ public object FfiConverterTypeDiagnostics: FfiConverterRustBuffer<Diagnostics> {
             FfiConverterSequenceTypeHelperStat.write(value.`helpers`, buf)
             FfiConverterSequenceTypeGroupStorage.write(value.`storage`, buf)
             FfiConverterSequenceTypeRoundLog.write(value.`rounds`, buf)
+    }
+}
+
+
+
+data class FamilyItem (
+    var `id`: kotlin.String
+    , 
+    /**
+     * The two partners' person ids ("" = not known).
+     */
+    var `a`: kotlin.String
+    , 
+    var `b`: kotlin.String
+    , 
+    var `wed`: kotlin.String
+    , 
+    var `place`: kotlin.String
+    , 
+    /**
+     * Divorced or separated.
+     */
+    var `ended`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFamilyItem: FfiConverterRustBuffer<FamilyItem> {
+    override fun read(buf: ByteBuffer): FamilyItem {
+        return FamilyItem(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: FamilyItem) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`a`) +
+            FfiConverterString.allocationSize(value.`b`) +
+            FfiConverterString.allocationSize(value.`wed`) +
+            FfiConverterString.allocationSize(value.`place`) +
+            FfiConverterBoolean.allocationSize(value.`ended`)
+    )
+
+    override fun write(value: FamilyItem, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`a`, buf)
+            FfiConverterString.write(value.`b`, buf)
+            FfiConverterString.write(value.`wed`, buf)
+            FfiConverterString.write(value.`place`, buf)
+            FfiConverterBoolean.write(value.`ended`, buf)
     }
 }
 
@@ -6198,44 +6112,6 @@ public object FfiConverterTypeJoinResult: FfiConverterRustBuffer<JoinResult> {
 
 
 
-data class KitchenTag (
-    var `tag`: kotlin.String
-    , 
-    var `count`: kotlin.UInt
-    
-){
-    
-
-    
-
-    
-    companion object
-}
-
-/**
- * @suppress
- */
-public object FfiConverterTypeKitchenTag: FfiConverterRustBuffer<KitchenTag> {
-    override fun read(buf: ByteBuffer): KitchenTag {
-        return KitchenTag(
-            FfiConverterString.read(buf),
-            FfiConverterUInt.read(buf),
-        )
-    }
-
-    override fun allocationSize(value: KitchenTag) = (
-            FfiConverterString.allocationSize(value.`tag`) +
-            FfiConverterUInt.allocationSize(value.`count`)
-    )
-
-    override fun write(value: KitchenTag, buf: ByteBuffer) {
-            FfiConverterString.write(value.`tag`, buf)
-            FfiConverterUInt.write(value.`count`, buf)
-    }
-}
-
-
-
 /**
  * One layer's state, in words (hidden diagnostics screen).
  */
@@ -6404,78 +6280,6 @@ public object FfiConverterTypeListItem: FfiConverterRustBuffer<ListItem> {
 
 
 
-data class MealItem (
-    var `id`: kotlin.String
-    , 
-    var `day`: kotlin.String
-    , 
-    /**
-     * "breakfast" | "lunch" | "dinner" | "other"
-     */
-    var `meal`: kotlin.String
-    , 
-    /**
-     * "" = free text.
-     */
-    var `recipeId`: kotlin.String
-    , 
-    var `text`: kotlin.String
-    , 
-    /**
-     * 0 = the recipe's own.
-     */
-    var `serves`: kotlin.Long
-    , 
-    var `atMs`: kotlin.ULong
-    
-){
-    
-
-    
-
-    
-    companion object
-}
-
-/**
- * @suppress
- */
-public object FfiConverterTypeMealItem: FfiConverterRustBuffer<MealItem> {
-    override fun read(buf: ByteBuffer): MealItem {
-        return MealItem(
-            FfiConverterString.read(buf),
-            FfiConverterString.read(buf),
-            FfiConverterString.read(buf),
-            FfiConverterString.read(buf),
-            FfiConverterString.read(buf),
-            FfiConverterLong.read(buf),
-            FfiConverterULong.read(buf),
-        )
-    }
-
-    override fun allocationSize(value: MealItem) = (
-            FfiConverterString.allocationSize(value.`id`) +
-            FfiConverterString.allocationSize(value.`day`) +
-            FfiConverterString.allocationSize(value.`meal`) +
-            FfiConverterString.allocationSize(value.`recipeId`) +
-            FfiConverterString.allocationSize(value.`text`) +
-            FfiConverterLong.allocationSize(value.`serves`) +
-            FfiConverterULong.allocationSize(value.`atMs`)
-    )
-
-    override fun write(value: MealItem, buf: ByteBuffer) {
-            FfiConverterString.write(value.`id`, buf)
-            FfiConverterString.write(value.`day`, buf)
-            FfiConverterString.write(value.`meal`, buf)
-            FfiConverterString.write(value.`recipeId`, buf)
-            FfiConverterString.write(value.`text`, buf)
-            FfiConverterLong.write(value.`serves`, buf)
-            FfiConverterULong.write(value.`atMs`, buf)
-    }
-}
-
-
-
 data class NodeOptions (
     var `platform`: Platform
     , 
@@ -6603,6 +6407,93 @@ public object FfiConverterTypeNotesItem: FfiConverterRustBuffer<NotesItem> {
             FfiConverterString.write(value.`text`, buf)
             FfiConverterBoolean.write(value.`complete`, buf)
             FfiConverterULong.write(value.`size`, buf)
+    }
+}
+
+
+
+/**
+ * One of a person's families: the partner (None = not known) and their children, oldest first.
+ */
+data class PartnerItem (
+    var `family`: FamilyItem
+    , 
+    var `partner`: RelativeItem?
+    , 
+    var `children`: List<RelativeItem>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypePartnerItem: FfiConverterRustBuffer<PartnerItem> {
+    override fun read(buf: ByteBuffer): PartnerItem {
+        return PartnerItem(
+            FfiConverterTypeFamilyItem.read(buf),
+            FfiConverterOptionalTypeRelativeItem.read(buf),
+            FfiConverterSequenceTypeRelativeItem.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: PartnerItem) = (
+            FfiConverterTypeFamilyItem.allocationSize(value.`family`) +
+            FfiConverterOptionalTypeRelativeItem.allocationSize(value.`partner`) +
+            FfiConverterSequenceTypeRelativeItem.allocationSize(value.`children`)
+    )
+
+    override fun write(value: PartnerItem, buf: ByteBuffer) {
+            FfiConverterTypeFamilyItem.write(value.`family`, buf)
+            FfiConverterOptionalTypeRelativeItem.write(value.`partner`, buf)
+            FfiConverterSequenceTypeRelativeItem.write(value.`children`, buf)
+    }
+}
+
+
+
+/**
+ * A place in a pedigree: Ahnentafel number `n` (1 = the person, 2n and 2n+1 = the parents of n).
+ */
+data class PedigreeSlot (
+    var `n`: kotlin.ULong
+    , 
+    var `person`: RelativeItem
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypePedigreeSlot: FfiConverterRustBuffer<PedigreeSlot> {
+    override fun read(buf: ByteBuffer): PedigreeSlot {
+        return PedigreeSlot(
+            FfiConverterULong.read(buf),
+            FfiConverterTypeRelativeItem.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: PedigreeSlot) = (
+            FfiConverterULong.allocationSize(value.`n`) +
+            FfiConverterTypeRelativeItem.allocationSize(value.`person`)
+    )
+
+    override fun write(value: PedigreeSlot, buf: ByteBuffer) {
+            FfiConverterULong.write(value.`n`, buf)
+            FfiConverterTypeRelativeItem.write(value.`person`, buf)
     }
 }
 
@@ -6825,23 +6716,22 @@ public object FfiConverterTypeRecentLinkItem: FfiConverterRustBuffer<RecentLinkI
 
 
 
-/**
- * A recipe being written or read from a page (no id yet).
- */
-data class RecipeDraft (
-    var `name`: kotlin.String
+data class RelativeDraft (
+    var `given`: kotlin.String
     , 
-    var `serves`: kotlin.Long
+    var `family`: kotlin.String
     , 
-    var `mins`: kotlin.Long
+    var `sex`: kotlin.String
     , 
-    var `ingredients`: kotlin.String
+    var `born`: kotlin.String
     , 
-    var `steps`: kotlin.String
+    var `bornPlace`: kotlin.String
     , 
-    var `tags`: List<kotlin.String>
+    var `died`: kotlin.String
     , 
-    var `source`: kotlin.String
+    var `diedPlace`: kotlin.String
+    , 
+    var `dead`: kotlin.Boolean
     , 
     var `notes`: kotlin.String
     
@@ -6857,72 +6747,79 @@ data class RecipeDraft (
 /**
  * @suppress
  */
-public object FfiConverterTypeRecipeDraft: FfiConverterRustBuffer<RecipeDraft> {
-    override fun read(buf: ByteBuffer): RecipeDraft {
-        return RecipeDraft(
-            FfiConverterString.read(buf),
-            FfiConverterLong.read(buf),
-            FfiConverterLong.read(buf),
+public object FfiConverterTypeRelativeDraft: FfiConverterRustBuffer<RelativeDraft> {
+    override fun read(buf: ByteBuffer): RelativeDraft {
+        return RelativeDraft(
             FfiConverterString.read(buf),
             FfiConverterString.read(buf),
-            FfiConverterSequenceString.read(buf),
             FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
             FfiConverterString.read(buf),
         )
     }
 
-    override fun allocationSize(value: RecipeDraft) = (
-            FfiConverterString.allocationSize(value.`name`) +
-            FfiConverterLong.allocationSize(value.`serves`) +
-            FfiConverterLong.allocationSize(value.`mins`) +
-            FfiConverterString.allocationSize(value.`ingredients`) +
-            FfiConverterString.allocationSize(value.`steps`) +
-            FfiConverterSequenceString.allocationSize(value.`tags`) +
-            FfiConverterString.allocationSize(value.`source`) +
+    override fun allocationSize(value: RelativeDraft) = (
+            FfiConverterString.allocationSize(value.`given`) +
+            FfiConverterString.allocationSize(value.`family`) +
+            FfiConverterString.allocationSize(value.`sex`) +
+            FfiConverterString.allocationSize(value.`born`) +
+            FfiConverterString.allocationSize(value.`bornPlace`) +
+            FfiConverterString.allocationSize(value.`died`) +
+            FfiConverterString.allocationSize(value.`diedPlace`) +
+            FfiConverterBoolean.allocationSize(value.`dead`) +
             FfiConverterString.allocationSize(value.`notes`)
     )
 
-    override fun write(value: RecipeDraft, buf: ByteBuffer) {
-            FfiConverterString.write(value.`name`, buf)
-            FfiConverterLong.write(value.`serves`, buf)
-            FfiConverterLong.write(value.`mins`, buf)
-            FfiConverterString.write(value.`ingredients`, buf)
-            FfiConverterString.write(value.`steps`, buf)
-            FfiConverterSequenceString.write(value.`tags`, buf)
-            FfiConverterString.write(value.`source`, buf)
+    override fun write(value: RelativeDraft, buf: ByteBuffer) {
+            FfiConverterString.write(value.`given`, buf)
+            FfiConverterString.write(value.`family`, buf)
+            FfiConverterString.write(value.`sex`, buf)
+            FfiConverterString.write(value.`born`, buf)
+            FfiConverterString.write(value.`bornPlace`, buf)
+            FfiConverterString.write(value.`died`, buf)
+            FfiConverterString.write(value.`diedPlace`, buf)
+            FfiConverterBoolean.write(value.`dead`, buf)
             FfiConverterString.write(value.`notes`, buf)
     }
 }
 
 
 
-data class RecipeItem (
+data class RelativeItem (
     var `id`: kotlin.String
     , 
-    var `name`: kotlin.String
+    var `given`: kotlin.String
+    , 
+    var `family`: kotlin.String
     , 
     /**
-     * 0 = not said.
+     * "f" | "m" | "" (not said)
      */
-    var `serves`: kotlin.Long
+    var `sex`: kotlin.String
+    , 
+    var `born`: kotlin.String
+    , 
+    var `bornPlace`: kotlin.String
+    , 
+    var `died`: kotlin.String
+    , 
+    var `diedPlace`: kotlin.String
     , 
     /**
-     * Total minutes; 0 = not said.
+     * Has died (also with no date known).
      */
-    var `mins`: kotlin.Long
-    , 
-    /**
-     * One per line; a line ending in ':' is a heading.
-     */
-    var `ingredients`: kotlin.String
-    , 
-    var `steps`: kotlin.String
-    , 
-    var `tags`: List<kotlin.String>
-    , 
-    var `source`: kotlin.String
+    var `dead`: kotlin.Boolean
     , 
     var `notes`: kotlin.String
+    , 
+    /**
+     * The family id of their parents ("" = not known).
+     */
+    var `parentsFamily`: kotlin.String
     , 
     var `createdMs`: kotlin.ULong
     , 
@@ -6940,16 +6837,18 @@ data class RecipeItem (
 /**
  * @suppress
  */
-public object FfiConverterTypeRecipeItem: FfiConverterRustBuffer<RecipeItem> {
-    override fun read(buf: ByteBuffer): RecipeItem {
-        return RecipeItem(
+public object FfiConverterTypeRelativeItem: FfiConverterRustBuffer<RelativeItem> {
+    override fun read(buf: ByteBuffer): RelativeItem {
+        return RelativeItem(
             FfiConverterString.read(buf),
             FfiConverterString.read(buf),
-            FfiConverterLong.read(buf),
-            FfiConverterLong.read(buf),
             FfiConverterString.read(buf),
             FfiConverterString.read(buf),
-            FfiConverterSequenceString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
             FfiConverterString.read(buf),
             FfiConverterString.read(buf),
             FfiConverterULong.read(buf),
@@ -6957,30 +6856,34 @@ public object FfiConverterTypeRecipeItem: FfiConverterRustBuffer<RecipeItem> {
         )
     }
 
-    override fun allocationSize(value: RecipeItem) = (
+    override fun allocationSize(value: RelativeItem) = (
             FfiConverterString.allocationSize(value.`id`) +
-            FfiConverterString.allocationSize(value.`name`) +
-            FfiConverterLong.allocationSize(value.`serves`) +
-            FfiConverterLong.allocationSize(value.`mins`) +
-            FfiConverterString.allocationSize(value.`ingredients`) +
-            FfiConverterString.allocationSize(value.`steps`) +
-            FfiConverterSequenceString.allocationSize(value.`tags`) +
-            FfiConverterString.allocationSize(value.`source`) +
+            FfiConverterString.allocationSize(value.`given`) +
+            FfiConverterString.allocationSize(value.`family`) +
+            FfiConverterString.allocationSize(value.`sex`) +
+            FfiConverterString.allocationSize(value.`born`) +
+            FfiConverterString.allocationSize(value.`bornPlace`) +
+            FfiConverterString.allocationSize(value.`died`) +
+            FfiConverterString.allocationSize(value.`diedPlace`) +
+            FfiConverterBoolean.allocationSize(value.`dead`) +
             FfiConverterString.allocationSize(value.`notes`) +
+            FfiConverterString.allocationSize(value.`parentsFamily`) +
             FfiConverterULong.allocationSize(value.`createdMs`) +
             FfiConverterULong.allocationSize(value.`editedMs`)
     )
 
-    override fun write(value: RecipeItem, buf: ByteBuffer) {
+    override fun write(value: RelativeItem, buf: ByteBuffer) {
             FfiConverterString.write(value.`id`, buf)
-            FfiConverterString.write(value.`name`, buf)
-            FfiConverterLong.write(value.`serves`, buf)
-            FfiConverterLong.write(value.`mins`, buf)
-            FfiConverterString.write(value.`ingredients`, buf)
-            FfiConverterString.write(value.`steps`, buf)
-            FfiConverterSequenceString.write(value.`tags`, buf)
-            FfiConverterString.write(value.`source`, buf)
+            FfiConverterString.write(value.`given`, buf)
+            FfiConverterString.write(value.`family`, buf)
+            FfiConverterString.write(value.`sex`, buf)
+            FfiConverterString.write(value.`born`, buf)
+            FfiConverterString.write(value.`bornPlace`, buf)
+            FfiConverterString.write(value.`died`, buf)
+            FfiConverterString.write(value.`diedPlace`, buf)
+            FfiConverterBoolean.write(value.`dead`, buf)
             FfiConverterString.write(value.`notes`, buf)
+            FfiConverterString.write(value.`parentsFamily`, buf)
             FfiConverterULong.write(value.`createdMs`, buf)
             FfiConverterULong.write(value.`editedMs`, buf)
     }
@@ -6988,12 +6891,25 @@ public object FfiConverterTypeRecipeItem: FfiConverterRustBuffer<RecipeItem> {
 
 
 
-data class RecipesImported (
-    var `added`: kotlin.UInt
+/**
+ * A person with the family around them.
+ */
+data class RelativePage (
+    var `person`: RelativeItem
     , 
-    var `same`: kotlin.UInt
+    /**
+     * 0, 1 or 2 known parents.
+     */
+    var `parents`: List<RelativeItem>
     , 
-    var `skipped`: kotlin.UInt
+    /**
+     * Their parents' family ("" = none yet).
+     */
+    var `parentsFamily`: kotlin.String
+    , 
+    var `siblings`: List<RelativeItem>
+    , 
+    var `partners`: List<PartnerItem>
     
 ){
     
@@ -7007,25 +6923,31 @@ data class RecipesImported (
 /**
  * @suppress
  */
-public object FfiConverterTypeRecipesImported: FfiConverterRustBuffer<RecipesImported> {
-    override fun read(buf: ByteBuffer): RecipesImported {
-        return RecipesImported(
-            FfiConverterUInt.read(buf),
-            FfiConverterUInt.read(buf),
-            FfiConverterUInt.read(buf),
+public object FfiConverterTypeRelativePage: FfiConverterRustBuffer<RelativePage> {
+    override fun read(buf: ByteBuffer): RelativePage {
+        return RelativePage(
+            FfiConverterTypeRelativeItem.read(buf),
+            FfiConverterSequenceTypeRelativeItem.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterSequenceTypeRelativeItem.read(buf),
+            FfiConverterSequenceTypePartnerItem.read(buf),
         )
     }
 
-    override fun allocationSize(value: RecipesImported) = (
-            FfiConverterUInt.allocationSize(value.`added`) +
-            FfiConverterUInt.allocationSize(value.`same`) +
-            FfiConverterUInt.allocationSize(value.`skipped`)
+    override fun allocationSize(value: RelativePage) = (
+            FfiConverterTypeRelativeItem.allocationSize(value.`person`) +
+            FfiConverterSequenceTypeRelativeItem.allocationSize(value.`parents`) +
+            FfiConverterString.allocationSize(value.`parentsFamily`) +
+            FfiConverterSequenceTypeRelativeItem.allocationSize(value.`siblings`) +
+            FfiConverterSequenceTypePartnerItem.allocationSize(value.`partners`)
     )
 
-    override fun write(value: RecipesImported, buf: ByteBuffer) {
-            FfiConverterUInt.write(value.`added`, buf)
-            FfiConverterUInt.write(value.`same`, buf)
-            FfiConverterUInt.write(value.`skipped`, buf)
+    override fun write(value: RelativePage, buf: ByteBuffer) {
+            FfiConverterTypeRelativeItem.write(value.`person`, buf)
+            FfiConverterSequenceTypeRelativeItem.write(value.`parents`, buf)
+            FfiConverterString.write(value.`parentsFamily`, buf)
+            FfiConverterSequenceTypeRelativeItem.write(value.`siblings`, buf)
+            FfiConverterSequenceTypePartnerItem.write(value.`partners`, buf)
     }
 }
 
@@ -7347,62 +7269,6 @@ public object FfiConverterTypeSettings: FfiConverterRustBuffer<Settings> {
             FfiConverterOptionalBoolean.write(value.`startWithComputer`, buf)
             FfiConverterString.write(value.`theme`, buf)
             FfiConverterOptionalBoolean.write(value.`dynamicColor`, buf)
-    }
-}
-
-
-
-data class ShopItem (
-    var `id`: kotlin.String
-    , 
-    var `name`: kotlin.String
-    , 
-    /**
-     * When it was ticked (ms); 0 = still to buy.
-     */
-    var `doneMs`: kotlin.ULong
-    , 
-    var `recipeId`: kotlin.String
-    , 
-    var `order`: kotlin.Double
-    
-){
-    
-
-    
-
-    
-    companion object
-}
-
-/**
- * @suppress
- */
-public object FfiConverterTypeShopItem: FfiConverterRustBuffer<ShopItem> {
-    override fun read(buf: ByteBuffer): ShopItem {
-        return ShopItem(
-            FfiConverterString.read(buf),
-            FfiConverterString.read(buf),
-            FfiConverterULong.read(buf),
-            FfiConverterString.read(buf),
-            FfiConverterDouble.read(buf),
-        )
-    }
-
-    override fun allocationSize(value: ShopItem) = (
-            FfiConverterString.allocationSize(value.`id`) +
-            FfiConverterString.allocationSize(value.`name`) +
-            FfiConverterULong.allocationSize(value.`doneMs`) +
-            FfiConverterString.allocationSize(value.`recipeId`) +
-            FfiConverterDouble.allocationSize(value.`order`)
-    )
-
-    override fun write(value: ShopItem, buf: ByteBuffer) {
-            FfiConverterString.write(value.`id`, buf)
-            FfiConverterString.write(value.`name`, buf)
-            FfiConverterULong.write(value.`doneMs`, buf)
-            FfiConverterString.write(value.`recipeId`, buf)
-            FfiConverterDouble.write(value.`order`, buf)
     }
 }
 
@@ -7795,6 +7661,54 @@ public object FfiConverterTypeThemeItem: FfiConverterRustBuffer<ThemeItem> {
 
 
 
+data class TreeImported (
+    var `added`: kotlin.UInt
+    , 
+    var `same`: kotlin.UInt
+    , 
+    var `skipped`: kotlin.UInt
+    , 
+    var `families`: kotlin.UInt
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeTreeImported: FfiConverterRustBuffer<TreeImported> {
+    override fun read(buf: ByteBuffer): TreeImported {
+        return TreeImported(
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: TreeImported) = (
+            FfiConverterUInt.allocationSize(value.`added`) +
+            FfiConverterUInt.allocationSize(value.`same`) +
+            FfiConverterUInt.allocationSize(value.`skipped`) +
+            FfiConverterUInt.allocationSize(value.`families`)
+    )
+
+    override fun write(value: TreeImported, buf: ByteBuffer) {
+            FfiConverterUInt.write(value.`added`, buf)
+            FfiConverterUInt.write(value.`same`, buf)
+            FfiConverterUInt.write(value.`skipped`, buf)
+            FfiConverterUInt.write(value.`families`, buf)
+    }
+}
+
+
+
 /**
  * A newer version is out (from the static update manifest).
  */
@@ -8099,6 +8013,38 @@ public object FfiConverterOptionalByteArray: FfiConverterRustBuffer<kotlin.ByteA
 /**
  * @suppress
  */
+public object FfiConverterOptionalTypeFamilyItem: FfiConverterRustBuffer<FamilyItem?> {
+    override fun read(buf: ByteBuffer): FamilyItem? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeFamilyItem.read(buf)
+    }
+
+    override fun allocationSize(value: FamilyItem?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeFamilyItem.allocationSize(value)
+        }
+    }
+
+    override fun write(value: FamilyItem?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeFamilyItem.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterOptionalTypePersonItem: FfiConverterRustBuffer<PersonItem?> {
     override fun read(buf: ByteBuffer): PersonItem? {
         if (buf.get().toInt() == 0) {
@@ -8131,28 +8077,28 @@ public object FfiConverterOptionalTypePersonItem: FfiConverterRustBuffer<PersonI
 /**
  * @suppress
  */
-public object FfiConverterOptionalTypeRecipeDraft: FfiConverterRustBuffer<RecipeDraft?> {
-    override fun read(buf: ByteBuffer): RecipeDraft? {
+public object FfiConverterOptionalTypeRelativeItem: FfiConverterRustBuffer<RelativeItem?> {
+    override fun read(buf: ByteBuffer): RelativeItem? {
         if (buf.get().toInt() == 0) {
             return null
         }
-        return FfiConverterTypeRecipeDraft.read(buf)
+        return FfiConverterTypeRelativeItem.read(buf)
     }
 
-    override fun allocationSize(value: RecipeDraft?): ULong {
+    override fun allocationSize(value: RelativeItem?): ULong {
         if (value == null) {
             return 1UL
         } else {
-            return 1UL + FfiConverterTypeRecipeDraft.allocationSize(value)
+            return 1UL + FfiConverterTypeRelativeItem.allocationSize(value)
         }
     }
 
-    override fun write(value: RecipeDraft?, buf: ByteBuffer) {
+    override fun write(value: RelativeItem?, buf: ByteBuffer) {
         if (value == null) {
             buf.put(0)
         } else {
             buf.put(1)
-            FfiConverterTypeRecipeDraft.write(value, buf)
+            FfiConverterTypeRelativeItem.write(value, buf)
         }
     }
 }
@@ -8163,28 +8109,28 @@ public object FfiConverterOptionalTypeRecipeDraft: FfiConverterRustBuffer<Recipe
 /**
  * @suppress
  */
-public object FfiConverterOptionalTypeRecipeItem: FfiConverterRustBuffer<RecipeItem?> {
-    override fun read(buf: ByteBuffer): RecipeItem? {
+public object FfiConverterOptionalTypeRelativePage: FfiConverterRustBuffer<RelativePage?> {
+    override fun read(buf: ByteBuffer): RelativePage? {
         if (buf.get().toInt() == 0) {
             return null
         }
-        return FfiConverterTypeRecipeItem.read(buf)
+        return FfiConverterTypeRelativePage.read(buf)
     }
 
-    override fun allocationSize(value: RecipeItem?): ULong {
+    override fun allocationSize(value: RelativePage?): ULong {
         if (value == null) {
             return 1UL
         } else {
-            return 1UL + FfiConverterTypeRecipeItem.allocationSize(value)
+            return 1UL + FfiConverterTypeRelativePage.allocationSize(value)
         }
     }
 
-    override fun write(value: RecipeItem?, buf: ByteBuffer) {
+    override fun write(value: RelativePage?, buf: ByteBuffer) {
         if (value == null) {
             buf.put(0)
         } else {
             buf.put(1)
-            FfiConverterTypeRecipeItem.write(value, buf)
+            FfiConverterTypeRelativePage.write(value, buf)
         }
     }
 }
@@ -8371,24 +8317,52 @@ public object FfiConverterSequenceTypeChangeItem: FfiConverterRustBuffer<List<Ch
 /**
  * @suppress
  */
-public object FfiConverterSequenceTypeDeletedKitchenItem: FfiConverterRustBuffer<List<DeletedKitchenItem>> {
-    override fun read(buf: ByteBuffer): List<DeletedKitchenItem> {
+public object FfiConverterSequenceTypeDeletedTreeItem: FfiConverterRustBuffer<List<DeletedTreeItem>> {
+    override fun read(buf: ByteBuffer): List<DeletedTreeItem> {
         val len = buf.getInt()
-        return List<DeletedKitchenItem>(len) {
-            FfiConverterTypeDeletedKitchenItem.read(buf)
+        return List<DeletedTreeItem>(len) {
+            FfiConverterTypeDeletedTreeItem.read(buf)
         }
     }
 
-    override fun allocationSize(value: List<DeletedKitchenItem>): ULong {
+    override fun allocationSize(value: List<DeletedTreeItem>): ULong {
         val sizeForLength = 4UL
-        val sizeForItems = value.map { FfiConverterTypeDeletedKitchenItem.allocationSize(it) }.sum()
+        val sizeForItems = value.map { FfiConverterTypeDeletedTreeItem.allocationSize(it) }.sum()
         return sizeForLength + sizeForItems
     }
 
-    override fun write(value: List<DeletedKitchenItem>, buf: ByteBuffer) {
+    override fun write(value: List<DeletedTreeItem>, buf: ByteBuffer) {
         buf.putInt(value.size)
         value.iterator().forEach {
-            FfiConverterTypeDeletedKitchenItem.write(it, buf)
+            FfiConverterTypeDeletedTreeItem.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeDescendantItem: FfiConverterRustBuffer<List<DescendantItem>> {
+    override fun read(buf: ByteBuffer): List<DescendantItem> {
+        val len = buf.getInt()
+        return List<DescendantItem>(len) {
+            FfiConverterTypeDescendantItem.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<DescendantItem>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeDescendantItem.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<DescendantItem>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeDescendantItem.write(it, buf)
         }
     }
 }
@@ -8539,34 +8513,6 @@ public object FfiConverterSequenceTypeIconItem: FfiConverterRustBuffer<List<Icon
 /**
  * @suppress
  */
-public object FfiConverterSequenceTypeKitchenTag: FfiConverterRustBuffer<List<KitchenTag>> {
-    override fun read(buf: ByteBuffer): List<KitchenTag> {
-        val len = buf.getInt()
-        return List<KitchenTag>(len) {
-            FfiConverterTypeKitchenTag.read(buf)
-        }
-    }
-
-    override fun allocationSize(value: List<KitchenTag>): ULong {
-        val sizeForLength = 4UL
-        val sizeForItems = value.map { FfiConverterTypeKitchenTag.allocationSize(it) }.sum()
-        return sizeForLength + sizeForItems
-    }
-
-    override fun write(value: List<KitchenTag>, buf: ByteBuffer) {
-        buf.putInt(value.size)
-        value.iterator().forEach {
-            FfiConverterTypeKitchenTag.write(it, buf)
-        }
-    }
-}
-
-
-
-
-/**
- * @suppress
- */
 public object FfiConverterSequenceTypeLayerStatus: FfiConverterRustBuffer<List<LayerStatus>> {
     override fun read(buf: ByteBuffer): List<LayerStatus> {
         val len = buf.getInt()
@@ -8623,24 +8569,52 @@ public object FfiConverterSequenceTypeListItem: FfiConverterRustBuffer<List<List
 /**
  * @suppress
  */
-public object FfiConverterSequenceTypeMealItem: FfiConverterRustBuffer<List<MealItem>> {
-    override fun read(buf: ByteBuffer): List<MealItem> {
+public object FfiConverterSequenceTypePartnerItem: FfiConverterRustBuffer<List<PartnerItem>> {
+    override fun read(buf: ByteBuffer): List<PartnerItem> {
         val len = buf.getInt()
-        return List<MealItem>(len) {
-            FfiConverterTypeMealItem.read(buf)
+        return List<PartnerItem>(len) {
+            FfiConverterTypePartnerItem.read(buf)
         }
     }
 
-    override fun allocationSize(value: List<MealItem>): ULong {
+    override fun allocationSize(value: List<PartnerItem>): ULong {
         val sizeForLength = 4UL
-        val sizeForItems = value.map { FfiConverterTypeMealItem.allocationSize(it) }.sum()
+        val sizeForItems = value.map { FfiConverterTypePartnerItem.allocationSize(it) }.sum()
         return sizeForLength + sizeForItems
     }
 
-    override fun write(value: List<MealItem>, buf: ByteBuffer) {
+    override fun write(value: List<PartnerItem>, buf: ByteBuffer) {
         buf.putInt(value.size)
         value.iterator().forEach {
-            FfiConverterTypeMealItem.write(it, buf)
+            FfiConverterTypePartnerItem.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypePedigreeSlot: FfiConverterRustBuffer<List<PedigreeSlot>> {
+    override fun read(buf: ByteBuffer): List<PedigreeSlot> {
+        val len = buf.getInt()
+        return List<PedigreeSlot>(len) {
+            FfiConverterTypePedigreeSlot.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<PedigreeSlot>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypePedigreeSlot.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<PedigreeSlot>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypePedigreeSlot.write(it, buf)
         }
     }
 }
@@ -8735,24 +8709,24 @@ public object FfiConverterSequenceTypeRecentLinkItem: FfiConverterRustBuffer<Lis
 /**
  * @suppress
  */
-public object FfiConverterSequenceTypeRecipeItem: FfiConverterRustBuffer<List<RecipeItem>> {
-    override fun read(buf: ByteBuffer): List<RecipeItem> {
+public object FfiConverterSequenceTypeRelativeItem: FfiConverterRustBuffer<List<RelativeItem>> {
+    override fun read(buf: ByteBuffer): List<RelativeItem> {
         val len = buf.getInt()
-        return List<RecipeItem>(len) {
-            FfiConverterTypeRecipeItem.read(buf)
+        return List<RelativeItem>(len) {
+            FfiConverterTypeRelativeItem.read(buf)
         }
     }
 
-    override fun allocationSize(value: List<RecipeItem>): ULong {
+    override fun allocationSize(value: List<RelativeItem>): ULong {
         val sizeForLength = 4UL
-        val sizeForItems = value.map { FfiConverterTypeRecipeItem.allocationSize(it) }.sum()
+        val sizeForItems = value.map { FfiConverterTypeRelativeItem.allocationSize(it) }.sum()
         return sizeForLength + sizeForItems
     }
 
-    override fun write(value: List<RecipeItem>, buf: ByteBuffer) {
+    override fun write(value: List<RelativeItem>, buf: ByteBuffer) {
         buf.putInt(value.size)
         value.iterator().forEach {
-            FfiConverterTypeRecipeItem.write(it, buf)
+            FfiConverterTypeRelativeItem.write(it, buf)
         }
     }
 }
@@ -8837,34 +8811,6 @@ public object FfiConverterSequenceTypeRoundLog: FfiConverterRustBuffer<List<Roun
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeRoundLog.write(it, buf)
-        }
-    }
-}
-
-
-
-
-/**
- * @suppress
- */
-public object FfiConverterSequenceTypeShopItem: FfiConverterRustBuffer<List<ShopItem>> {
-    override fun read(buf: ByteBuffer): List<ShopItem> {
-        val len = buf.getInt()
-        return List<ShopItem>(len) {
-            FfiConverterTypeShopItem.read(buf)
-        }
-    }
-
-    override fun allocationSize(value: List<ShopItem>): ULong {
-        val sizeForLength = 4UL
-        val sizeForItems = value.map { FfiConverterTypeShopItem.allocationSize(it) }.sum()
-        return sizeForLength + sizeForItems
-    }
-
-    override fun write(value: List<ShopItem>, buf: ByteBuffer) {
-        buf.putInt(value.size)
-        value.iterator().forEach {
-            FfiConverterTypeShopItem.write(it, buf)
         }
     }
 }
@@ -9073,101 +9019,30 @@ public object FfiConverterSequenceTypeThemeItem: FfiConverterRustBuffer<List<The
     )
     }
     
- fun `addDays`(`day`: kotlin.String, `n`: kotlin.Long): kotlin.String {
+
+        /**
+         * A date as kept ("" when it isn't one): the app checks what was typed with this before saving.
+         */ fun `cleanWhen`(`when`: kotlin.String): kotlin.String {
             return FfiConverterString.lift(
     uniffiRustCall() { _status ->
-    UniffiLib.uniffi_kt_ffi_fn_func_add_days(
+    UniffiLib.uniffi_kt_ffi_fn_func_clean_when(
     
         
-        FfiConverterString.lower(`day`),
-        FfiConverterLong.lower(`n`),_status)
+        FfiConverterString.lower(`when`),_status)
 }
     )
     }
     
 
         /**
-         * The first web address in a text (what Android's share sheet hands over: "Title https://site/recipe").
-         */ fun `firstLink`(`text`: kotlin.String): kotlin.String? {
-            return FfiConverterOptionalString.lift(
+         * The year of a kept date (0 = not known).
+         */ fun `yearOf`(`when`: kotlin.String): kotlin.Long {
+            return FfiConverterLong.lift(
     uniffiRustCall() { _status ->
-    UniffiLib.uniffi_kt_ffi_fn_func_first_link(
+    UniffiLib.uniffi_kt_ffi_fn_func_year_of(
     
         
-        FfiConverterString.lower(`text`),_status)
-}
-    )
-    }
-    
-
-        /**
-         * The lines of a recipe's ingredients that are things to buy.
-         */ fun `ingredientLines`(`ingredients`: kotlin.String): List<kotlin.String> {
-            return FfiConverterSequenceString.lift(
-    uniffiRustCall() { _status ->
-    UniffiLib.uniffi_kt_ffi_fn_func_ingredient_lines(
-    
-        
-        FfiConverterString.lower(`ingredients`),_status)
-}
-    )
-    }
-    
-
-        /**
-         * A recipe from a page's HTML (its schema.org JSON-LD); None when the page has none.
-         */ fun `recipeFromHtml`(`html`: kotlin.String, `url`: kotlin.String): RecipeDraft? {
-            return FfiConverterOptionalTypeRecipeDraft.lift(
-    uniffiRustCall() { _status ->
-    UniffiLib.uniffi_kt_ffi_fn_func_recipe_from_html(
-    
-        
-        FfiConverterString.lower(`html`),
-        FfiConverterString.lower(`url`),_status)
-}
-    )
-    }
-    
-
-        /**
-         * A recipe from pasted text (first line = name; "Ingredients" / "Steps" headings in English or Spanish).
-         */ fun `recipeFromText`(`text`: kotlin.String): RecipeDraft {
-            return FfiConverterTypeRecipeDraft.lift(
-    uniffiRustCall() { _status ->
-    UniffiLib.uniffi_kt_ffi_fn_func_recipe_from_text(
-    
-        
-        FfiConverterString.lower(`text`),_status)
-}
-    )
-    }
-    
-
-        /**
-         * Scale one ingredient line ("2 cups flour" for 4 instead of 2 -> "4 cups flour").
-         */ fun `scaleIngredient`(`line`: kotlin.String, `recipeServes`: kotlin.Long, `want`: kotlin.Long): kotlin.String {
-            return FfiConverterString.lift(
-    uniffiRustCall() { _status ->
-    UniffiLib.uniffi_kt_ffi_fn_func_scale_ingredient(
-    
-        
-        FfiConverterString.lower(`line`),
-        FfiConverterLong.lower(`recipeServes`),
-        FfiConverterLong.lower(`want`),_status)
-}
-    )
-    }
-    
-
-        /**
-         * The Monday of `day`'s week, and `day` + n days ("" for a day that isn't one).
-         */ fun `weekStart`(`day`: kotlin.String): kotlin.String {
-            return FfiConverterString.lift(
-    uniffiRustCall() { _status ->
-    UniffiLib.uniffi_kt_ffi_fn_func_week_start(
-    
-        
-        FfiConverterString.lower(`day`),_status)
+        FfiConverterString.lower(`when`),_status)
 }
     )
     }

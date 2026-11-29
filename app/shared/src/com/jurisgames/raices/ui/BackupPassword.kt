@@ -112,16 +112,16 @@ fun RestorePasswordDialog(backup: ByteArray, onRestore: (String) -> Unit, onCanc
 }
 
 /** APP-RULE 273: what a backup added to a device already in use. */
-fun mergedText(r: com.jurisgames.raices.core.RecipesImported): String = when {
-    r.added == 0u -> tr("Nothing new in that backup: its recipes are already here")
-    r.skipped == 0u -> if (r.added == 1u) tr("Added 1 recipe from the backup") else tr("Added {n} recipes from the backup", "n" to r.added)
-    else -> (if (r.added == 1u) tr("Added 1 recipe from the backup") else tr("Added {n} recipes from the backup", "n" to r.added)) + " " +
-        (if (r.skipped == 1u) tr("(1 new kitchen)") else tr("({k} new kitchens)", "k" to r.skipped))
+fun mergedText(r: com.jurisgames.raices.core.TreeImported): String = when {
+    r.added == 0u -> tr("Nothing new in that backup: its people are already here")
+    r.families == 0u -> if (r.added == 1u) tr("Added 1 person from the backup") else tr("Added {n} people from the backup", "n" to r.added)
+    else -> (if (r.added == 1u) tr("Added 1 person from the backup") else tr("Added {n} people from the backup", "n" to r.added)) + " " +
+        (if (r.families == 1u) tr("(1 new tree)") else tr("({k} new trees)", "k" to r.families))
 }
 
-/** Why a restore failed, in words that say what to do; a recipes export picked by mistake is named as one (Hoy U-H12). */
+/** Why a restore failed, in words that say what to do; a tree export picked by mistake is named as one (Hoy U-H12). */
 fun restoreError(e: Throwable, bytes: ByteArray?): String {
     val head = bytes?.let { String(it, 0, minOf(it.size, 200), Charsets.UTF_8).trimStart() }.orEmpty()
-    if (head.startsWith("{") && head.contains("\"raices\"")) return tr("That is a recipes export, not a backup. Open the kitchen's ⋮ menu › Import recipes.")
-    return userError(e, tr("Restore failed: that file isn't an Raices backup."))
+    if (head.startsWith("{") && head.contains("\"raices\"")) return tr("That is a tree export, not a backup. Open the tree's ⋮ menu › Import people.")
+    return userError(e, tr("Restore failed: that file isn't a Raíces backup."))
 }

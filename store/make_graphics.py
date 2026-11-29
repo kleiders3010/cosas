@@ -1,5 +1,5 @@
 """Play icon (512x512) and feature graphic (1024x500), drawn from the launcher icon's own vector paths
-(app/android/src/main/res/drawable/ic_launcher_foreground.xml: a pot with steam, background from
+(app/android/src/main/res/drawable/ic_launcher_foreground.xml: a tree over its roots, background from
 values/colors.xml). Run: python store/make_graphics.py"""
 import re
 import sys
@@ -16,11 +16,11 @@ strokes = "".join(f'<path fill="none" stroke="#FFFFFF" stroke-width="5" stroke-l
 icon = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" width="{{s}}" height="{{s}}"><rect x="0" y="0" width="108" height="108" fill="{BG}"/>{strokes}</svg>'
 
 lang = sys.argv[1] if len(sys.argv) > 1 else "en"
-line = {"en": "Recipes, the week's meals<br>and the shopping list", "es": "Recetas, las comidas de la semana<br>y la lista de compras"}[lang]
+line = {"en": "Your family tree,<br>built together", "es": "El árbol de tu familia,<br>armado entre todos"}[lang]
 page_icon = f'<html><body style="margin:0">{icon.format(s=512)}</body></html>'
 page_feature = f'''<html><body style="margin:0"><div id="f" style="width:1024px;height:500px;background:{BG};display:flex;align-items:center;gap:56px;padding-left:96px;box-sizing:border-box;font-family:'Segoe UI',Roboto,sans-serif;color:#fff">
 <div style="border-radius:48px;overflow:hidden;width:260px;height:260px">{icon.format(s=260)}</div>
-<div><div style="font-size:96px;font-weight:600;line-height:1">Olla</div>
+<div><div style="font-size:96px;font-weight:600;line-height:1">Raíces</div>
 <div style="font-size:36px;margin-top:20px;opacity:.92;line-height:1.35">{line}</div></div></div></body></html>'''
 
 with sync_playwright() as p:

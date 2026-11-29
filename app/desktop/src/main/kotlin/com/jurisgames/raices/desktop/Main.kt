@@ -105,7 +105,7 @@ fun main(args: Array<String>) {
     application {
         var node by remember { mutableStateOf(first) }
         fun restoreInto(bytes: ByteArray, password: String?) {
-            // APP-RULE 273: a computer already in use keeps its kitchens and gets the backup's recipes added
+            // APP-RULE 273: a computer already in use keeps its trees and gets the backup's people added
             if (!node.isPristine()) {
                 com.jurisgames.raices.ui.Notice.text = runCatching { node.mergeBackup(bytes, password) }
                     .fold({ com.jurisgames.raices.ui.mergedText(it) }, { com.jurisgames.raices.ui.restoreError(it, bytes) })
@@ -122,13 +122,6 @@ fun main(args: Array<String>) {
         val trayState = androidx.compose.ui.window.rememberTrayState()
         // the first close says where Raices went and that it starts with the computer (U-O13, APP-RULE 277; a file marks it said)
         val closedOnce = File(node.dataDir(), "ui-closed-once")
-        androidx.compose.runtime.DisposableEffect(Unit) {
-            com.jurisgames.raices.ui.CookHooks.timeUp = { label ->
-                trayState.sendNotification(androidx.compose.ui.window.Notification("Raices", tr("Time's up: {what}", "what" to label), androidx.compose.ui.window.Notification.Type.Info))
-                java.awt.Toolkit.getDefaultToolkit().beep()
-            }
-            onDispose { com.jurisgames.raices.ui.CookHooks.timeUp = null }
-        }
         var update by remember { mutableStateOf<com.jurisgames.raices.core.UpdateItem?>(null) }
         androidx.compose.runtime.LaunchedEffect(Unit) {
             val channel = if (System.getProperty("os.name").lowercase().contains("win")) "windows" else "linux"
@@ -150,10 +143,10 @@ fun main(args: Array<String>) {
         if (!quitting) Tray(
             state = trayState,
             icon = TrayIcon,
-            tooltip = "Raices",
+            tooltip = "Raíces",
             onAction = { visible = true },
             menu = {
-                Item(tr("Open Raices"), onClick = { visible = true })
+                Item(tr("Open Raíces"), onClick = { visible = true })
                 Item(tr("Sync now"), onClick = { Thread { node.syncNow() }.start() })
                 Separator()
                 Item(tr("Quit"), onClick = { quit() })
@@ -165,12 +158,12 @@ fun main(args: Array<String>) {
                 visible = false
                 if (!closedOnce.exists()) {
                     runCatching { closedOnce.writeText("1") }
-                    trayState.sendNotification(androidx.compose.ui.window.Notification("Raices",
-                        tr("Raices keeps syncing from the tray and starts with the computer. Quit it from the tray icon; change this in Settings."),
+                    trayState.sendNotification(androidx.compose.ui.window.Notification("Raíces",
+                        tr("Raíces keeps syncing from the tray and starts with the computer. Quit it from the tray icon; change this in Settings."),
                         androidx.compose.ui.window.Notification.Type.Info))
                 }
             } else quit()
-        }, visible = visible, title = "Raices", icon = TrayIcon) {
+        }, visible = visible, title = "Raíces", icon = TrayIcon) {
             val required = remember(node) {
                 val channel = if (System.getProperty("os.name").lowercase().contains("win")) "windows" else "linux"
                 runCatching { node.requiredUpdate(VERSION_CODE, channel) }.getOrNull()
@@ -197,7 +190,7 @@ fun main(args: Array<String>) {
                     else restoreInto(bytes, null)
                 }
             }, onSaveBackup = {
-                // U-S7: every kitchen in one file, the format Restore reads (locked with the backup password if one is set).
+                // U-S7: every tree in one file, the format Restore reads (locked with the backup password if one is set).
                 val dialog = FileDialog(null as Frame?, tr("Save a backup file"), FileDialog.SAVE).apply { file = "Raices-${java.time.LocalDate.now()}.ktbackup"; isVisible = true }
                 // and says how it went (S4-4: a failed save said nothing)
                 dialog.file?.let { File(dialog.directory, it) }?.let { f ->
@@ -205,7 +198,7 @@ fun main(args: Array<String>) {
                     com.jurisgames.raices.ui.Notice.text = if (ok) tr("Saved “{name}” in {dir}", "name" to f.name, "dir" to (f.parent ?: "")) else tr("Couldn't save the backup")
                 }
             }, onRestoreWith = { bytes, pw -> restoreInto(bytes, pw) }, onExport = { name, _, bytes ->
-                // the recipes as one JSON file, where the person picks; says how it went (APP-RULE 280)
+                // the tree as one file (GEDCOM or JSON), where the person picks; says how it went (APP-RULE 280)
                 val dialog = FileDialog(null as Frame?, tr("Export"), FileDialog.SAVE).apply { file = name; isVisible = true }
                 dialog.file?.let { File(dialog.directory, it) }?.let { f ->
                     val ok = runCatching { f.writeBytes(bytes) }.isSuccess
@@ -213,13 +206,13 @@ fun main(args: Array<String>) {
                     com.jurisgames.raices.ui.Notice.text = if (ok) tr("Saved “{name}” in {dir}", "name" to f.name, "dir" to (f.parent ?: "")) else tr("Couldn't save the file")
                 }
             }, onImport = { done ->
-                val dialog = FileDialog(null as Frame?, tr("Import recipes (an Raices JSON file)"), FileDialog.LOAD).apply {
-                    setFilenameFilter { _, n -> n.lowercase().endsWith(".json") }
+                val dialog = FileDialog(null as Frame?, tr("Import people (GEDCOM or Raíces file)"), FileDialog.LOAD).apply {
+                    setFilenameFilter { _, n -> n.lowercase().let { it.endsWith(".ged") || it.endsWith(".gedcom") || it.endsWith(".json") } }
                     isVisible = true
                 }
                 dialog.file?.let { File(dialog.directory, it) }?.let { f ->
-                    // a recipes export is text; anything past 50 MB isn't one
-                    if (f.length() > 50L shl 20) com.jurisgames.raices.ui.Notice.text = tr("That isn't an Raices recipes file.")
+                    // a tree file is text; anything past 50 MB isn't one
+                    if (f.length() > 50L shl 20) com.jurisgames.raices.ui.Notice.text = tr("That isn't a GEDCOM file or a Raíces file.")
                     else runCatching { f.readBytes() }.onSuccess(done).onFailure { com.jurisgames.raices.ui.Notice.text = tr("Couldn't read that file") }
                 }
             })

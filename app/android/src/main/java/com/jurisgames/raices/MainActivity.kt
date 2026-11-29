@@ -37,22 +37,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge() // the app draws behind the status and navigation bars and pads itself
         super.onCreate(savedInstanceState)
-        // An export shared by an older build is the whole kitchen in clear text: never left in the cache (round 5, S9).
+        // An export shared by an older build is the whole tree in clear text: never left in the cache (round 5, S9).
         if (savedInstanceState == null) java.io.File(cacheDir, "exports").deleteRecursively()
         opened.value = ourLink(intent)
-        sharedPage(intent)
-        // while a recipe is open in Cook, the screen stays on
-        com.jurisgames.raices.ui.CookHooks.keepScreenOn = { on ->
-            runOnUiThread { if (on) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) else window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
-        }
-        // "40 min" in a step: a timer in the phone's clock app, set without leaving Raices (U-O12); false = Raices counts down itself
-        com.jurisgames.raices.ui.CookHooks.timer = { label, seconds ->
-            val i = Intent(android.provider.AlarmClock.ACTION_SET_TIMER)
-                .putExtra(android.provider.AlarmClock.EXTRA_LENGTH, seconds)
-                .putExtra(android.provider.AlarmClock.EXTRA_MESSAGE, label)
-                .putExtra(android.provider.AlarmClock.EXTRA_SKIP_UI, true)
-            runCatching { startActivity(i) }.isSuccess
-        }
         QrScanner.prepare(this) // play: fetch Google's scanner module before anyone taps Scan
         com.jurisgames.raices.ui.PhoneHooks.onRemindersChanged = { Reminders.schedule(this) }
         com.jurisgames.raices.ui.PhoneHooks.notificationsEnabled = { getSystemService(android.app.NotificationManager::class.java).areNotificationsEnabled() }
@@ -87,7 +74,7 @@ class MainActivity : ComponentActivity() {
                 val done = importing
                 importing = null
                 if (uri != null && done != null) scope.launch {
-                    // a recipes file is text; anything past 50 MB isn't one
+                    // a GEDCOM or tree file is text; anything past 50 MB isn't one
                     val bytes = withContext(Dispatchers.IO) { runCatching { contentResolver.openInputStream(uri)!!.use { inp -> inp.readNBytesCompat(50 shl 20) } }.getOrNull() }
                     if (bytes != null) done(bytes) else Toast.makeText(this@MainActivity, tr("Couldn't read that file"), Toast.LENGTH_LONG).show()
                 }
@@ -101,7 +88,7 @@ class MainActivity : ComponentActivity() {
                             com.jurisgames.raices.ui.PendingRestore.bytes = bytes
                             null
                         } else if (!node.isPristine()) {
-                            // APP-RULE 273: this phone is already in use: the backup's recipes are added to its kitchens
+                            // APP-RULE 273: this phone is already in use: the backup's people are added to its trees
                             com.jurisgames.raices.ui.Notice.text = com.jurisgames.raices.ui.mergedText(node.mergeBackup(bytes, password))
                             null
                         } else app.restoreFrom(bytes, password)
@@ -155,14 +142,14 @@ class MainActivity : ComponentActivity() {
                 exportJson.launch(name)
             }, onImport = { done ->
                 importing = done
-                importFile.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))
+                importFile.launch(arrayOf("*/*")) // GEDCOM files come with many types (text/x-gedcom, application/x-gedcom, text/plain...)
             })
-            // APP-RULE 279: told once this phone syncs with anyone: a shared kitchen or one's own other device
+            // APP-RULE 279: told once this phone syncs with anyone: a shared tree or one's own other device
             var blocked by remember { mutableStateOf((app.node.groups().any { !it.personal } || app.node.devices().size > 1) && BackgroundCheck.shouldExplain(this@MainActivity)) }
             if (blocked) androidx.compose.material3.AlertDialog(
                 onDismissRequest = { blocked = false },
                 title = { androidx.compose.material3.Text(tr("Updates only while the app is open")) },
-                text = { androidx.compose.material3.Text(tr("This phone is stopping Raices from syncing in the background, so your kitchens only update while the app is open. To fix it, allow background activity for Raices in its battery settings.")) },
+                text = { androidx.compose.material3.Text(tr("This phone is stopping Raíces from syncing in the background, so your trees only update while the app is open. To fix it, allow background activity for Raíces in its battery settings.")) },
                 confirmButton = {
                     androidx.compose.material3.TextButton(onClick = { blocked = false; BackgroundCheck.openSettings(this@MainActivity) }, modifier = androidx.compose.ui.Modifier.testTag("bgSettings")) {
                         androidx.compose.material3.Text(tr("Battery settings"))
@@ -171,7 +158,7 @@ class MainActivity : ComponentActivity() {
                 dismissButton = { androidx.compose.material3.TextButton(onClick = { blocked = false }) { androidx.compose.material3.Text(tr("Not now")) } },
             )
         }
-        // no splash hold: the kitchen is on this phone already, and the screen redraws when a sync lands (Hoy U-H22)
+        // no splash hold: the tree is on this phone already, and the screen redraws when a sync lands (Hoy U-H22)
     }
 
     /** APP-RULE 280: a saved file is announced by the name the person will look for. */
@@ -180,13 +167,6 @@ class MainActivity : ComponentActivity() {
             contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
         }.getOrNull()
         return if (name.isNullOrBlank()) tr("Saved") else tr("Saved “{name}” where you picked", "name" to name)
-    }
-
-    /** A recipe page shared to Raices from a browser or another app (ACTION_SEND text): only its web address is kept. */
-    private fun sharedPage(intent: Intent?) {
-        if (intent?.action != Intent.ACTION_SEND || intent.type?.startsWith("text/") != true) return
-        val text = intent.getStringExtra(Intent.EXTRA_TEXT)?.take(4000) ?: return
-        com.jurisgames.raices.core.firstLink(text)?.let { com.jurisgames.raices.ui.PendingShare.url = it }
     }
 
     /** A newer version, if the daily check found one. */
@@ -215,7 +195,6 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         opened.value = ourLink(intent)
-        sharedPage(intent)
     }
 
     /** Only a VIEW of one of our own join / link pages is taken from an intent (any app can send one). */

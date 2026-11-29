@@ -125,9 +125,9 @@ impl App {
             names.push("…");
         }
         let lists_part = match lists.len() {
-            0 => "no kitchens yet".to_string(), // APP-RULE 275: the app's noun, not the core's
-            1 => format!("1 kitchen ({})", names.join(", ")),
-            n => format!("{n} kitchens ({})", names.join(", ")),
+            0 => "no trees yet".to_string(), // APP-RULE 275: the app's noun, not the core's
+            1 => format!("1 tree ({})", names.join(", ")),
+            n => format!("{n} trees ({})", names.join(", ")),
         };
         format!("{} · {lists_part}", devices.join(" · "))
     }

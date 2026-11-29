@@ -197,8 +197,8 @@ impl App {
                 }
             }
             let ids: BTreeMap<String, bool> = tasks.into_iter().map(|t| (t.id, t.done)).collect();
-            // Raices: what the kitchen's people add (recipes, meals, list items) is not sent as notifications: a family
-            // adds to a shopping list all day, and the list itself shows it.
+            // Raíces: what relatives add to the tree (people, families) is not sent as notifications: the tree itself
+            // shows it, and a relative typing in a whole branch would send dozens.
             seen.lists.insert(list.doc.to_hex(), ids);
         }
         drop(r);

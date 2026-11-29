@@ -162,32 +162,32 @@ fn removal_cutoff_makes_members_converge() {
     assert!(!tk::tasks(ds[1].doc(&g, &d).unwrap()).iter().any(|t| t.title == "late from C"));
 }
 
-/// pinned: Raices, a kitchen's recipes (texts with line breaks), planned meals and list items come through a rebuild on
-/// every device unchanged, and edits made after it still merge.
+/// pinned: Raíces, a tree's people (notes with line breaks) and families come through a rebuild on every device
+/// unchanged, and edits made after it still merge.
 #[test]
-fn rebuild_keeps_the_kitchen() {
-    use tk::kitchen as k;
+fn rebuild_keeps_the_tree() {
+    use tk::tree as t;
     let (mut ds, g, d) = setup(2);
     let doc = ds[1].doc(&g, &d).unwrap();
-    let draft = k::Draft { name: "Soup".into(), serves: 4, ingredients: "4 carrots\n\n1 onion".into(), steps: "Cut\nBoil".into(), ..Default::default() };
-    let id = k::set_recipe(doc, None, &draft, 7).unwrap();
-    k::add_meal(doc, "2026-11-30", "dinner", &id, "", 2, 7).unwrap();
-    k::add_recipe_to_list(doc, &id, 2, 7).unwrap();
+    let draft = t::Draft { given: "Ana".into(), family: "Pérez".into(), born: "~1950".into(), notes: "One\n\nTwo".into(), ..Default::default() };
+    let ana = t::set_person(doc, None, &draft, 7).unwrap();
+    let sol = t::set_person(doc, None, &t::Draft { given: "Sol".into(), ..Default::default() }, 7).unwrap();
+    t::add_child(doc, &ana, "", &sol, 7).unwrap();
     ds[1].commit(&g, &d).unwrap();
     sync_all(&mut ds);
-    let before = (k::recipes(ds[0].doc(&g, &d).unwrap()), k::plan(ds[0].doc(&g, &d).unwrap(), "2026-11-01", "2026-12-31"), k::items(ds[0].doc(&g, &d).unwrap()));
+    let before = (t::people(ds[0].doc(&g, &d).unwrap()), t::families(ds[0].doc(&g, &d).unwrap()));
     ds[0].propose_doc_epoch(&g, &d).unwrap();
     sync_all(&mut ds);
     assert!(ds.iter().all(|r| r.doc_generation(&g, &d) == ds[0].doc_generation(&g, &d)));
     for r in &ds {
         let doc = r.doc(&g, &d).unwrap();
-        assert_eq!((k::recipes(doc), k::plan(doc, "2026-11-01", "2026-12-31"), k::items(doc)), before);
+        assert_eq!((t::people(doc), t::families(doc)), before);
     }
     let doc = ds[0].doc(&g, &d).unwrap();
-    k::set_recipe(doc, Some(&id), &k::Draft { steps: "Changed after".into(), ..draft }, 9).unwrap();
+    t::set_person(doc, Some(&ana), &t::Draft { notes: "Changed after".into(), ..draft }, 9).unwrap();
     ds[0].commit(&g, &d).unwrap();
     sync_all(&mut ds);
-    assert_eq!(k::recipe(ds[1].doc(&g, &d).unwrap(), &id).unwrap().steps, "Changed after");
+    assert_eq!(t::person(ds[1].doc(&g, &d).unwrap(), &ana).unwrap().notes, "Changed after");
 }
 
 #[test]

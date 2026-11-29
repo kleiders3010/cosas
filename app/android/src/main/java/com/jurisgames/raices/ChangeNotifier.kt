@@ -23,7 +23,7 @@ object ChangeNotifier {
     /** What a locked phone shows instead (UX review U-C23): the app's name and a neutral line, never a name, an
      *  amount or an item. */
     private fun hidden(ctx: Context, channel: String): Notification = Notification.Builder(ctx, channel).setSmallIcon(R.drawable.ic_notify)
-        .setContentTitle("Raices").setContentText(tr("Open Raices to see it")).build()
+        .setContentTitle("Raíces").setContentText(tr("Open Raíces to see it")).build()
 
     fun post(ctx: Context, changes: List<ChangeItem>) {
         if (changes.isEmpty()) return
@@ -64,7 +64,7 @@ object ChangeNotifier {
             .setContentTitle(title).setContentText(text)
             .setVisibility(Notification.VISIBILITY_PRIVATE).setPublicVersion(hidden(ctx, JOINS))
             .setContentIntent(open).setAutoCancel(true).build())
-        for (g in groups) post(("joined:" + g).hashCode(), tr("You're in {group}", "group" to g), tr("Your family's kitchen is on this phone now."))
+        for (g in groups) post(("joined:" + g).hashCode(), tr("You're in {group}", "group" to g), tr("Your family's tree is on this phone now."))
         if (gaveUp > 0) post("gave-up".hashCode(), tr("Couldn't find that invite"), tr("Check the code with the person who sent it, or ask for a new one."))
     }
 

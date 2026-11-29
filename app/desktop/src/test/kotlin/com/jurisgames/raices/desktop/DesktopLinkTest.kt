@@ -57,7 +57,7 @@ class DesktopLinkTest {
         rule.onNodeWithTag("linkFind").performClick()
         rule.waitUntil(30_000) { rule.onAllNodes(hasTestTag("linkPreview")).fetchSemanticsNodes().isNotEmpty() }
         // The other side's own words are shown as theirs, in quotes, next to fixed words of ours (safety audit round 4, T6).
-        rule.onNode(hasTestTag("linkPreview") and hasText("“Alex” (Pixel 7 · 1 kitchen (Groceries))", substring = true)).assertExists()
+        rule.onNode(hasTestTag("linkPreview") and hasText("“Alex” (Pixel 7 · 1 tree (Groceries))", substring = true)).assertExists()
         rule.onNodeWithTag("linkGo").performClick()
         rule.waitUntil(30_000) { rule.onAllNodes(hasTestTag("linkResult") and hasText("Linking", substring = true)).fetchSemanticsNodes().isNotEmpty() }
         check(desk.isLinking())

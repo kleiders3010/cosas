@@ -31,7 +31,7 @@ uniffi::setup_scaffolding!();
 #[cfg(target_os = "android")]
 mod android;
 mod vault;
-mod kitchen;
+mod tree;
 
 #[derive(Debug, thiserror::Error, uniffi::Error)]
 pub enum KtError {
@@ -1916,7 +1916,7 @@ impl KtNode {
     pub fn link_preview(&self, words: String) -> Result<LinkPreview, KtError> {
         let shared = kt_net::invite_net::parse_shared(&words).map_err(fail)?;
         if shared.kind == Some(CodeKind::Invite) {
-            return Err(fail("This is an invite to a kitchen, not a device link. Open ☰ › Join the family's kitchen."));
+            return Err(fail("This is an invite to a family tree, not a device link. Open ☰ › Join a family tree."));
         }
         let code = shared.code;
         let direct: Vec<_> = shared.direct.into_iter().collect();
@@ -1925,7 +1925,7 @@ impl KtNode {
             match kt_net::invite_net::fetch(&layers, &code, CodeKind::Link, &direct, Duration::from_millis(0)).await {
                 Some((rec, _)) => Ok(rec),
                 None if kt_net::invite_net::fetch(&layers, &code, CodeKind::Invite, &[], Duration::from_millis(0)).await.is_some() => {
-                    Err(fail("This is an invite to a kitchen, not a device link. Open ☰ › Join the family's kitchen."))
+                    Err(fail("This is an invite to a family tree, not a device link. Open ☰ › Join a family tree."))
                 }
                 None => Err(fail("no link code found for these words: check them, or it may have expired")),
             }

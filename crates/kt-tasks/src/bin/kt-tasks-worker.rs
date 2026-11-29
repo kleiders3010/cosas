@@ -4,10 +4,14 @@ fn main() {
     kt_engine::sandbox::worker_main_with(|d| {
         let _ = kt_tasks::tasks(d);
         let _ = kt_tasks::normalized(d);
-        // and the kitchen's (second-pass Sobres audit S3-9 b)
-        let v = kt_tasks::kitchen::recipes(d);
-        let _ = kt_tasks::kitchen::search(&v, "a", "");
-        let _ = kt_tasks::kitchen::plan(d, "1900-01-01", "2199-12-31");
-        let _ = kt_tasks::kitchen::items(d);
+        // and the tree's (second-pass Sobres audit S3-9 b): every view walks the merged tree once
+        let v = kt_tasks::tree::people(d);
+        let _ = kt_tasks::tree::search(&v, "a");
+        let t = kt_tasks::tree::Tree::read(d);
+        if let Some(p) = v.first() {
+            let _ = t.pedigree(&p.id, kt_tasks::tree::MAX_GENERATIONS);
+            let _ = t.descendants(&p.id, kt_tasks::tree::MAX_GENERATIONS);
+        }
+        let _ = kt_tasks::tree::export_gedcom(d, "Raices");
     });
 }

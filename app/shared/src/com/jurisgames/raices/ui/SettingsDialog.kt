@@ -72,8 +72,8 @@ fun SettingsDialog(node: KtNode, onSaved: (Settings) -> Unit, onClose: () -> Uni
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 SwitchRow(tr("Sync in the background"), s.syncInBackground, "set-background") { apply(s.copy(syncInBackground = it)) }
-                // only once a kitchen is shared: alone there is nobody to hear from (U-O11, APP-RULE 158)
-                if (remember(node) { node.groups().any { !it.personal } }) SwitchRow(tr("Tell me when the family changes the shopping list or the plan"), s.notifyChanges, "set-notify") { apply(s.copy(notifyChanges = it)) }
+                // only once a tree is shared: alone there is nobody to hear from (U-O11, APP-RULE 158)
+                if (remember(node) { node.groups().any { !it.personal } }) SwitchRow(tr("Tell me when someone joins a tree"), s.notifyChanges, "set-notify") { apply(s.copy(notifyChanges = it)) }
                 s.startWithComputer?.let { v -> SwitchRow(tr("Start with computer"), v, "set-autostart") { apply(s.copy(startWithComputer = it)) } }
                 Text(tr("Light or dark"), style = MaterialTheme.typography.titleSmall)
                 for (m in DarkMode.entries) RadioRow(tr(m.label), mode == m, "mode-" + m.key) { mode = m; setDarkMode(node.dataDir(), m); onSaved(s) }
@@ -93,11 +93,11 @@ fun SettingsDialog(node: KtNode, onSaved: (Settings) -> Unit, onClose: () -> Uni
                 }
                 if (advanced) {
                     Text(tr("Help others sync"), style = MaterialTheme.typography.bodyMedium)
-                    Text(tr("Lets this device pass along encrypted updates for other Raices users. It can't read them. Uses some data and battery."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(tr("Lets this device pass along encrypted updates for other Raíces users. It can't read them. Uses some data and battery."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     for (opt in s.helpOptions) RadioRow(tr(helpLabels[opt] ?: opt), s.helpOthers == opt, "help-$opt") { apply(s.copy(helpOthers = opt)) }
                     s.relayForOthers?.let { v ->
                         SwitchRow(tr("Relay connections for others"), v, "set-relay") { apply(s.copy(relayForOthers = it)) }
-                        Text(tr("When on, other Raices users whose devices can't reach each other directly can connect through this computer. Everything stays encrypted."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(tr("When on, other Raíces users whose devices can't reach each other directly can connect through this computer. Everything stays encrypted."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
                 if (error.isNotEmpty()) Text(error, modifier = Modifier.testTag("settingsError"))
