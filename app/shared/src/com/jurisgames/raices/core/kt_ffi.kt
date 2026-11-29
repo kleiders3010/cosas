@@ -929,21 +929,37 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_kt_ffi_checksum_method_ktnode_delete_relative(
     ): Int
+    external fun uniffi_kt_ffi_checksum_method_ktnode_deleted_relatives(
+    ): Int
     external fun uniffi_kt_ffi_checksum_method_ktnode_deleted_trees(
     ): Int
     external fun uniffi_kt_ffi_checksum_method_ktnode_descendants(
     ): Int
+    external fun uniffi_kt_ffi_checksum_method_ktnode_duplicates(
+    ): Int
     external fun uniffi_kt_ffi_checksum_method_ktnode_family(
+    ): Int
+    external fun uniffi_kt_ffi_checksum_method_ktnode_leave_couple(
+    ): Int
+    external fun uniffi_kt_ffi_checksum_method_ktnode_likely_same(
+    ): Int
+    external fun uniffi_kt_ffi_checksum_method_ktnode_mark_different(
     ): Int
     external fun uniffi_kt_ffi_checksum_method_ktnode_merge_backup(
     ): Int
+    external fun uniffi_kt_ffi_checksum_method_ktnode_merge_relatives(
+    ): Int
     external fun uniffi_kt_ffi_checksum_method_ktnode_pedigree(
+    ): Int
+    external fun uniffi_kt_ffi_checksum_method_ktnode_relation(
     ): Int
     external fun uniffi_kt_ffi_checksum_method_ktnode_relative(
     ): Int
     external fun uniffi_kt_ffi_checksum_method_ktnode_relative_page(
     ): Int
     external fun uniffi_kt_ffi_checksum_method_ktnode_relatives(
+    ): Int
+    external fun uniffi_kt_ffi_checksum_method_ktnode_remove_parent(
     ): Int
     external fun uniffi_kt_ffi_checksum_method_ktnode_search_relatives(
     ): Int
@@ -957,9 +973,15 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_kt_ffi_checksum_method_ktnode_tree_export_json(
     ): Int
-    external fun uniffi_kt_ffi_checksum_method_ktnode_tree_import_gedcom(
+    external fun uniffi_kt_ffi_checksum_method_ktnode_tree_import_file(
     ): Int
     external fun uniffi_kt_ffi_checksum_method_ktnode_tree_import_json(
+    ): Int
+    external fun uniffi_kt_ffi_checksum_method_ktnode_tree_peek_file(
+    ): Int
+    external fun uniffi_kt_ffi_checksum_method_ktnode_undo_import(
+    ): Int
+    external fun uniffi_kt_ffi_checksum_method_ktnode_undo_merge(
     ): Int
     external fun uniffi_kt_ffi_checksum_method_keyvault_seal(
     ): Int
@@ -1175,21 +1197,35 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_kt_ffi_fn_method_ktnode_add_parent(`ptr`: Long,`listId`: RustBuffer.ByValue,`childId`: RustBuffer.ByValue,`parentId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
-    external fun uniffi_kt_ffi_fn_method_ktnode_add_partner(`ptr`: Long,`listId`: RustBuffer.ByValue,`personId`: RustBuffer.ByValue,`partnerId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_kt_ffi_fn_method_ktnode_add_partner(`ptr`: Long,`listId`: RustBuffer.ByValue,`personId`: RustBuffer.ByValue,`partnerId`: RustBuffer.ByValue,`theirChildren`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_kt_ffi_fn_method_ktnode_delete_family(`ptr`: Long,`listId`: RustBuffer.ByValue,`familyId`: RustBuffer.ByValue,`undo`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_kt_ffi_fn_method_ktnode_delete_relative(`ptr`: Long,`listId`: RustBuffer.ByValue,`personId`: RustBuffer.ByValue,`undo`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_kt_ffi_fn_method_ktnode_deleted_relatives(`ptr`: Long,`listId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_kt_ffi_fn_method_ktnode_deleted_trees(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_kt_ffi_fn_method_ktnode_descendants(`ptr`: Long,`listId`: RustBuffer.ByValue,`personId`: RustBuffer.ByValue,`generations`: Int,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_kt_ffi_fn_method_ktnode_duplicates(`ptr`: Long,`listId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_kt_ffi_fn_method_ktnode_family(`ptr`: Long,`listId`: RustBuffer.ByValue,`familyId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_kt_ffi_fn_method_ktnode_leave_couple(`ptr`: Long,`listId`: RustBuffer.ByValue,`familyId`: RustBuffer.ByValue,`keepId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Byte
+    external fun uniffi_kt_ffi_fn_method_ktnode_likely_same(`ptr`: Long,`listId`: RustBuffer.ByValue,`person`: RustBuffer.ByValue,`exceptId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_kt_ffi_fn_method_ktnode_mark_different(`ptr`: Long,`listId`: RustBuffer.ByValue,`a`: RustBuffer.ByValue,`b`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_kt_ffi_fn_method_ktnode_merge_backup(`ptr`: Long,`backup`: RustBuffer.ByValue,`password`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_kt_ffi_fn_method_ktnode_merge_relatives(`ptr`: Long,`listId`: RustBuffer.ByValue,`keepId`: RustBuffer.ByValue,`dropId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_kt_ffi_fn_method_ktnode_pedigree(`ptr`: Long,`listId`: RustBuffer.ByValue,`personId`: RustBuffer.ByValue,`generations`: Int,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_kt_ffi_fn_method_ktnode_relation(`ptr`: Long,`listId`: RustBuffer.ByValue,`a`: RustBuffer.ByValue,`b`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_kt_ffi_fn_method_ktnode_relative(`ptr`: Long,`listId`: RustBuffer.ByValue,`personId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -1197,6 +1233,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_kt_ffi_fn_method_ktnode_relatives(`ptr`: Long,`listId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_kt_ffi_fn_method_ktnode_remove_parent(`ptr`: Long,`listId`: RustBuffer.ByValue,`childId`: RustBuffer.ByValue,`parentId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_kt_ffi_fn_method_ktnode_search_relatives(`ptr`: Long,`listId`: RustBuffer.ByValue,`query`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_kt_ffi_fn_method_ktnode_set_family(`ptr`: Long,`listId`: RustBuffer.ByValue,`family`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -1205,14 +1243,20 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_kt_ffi_fn_method_ktnode_set_relative(`ptr`: Long,`listId`: RustBuffer.ByValue,`personId`: RustBuffer.ByValue,`person`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
-    external fun uniffi_kt_ffi_fn_method_ktnode_tree_export_gedcom(`ptr`: Long,`listId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_kt_ffi_fn_method_ktnode_tree_export_gedcom(`ptr`: Long,`listId`: RustBuffer.ByValue,`private`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_kt_ffi_fn_method_ktnode_tree_export_json(`ptr`: Long,`listId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
-    external fun uniffi_kt_ffi_fn_method_ktnode_tree_import_gedcom(`ptr`: Long,`listId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_kt_ffi_fn_method_ktnode_tree_import_file(`ptr`: Long,`listId`: RustBuffer.ByValue,`bytes`: RustBuffer.ByValue,`spanish`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_kt_ffi_fn_method_ktnode_tree_import_json(`ptr`: Long,`listId`: RustBuffer.ByValue,`json`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_kt_ffi_fn_method_ktnode_tree_peek_file(`ptr`: Long,`listId`: RustBuffer.ByValue,`bytes`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_kt_ffi_fn_method_ktnode_undo_import(`ptr`: Long,`listId`: RustBuffer.ByValue,`people`: RustBuffer.ByValue,`families`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_kt_ffi_fn_method_ktnode_undo_merge(`ptr`: Long,`listId`: RustBuffer.ByValue,`undo`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_kt_ffi_fn_clone_keyvault(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Long
     external fun uniffi_kt_ffi_fn_free_keyvault(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -1667,7 +1711,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_kt_ffi_checksum_method_ktnode_add_parent() and 0xFFFF) != 8828) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_add_partner() and 0xFFFF) != 50746) {
+    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_add_partner() and 0xFFFF) != 7644) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_kt_ffi_checksum_method_ktnode_delete_family() and 0xFFFF) != 47608) {
@@ -1676,19 +1720,40 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_kt_ffi_checksum_method_ktnode_delete_relative() and 0xFFFF) != 25144) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_deleted_relatives() and 0xFFFF) != 50976) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_kt_ffi_checksum_method_ktnode_deleted_trees() and 0xFFFF) != 32836) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_kt_ffi_checksum_method_ktnode_descendants() and 0xFFFF) != 56204) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_duplicates() and 0xFFFF) != 33971) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_kt_ffi_checksum_method_ktnode_family() and 0xFFFF) != 24981) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_leave_couple() and 0xFFFF) != 24974) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_likely_same() and 0xFFFF) != 54745) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_mark_different() and 0xFFFF) != 41185) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_kt_ffi_checksum_method_ktnode_merge_backup() and 0xFFFF) != 25690) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_merge_relatives() and 0xFFFF) != 16581) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_kt_ffi_checksum_method_ktnode_pedigree() and 0xFFFF) != 24137) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_relation() and 0xFFFF) != 37706) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_kt_ffi_checksum_method_ktnode_relative() and 0xFFFF) != 53820) {
@@ -1698,6 +1763,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_kt_ffi_checksum_method_ktnode_relatives() and 0xFFFF) != 3825) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_remove_parent() and 0xFFFF) != 20469) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_kt_ffi_checksum_method_ktnode_search_relatives() and 0xFFFF) != 45235) {
@@ -1712,16 +1780,25 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_kt_ffi_checksum_method_ktnode_set_relative() and 0xFFFF) != 38367) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_tree_export_gedcom() and 0xFFFF) != 39871) {
+    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_tree_export_gedcom() and 0xFFFF) != 5321) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_kt_ffi_checksum_method_ktnode_tree_export_json() and 0xFFFF) != 11361) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_tree_import_gedcom() and 0xFFFF) != 47707) {
+    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_tree_import_file() and 0xFFFF) != 56767) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_kt_ffi_checksum_method_ktnode_tree_import_json() and 0xFFFF) != 65193) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_tree_peek_file() and 0xFFFF) != 57538) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_undo_import() and 0xFFFF) != 42135) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_undo_merge() and 0xFFFF) != 21034) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_kt_ffi_checksum_method_keyvault_seal() and 0xFFFF) != 1760) {
@@ -3360,9 +3437,10 @@ public interface KtNodeInterface {
     fun `addParent`(`listId`: kotlin.String, `childId`: kotlin.String, `parentId`: kotlin.String): kotlin.String
     
     /**
-     * `partner` becomes a partner of `person` (a family of the two). Returns the family id.
+     * `partner` becomes a partner of `person` (a family of the two). `their_children`: the person's children whose
+     * other parent isn't known are this partner's too (asked in the app). Returns the family id.
      */
-    fun `addPartner`(`listId`: kotlin.String, `personId`: kotlin.String, `partnerId`: kotlin.String): kotlin.String
+    fun `addPartner`(`listId`: kotlin.String, `personId`: kotlin.String, `partnerId`: kotlin.String, `theirChildren`: kotlin.Boolean): kotlin.String
     
     /**
      * Remove a couple (its children keep their own entries, with no parents); `undo` brings it back.
@@ -3375,6 +3453,11 @@ public interface KtNodeInterface {
     fun `deleteRelative`(`listId`: kotlin.String, `personId`: kotlin.String, `undo`: kotlin.Boolean)
     
     /**
+     * Deleted people, newest first (put one back with `delete_relative(.., true)`).
+     */
+    fun `deletedRelatives`(`listId`: kotlin.String): List<DeletedRelative>
+    
+    /**
      * Deleted trees (APP-RULE 276), each with how many people; put one back with `restore_list`.
      */
     fun `deletedTrees`(): List<DeletedTreeItem>
@@ -3384,7 +3467,28 @@ public interface KtNodeInterface {
      */
     fun `descendants`(`listId`: kotlin.String, `personId`: kotlin.String, `generations`: kotlin.UInt): List<DescendantItem>
     
+    /**
+     * Pairs that may be one person entered twice.
+     */
+    fun `duplicates`(`listId`: kotlin.String): List<DuplicatePair>
+    
     fun `family`(`listId`: kotlin.String, `familyId`: kotlin.String): FamilyItem?
+    
+    /**
+     * "Not a couple": `keep` stays and the other partner leaves; children stay `keep`'s. Returns whether there
+     * were children (false: the couple was removed whole; undo with `delete_family(.., true)`, else `set_family`).
+     */
+    fun `leaveCouple`(`listId`: kotlin.String, `familyId`: kotlin.String, `keepId`: kotlin.String): kotlin.Boolean
+    
+    /**
+     * People already in the tree who may be the one being written (`except`: the one being edited, or "").
+     */
+    fun `likelySame`(`listId`: kotlin.String, `person`: RelativeDraft, `exceptId`: kotlin.String): List<RelativeItem>
+    
+    /**
+     * "They are different people": not offered as duplicates again.
+     */
+    fun `markDifferent`(`listId`: kotlin.String, `a`: kotlin.String, `b`: kotlin.String)
     
     /**
      * Restore a backup file on a device already in use (APP-RULE 273): its people are added to the trees here with
@@ -3393,9 +3497,19 @@ public interface KtNodeInterface {
     fun `mergeBackup`(`backup`: kotlin.ByteArray, `password`: kotlin.String?): TreeImported
     
     /**
+     * One person entered twice: `drop` goes into `keep`. Returns what [`Self::undo_merge`] needs. Errors: "loop".
+     */
+    fun `mergeRelatives`(`listId`: kotlin.String, `keepId`: kotlin.String, `dropId`: kotlin.String): kotlin.String
+    
+    /**
      * The pedigree of `person`: `generations` levels (1 = only them).
      */
     fun `pedigree`(`listId`: kotlin.String, `personId`: kotlin.String, `generations`: kotlin.UInt): List<PedigreeSlot>
+    
+    /**
+     * How `b` is related to `a` (None: the tree doesn't link them).
+     */
+    fun `relation`(`listId`: kotlin.String, `a`: kotlin.String, `b`: kotlin.String): RelationItem?
     
     fun `relative`(`listId`: kotlin.String, `personId`: kotlin.String): RelativeItem?
     
@@ -3408,6 +3522,11 @@ public interface KtNodeInterface {
      * Everyone in the tree, by surname then given name.
      */
     fun `relatives`(`listId`: kotlin.String): List<RelativeItem>
+    
+    /**
+     * "Not their parent": only `parent` stops being `child`'s parent; the other parent and the siblings stay.
+     */
+    fun `removeParent`(`listId`: kotlin.String, `childId`: kotlin.String, `parentId`: kotlin.String)
     
     /**
      * People with every word of `query` in their names, places, dates or notes (case and accents ignored).
@@ -3431,9 +3550,9 @@ public interface KtNodeInterface {
     fun `setRelative`(`listId`: kotlin.String, `personId`: kotlin.String?, `person`: RelativeDraft): kotlin.String
     
     /**
-     * The whole tree as GEDCOM 5.5.1, for any family tree program.
+     * The whole tree as GEDCOM 5.5.1, for any family tree program. `private`: living people with their names only.
      */
-    fun `treeExportGedcom`(`listId`: kotlin.String): kotlin.String
+    fun `treeExportGedcom`(`listId`: kotlin.String, `private`: kotlin.Boolean): kotlin.String
     
     /**
      * The whole tree as a Raíces JSON backup.
@@ -3441,11 +3560,24 @@ public interface KtNodeInterface {
     fun `treeExportJson`(`listId`: kotlin.String): kotlin.String
     
     /**
-     * Add the people of a GEDCOM file from another program (each one as new). Errors: "not a GEDCOM file".
+     * Add a file's people: GEDCOM (any character set; a second import of the same file adds only new people) or a
+     * Raíces JSON file. `spanish`: words written into notes (occupation, baptism) in Spanish. Errors: "not a tree file".
      */
-    fun `treeImportGedcom`(`listId`: kotlin.String, `text`: kotlin.String): TreeImported
+    fun `treeImportFile`(`listId`: kotlin.String, `bytes`: kotlin.ByteArray, `spanish`: kotlin.Boolean): TreeImported
     
     fun `treeImportJson`(`listId`: kotlin.String, `json`: kotlin.String): TreeImported
+    
+    /**
+     * What a file (GEDCOM in any character set, or a Raíces JSON file) would bring in. Errors: "not a tree file".
+     */
+    fun `treePeekFile`(`listId`: kotlin.String, `bytes`: kotlin.ByteArray): FilePeek
+    
+    /**
+     * Take back an import (the people and families it added).
+     */
+    fun `undoImport`(`listId`: kotlin.String, `people`: List<kotlin.String>, `families`: List<kotlin.String>)
+    
+    fun `undoMerge`(`listId`: kotlin.String, `undo`: kotlin.String)
     
     companion object
 }
@@ -4998,9 +5130,10 @@ open class KtNode: Disposable, AutoCloseable, KtNodeInterface
 
     
     /**
-     * `partner` becomes a partner of `person` (a family of the two). Returns the family id.
+     * `partner` becomes a partner of `person` (a family of the two). `their_children`: the person's children whose
+     * other parent isn't known are this partner's too (asked in the app). Returns the family id.
      */
-    @Throws(KtException::class)override fun `addPartner`(`listId`: kotlin.String, `personId`: kotlin.String, `partnerId`: kotlin.String): kotlin.String {
+    @Throws(KtException::class)override fun `addPartner`(`listId`: kotlin.String, `personId`: kotlin.String, `partnerId`: kotlin.String, `theirChildren`: kotlin.Boolean): kotlin.String {
             return FfiConverterString.lift(
     callWithHandle {
     uniffiRustCallWithError(KtException) { _status ->
@@ -5009,7 +5142,8 @@ open class KtNode: Disposable, AutoCloseable, KtNodeInterface
         
         FfiConverterString.lower(`listId`),
         FfiConverterString.lower(`personId`),
-        FfiConverterString.lower(`partnerId`),_status)
+        FfiConverterString.lower(`partnerId`),
+        FfiConverterBoolean.lower(`theirChildren`),_status)
 }
     }
     )
@@ -5056,6 +5190,24 @@ open class KtNode: Disposable, AutoCloseable, KtNodeInterface
 
     
     /**
+     * Deleted people, newest first (put one back with `delete_relative(.., true)`).
+     */
+    @Throws(KtException::class)override fun `deletedRelatives`(`listId`: kotlin.String): List<DeletedRelative> {
+            return FfiConverterSequenceTypeDeletedRelative.lift(
+    callWithHandle {
+    uniffiRustCallWithError(KtException) { _status ->
+    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_deleted_relatives(
+        it,
+        
+        FfiConverterString.lower(`listId`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * Deleted trees (APP-RULE 276), each with how many people; put one back with `restore_list`.
      */override fun `deletedTrees`(): List<DeletedTreeItem> {
             return FfiConverterSequenceTypeDeletedTreeItem.lift(
@@ -5091,6 +5243,24 @@ open class KtNode: Disposable, AutoCloseable, KtNodeInterface
     
 
     
+    /**
+     * Pairs that may be one person entered twice.
+     */
+    @Throws(KtException::class)override fun `duplicates`(`listId`: kotlin.String): List<DuplicatePair> {
+            return FfiConverterSequenceTypeDuplicatePair.lift(
+    callWithHandle {
+    uniffiRustCallWithError(KtException) { _status ->
+    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_duplicates(
+        it,
+        
+        FfiConverterString.lower(`listId`),_status)
+}
+    }
+    )
+    }
+    
+
+    
     @Throws(KtException::class)override fun `family`(`listId`: kotlin.String, `familyId`: kotlin.String): FamilyItem? {
             return FfiConverterOptionalTypeFamilyItem.lift(
     callWithHandle {
@@ -5104,6 +5274,66 @@ open class KtNode: Disposable, AutoCloseable, KtNodeInterface
     }
     )
     }
+    
+
+    
+    /**
+     * "Not a couple": `keep` stays and the other partner leaves; children stay `keep`'s. Returns whether there
+     * were children (false: the couple was removed whole; undo with `delete_family(.., true)`, else `set_family`).
+     */
+    @Throws(KtException::class)override fun `leaveCouple`(`listId`: kotlin.String, `familyId`: kotlin.String, `keepId`: kotlin.String): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    callWithHandle {
+    uniffiRustCallWithError(KtException) { _status ->
+    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_leave_couple(
+        it,
+        
+        FfiConverterString.lower(`listId`),
+        FfiConverterString.lower(`familyId`),
+        FfiConverterString.lower(`keepId`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * People already in the tree who may be the one being written (`except`: the one being edited, or "").
+     */
+    @Throws(KtException::class)override fun `likelySame`(`listId`: kotlin.String, `person`: RelativeDraft, `exceptId`: kotlin.String): List<RelativeItem> {
+            return FfiConverterSequenceTypeRelativeItem.lift(
+    callWithHandle {
+    uniffiRustCallWithError(KtException) { _status ->
+    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_likely_same(
+        it,
+        
+        FfiConverterString.lower(`listId`),
+        FfiConverterTypeRelativeDraft.lower(`person`),
+        FfiConverterString.lower(`exceptId`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * "They are different people": not offered as duplicates again.
+     */
+    @Throws(KtException::class)override fun `markDifferent`(`listId`: kotlin.String, `a`: kotlin.String, `b`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(KtException) { _status ->
+    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_mark_different(
+        it,
+        
+        FfiConverterString.lower(`listId`),
+        FfiConverterString.lower(`a`),
+        FfiConverterString.lower(`b`),_status)
+}
+    }
+    
     
 
     
@@ -5128,6 +5358,26 @@ open class KtNode: Disposable, AutoCloseable, KtNodeInterface
 
     
     /**
+     * One person entered twice: `drop` goes into `keep`. Returns what [`Self::undo_merge`] needs. Errors: "loop".
+     */
+    @Throws(KtException::class)override fun `mergeRelatives`(`listId`: kotlin.String, `keepId`: kotlin.String, `dropId`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(KtException) { _status ->
+    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_merge_relatives(
+        it,
+        
+        FfiConverterString.lower(`listId`),
+        FfiConverterString.lower(`keepId`),
+        FfiConverterString.lower(`dropId`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * The pedigree of `person`: `generations` levels (1 = only them).
      */
     @Throws(KtException::class)override fun `pedigree`(`listId`: kotlin.String, `personId`: kotlin.String, `generations`: kotlin.UInt): List<PedigreeSlot> {
@@ -5140,6 +5390,26 @@ open class KtNode: Disposable, AutoCloseable, KtNodeInterface
         FfiConverterString.lower(`listId`),
         FfiConverterString.lower(`personId`),
         FfiConverterUInt.lower(`generations`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * How `b` is related to `a` (None: the tree doesn't link them).
+     */
+    @Throws(KtException::class)override fun `relation`(`listId`: kotlin.String, `a`: kotlin.String, `b`: kotlin.String): RelationItem? {
+            return FfiConverterOptionalTypeRelationItem.lift(
+    callWithHandle {
+    uniffiRustCallWithError(KtException) { _status ->
+    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_relation(
+        it,
+        
+        FfiConverterString.lower(`listId`),
+        FfiConverterString.lower(`a`),
+        FfiConverterString.lower(`b`),_status)
 }
     }
     )
@@ -5197,6 +5467,25 @@ open class KtNode: Disposable, AutoCloseable, KtNodeInterface
     }
     )
     }
+    
+
+    
+    /**
+     * "Not their parent": only `parent` stops being `child`'s parent; the other parent and the siblings stay.
+     */
+    @Throws(KtException::class)override fun `removeParent`(`listId`: kotlin.String, `childId`: kotlin.String, `parentId`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(KtException) { _status ->
+    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_remove_parent(
+        it,
+        
+        FfiConverterString.lower(`listId`),
+        FfiConverterString.lower(`childId`),
+        FfiConverterString.lower(`parentId`),_status)
+}
+    }
+    
     
 
     
@@ -5278,16 +5567,17 @@ open class KtNode: Disposable, AutoCloseable, KtNodeInterface
 
     
     /**
-     * The whole tree as GEDCOM 5.5.1, for any family tree program.
+     * The whole tree as GEDCOM 5.5.1, for any family tree program. `private`: living people with their names only.
      */
-    @Throws(KtException::class)override fun `treeExportGedcom`(`listId`: kotlin.String): kotlin.String {
+    @Throws(KtException::class)override fun `treeExportGedcom`(`listId`: kotlin.String, `private`: kotlin.Boolean): kotlin.String {
             return FfiConverterString.lift(
     callWithHandle {
     uniffiRustCallWithError(KtException) { _status ->
     UniffiLib.uniffi_kt_ffi_fn_method_ktnode_tree_export_gedcom(
         it,
         
-        FfiConverterString.lower(`listId`),_status)
+        FfiConverterString.lower(`listId`),
+        FfiConverterBoolean.lower(`private`),_status)
 }
     }
     )
@@ -5314,17 +5604,19 @@ open class KtNode: Disposable, AutoCloseable, KtNodeInterface
 
     
     /**
-     * Add the people of a GEDCOM file from another program (each one as new). Errors: "not a GEDCOM file".
+     * Add a file's people: GEDCOM (any character set; a second import of the same file adds only new people) or a
+     * Raíces JSON file. `spanish`: words written into notes (occupation, baptism) in Spanish. Errors: "not a tree file".
      */
-    @Throws(KtException::class)override fun `treeImportGedcom`(`listId`: kotlin.String, `text`: kotlin.String): TreeImported {
+    @Throws(KtException::class)override fun `treeImportFile`(`listId`: kotlin.String, `bytes`: kotlin.ByteArray, `spanish`: kotlin.Boolean): TreeImported {
             return FfiConverterTypeTreeImported.lift(
     callWithHandle {
     uniffiRustCallWithError(KtException) { _status ->
-    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_tree_import_gedcom(
+    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_tree_import_file(
         it,
         
         FfiConverterString.lower(`listId`),
-        FfiConverterString.lower(`text`),_status)
+        FfiConverterByteArray.lower(`bytes`),
+        FfiConverterBoolean.lower(`spanish`),_status)
 }
     }
     )
@@ -5345,6 +5637,59 @@ open class KtNode: Disposable, AutoCloseable, KtNodeInterface
     }
     )
     }
+    
+
+    
+    /**
+     * What a file (GEDCOM in any character set, or a Raíces JSON file) would bring in. Errors: "not a tree file".
+     */
+    @Throws(KtException::class)override fun `treePeekFile`(`listId`: kotlin.String, `bytes`: kotlin.ByteArray): FilePeek {
+            return FfiConverterTypeFilePeek.lift(
+    callWithHandle {
+    uniffiRustCallWithError(KtException) { _status ->
+    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_tree_peek_file(
+        it,
+        
+        FfiConverterString.lower(`listId`),
+        FfiConverterByteArray.lower(`bytes`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Take back an import (the people and families it added).
+     */
+    @Throws(KtException::class)override fun `undoImport`(`listId`: kotlin.String, `people`: List<kotlin.String>, `families`: List<kotlin.String>)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(KtException) { _status ->
+    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_undo_import(
+        it,
+        
+        FfiConverterString.lower(`listId`),
+        FfiConverterSequenceString.lower(`people`),
+        FfiConverterSequenceString.lower(`families`),_status)
+}
+    }
+    
+    
+
+    
+    @Throws(KtException::class)override fun `undoMerge`(`listId`: kotlin.String, `undo`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(KtException) { _status ->
+    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_undo_merge(
+        it,
+        
+        FfiConverterString.lower(`listId`),
+        FfiConverterString.lower(`undo`),_status)
+}
+    }
+    
     
 
     
@@ -5507,6 +5852,44 @@ public object FfiConverterTypeChangeItem: FfiConverterRustBuffer<ChangeItem> {
             FfiConverterULong.write(value.`atMs`, buf)
             FfiConverterLong.write(value.`cents`, buf)
             FfiConverterString.write(value.`currency`, buf)
+    }
+}
+
+
+
+data class DeletedRelative (
+    var `person`: RelativeItem
+    , 
+    var `deletedMs`: kotlin.ULong
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeDeletedRelative: FfiConverterRustBuffer<DeletedRelative> {
+    override fun read(buf: ByteBuffer): DeletedRelative {
+        return DeletedRelative(
+            FfiConverterTypeRelativeItem.read(buf),
+            FfiConverterULong.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: DeletedRelative) = (
+            FfiConverterTypeRelativeItem.allocationSize(value.`person`) +
+            FfiConverterULong.allocationSize(value.`deletedMs`)
+    )
+
+    override fun write(value: DeletedRelative, buf: ByteBuffer) {
+            FfiConverterTypeRelativeItem.write(value.`person`, buf)
+            FfiConverterULong.write(value.`deletedMs`, buf)
     }
 }
 
@@ -5714,6 +6097,44 @@ public object FfiConverterTypeDiagnostics: FfiConverterRustBuffer<Diagnostics> {
 
 
 
+data class DuplicatePair (
+    var `a`: RelativeItem
+    , 
+    var `b`: RelativeItem
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeDuplicatePair: FfiConverterRustBuffer<DuplicatePair> {
+    override fun read(buf: ByteBuffer): DuplicatePair {
+        return DuplicatePair(
+            FfiConverterTypeRelativeItem.read(buf),
+            FfiConverterTypeRelativeItem.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: DuplicatePair) = (
+            FfiConverterTypeRelativeItem.allocationSize(value.`a`) +
+            FfiConverterTypeRelativeItem.allocationSize(value.`b`)
+    )
+
+    override fun write(value: DuplicatePair, buf: ByteBuffer) {
+            FfiConverterTypeRelativeItem.write(value.`a`, buf)
+            FfiConverterTypeRelativeItem.write(value.`b`, buf)
+    }
+}
+
+
+
 data class FamilyItem (
     var `id`: kotlin.String
     , 
@@ -5773,6 +6194,63 @@ public object FfiConverterTypeFamilyItem: FfiConverterRustBuffer<FamilyItem> {
             FfiConverterString.write(value.`wed`, buf)
             FfiConverterString.write(value.`place`, buf)
             FfiConverterBoolean.write(value.`ended`, buf)
+    }
+}
+
+
+
+/**
+ * What a file would bring in, before anything is written.
+ */
+data class FilePeek (
+    /**
+     * "gedcom" | "raices"
+     */
+    var `kind`: kotlin.String
+    , 
+    var `people`: kotlin.UInt
+    , 
+    var `families`: kotlin.UInt
+    , 
+    /**
+     * People in the file not in this tree yet.
+     */
+    var `newPeople`: kotlin.UInt
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFilePeek: FfiConverterRustBuffer<FilePeek> {
+    override fun read(buf: ByteBuffer): FilePeek {
+        return FilePeek(
+            FfiConverterString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: FilePeek) = (
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterUInt.allocationSize(value.`people`) +
+            FfiConverterUInt.allocationSize(value.`families`) +
+            FfiConverterUInt.allocationSize(value.`newPeople`)
+    )
+
+    override fun write(value: FilePeek, buf: ByteBuffer) {
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterUInt.write(value.`people`, buf)
+            FfiConverterUInt.write(value.`families`, buf)
+            FfiConverterUInt.write(value.`newPeople`, buf)
     }
 }
 
@@ -6716,6 +7194,70 @@ public object FfiConverterTypeRecentLinkItem: FfiConverterRustBuffer<RecentLinkI
 
 
 
+/**
+ * How one person is related to another ([`kt_tasks::tree::Relation`]).
+ */
+data class RelationItem (
+    /**
+     * "blood" | "partner" | "partner_of_relative" | "relative_of_partner"
+     */
+    var `kind`: kotlin.String
+    , 
+    var `upA`: kotlin.UInt
+    , 
+    var `upB`: kotlin.UInt
+    , 
+    var `common`: List<RelativeItem>
+    , 
+    var `via`: RelativeItem?
+    , 
+    var `path`: List<RelativeItem>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeRelationItem: FfiConverterRustBuffer<RelationItem> {
+    override fun read(buf: ByteBuffer): RelationItem {
+        return RelationItem(
+            FfiConverterString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterSequenceTypeRelativeItem.read(buf),
+            FfiConverterOptionalTypeRelativeItem.read(buf),
+            FfiConverterSequenceTypeRelativeItem.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: RelationItem) = (
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterUInt.allocationSize(value.`upA`) +
+            FfiConverterUInt.allocationSize(value.`upB`) +
+            FfiConverterSequenceTypeRelativeItem.allocationSize(value.`common`) +
+            FfiConverterOptionalTypeRelativeItem.allocationSize(value.`via`) +
+            FfiConverterSequenceTypeRelativeItem.allocationSize(value.`path`)
+    )
+
+    override fun write(value: RelationItem, buf: ByteBuffer) {
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterUInt.write(value.`upA`, buf)
+            FfiConverterUInt.write(value.`upB`, buf)
+            FfiConverterSequenceTypeRelativeItem.write(value.`common`, buf)
+            FfiConverterOptionalTypeRelativeItem.write(value.`via`, buf)
+            FfiConverterSequenceTypeRelativeItem.write(value.`path`, buf)
+    }
+}
+
+
+
 data class RelativeDraft (
     var `given`: kotlin.String
     , 
@@ -6734,6 +7276,8 @@ data class RelativeDraft (
     var `dead`: kotlin.Boolean
     , 
     var `notes`: kotlin.String
+    , 
+    var `aka`: kotlin.String
     
 ){
     
@@ -6759,6 +7303,7 @@ public object FfiConverterTypeRelativeDraft: FfiConverterRustBuffer<RelativeDraf
             FfiConverterString.read(buf),
             FfiConverterBoolean.read(buf),
             FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
         )
     }
 
@@ -6771,7 +7316,8 @@ public object FfiConverterTypeRelativeDraft: FfiConverterRustBuffer<RelativeDraf
             FfiConverterString.allocationSize(value.`died`) +
             FfiConverterString.allocationSize(value.`diedPlace`) +
             FfiConverterBoolean.allocationSize(value.`dead`) +
-            FfiConverterString.allocationSize(value.`notes`)
+            FfiConverterString.allocationSize(value.`notes`) +
+            FfiConverterString.allocationSize(value.`aka`)
     )
 
     override fun write(value: RelativeDraft, buf: ByteBuffer) {
@@ -6784,6 +7330,7 @@ public object FfiConverterTypeRelativeDraft: FfiConverterRustBuffer<RelativeDraf
             FfiConverterString.write(value.`diedPlace`, buf)
             FfiConverterBoolean.write(value.`dead`, buf)
             FfiConverterString.write(value.`notes`, buf)
+            FfiConverterString.write(value.`aka`, buf)
     }
 }
 
@@ -6815,6 +7362,11 @@ data class RelativeItem (
     var `dead`: kotlin.Boolean
     , 
     var `notes`: kotlin.String
+    , 
+    /**
+     * Also known as: married names, nicknames.
+     */
+    var `aka`: kotlin.String
     , 
     /**
      * The family id of their parents ("" = not known).
@@ -6851,6 +7403,7 @@ public object FfiConverterTypeRelativeItem: FfiConverterRustBuffer<RelativeItem>
             FfiConverterBoolean.read(buf),
             FfiConverterString.read(buf),
             FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
             FfiConverterULong.read(buf),
             FfiConverterULong.read(buf),
         )
@@ -6867,6 +7420,7 @@ public object FfiConverterTypeRelativeItem: FfiConverterRustBuffer<RelativeItem>
             FfiConverterString.allocationSize(value.`diedPlace`) +
             FfiConverterBoolean.allocationSize(value.`dead`) +
             FfiConverterString.allocationSize(value.`notes`) +
+            FfiConverterString.allocationSize(value.`aka`) +
             FfiConverterString.allocationSize(value.`parentsFamily`) +
             FfiConverterULong.allocationSize(value.`createdMs`) +
             FfiConverterULong.allocationSize(value.`editedMs`)
@@ -6883,6 +7437,7 @@ public object FfiConverterTypeRelativeItem: FfiConverterRustBuffer<RelativeItem>
             FfiConverterString.write(value.`diedPlace`, buf)
             FfiConverterBoolean.write(value.`dead`, buf)
             FfiConverterString.write(value.`notes`, buf)
+            FfiConverterString.write(value.`aka`, buf)
             FfiConverterString.write(value.`parentsFamily`, buf)
             FfiConverterULong.write(value.`createdMs`, buf)
             FfiConverterULong.write(value.`editedMs`, buf)
@@ -7669,6 +8224,20 @@ data class TreeImported (
     var `skipped`: kotlin.UInt
     , 
     var `families`: kotlin.UInt
+    , 
+    /**
+     * What was added, for Undo ([`KtNode::undo_import`]).
+     */
+    var `peopleIds`: List<kotlin.String>
+    , 
+    var `familyIds`: List<kotlin.String>
+    , 
+    /**
+     * GEDCOM: sources and photos in the file, which aren't brought in.
+     */
+    var `sources`: kotlin.UInt
+    , 
+    var `photos`: kotlin.UInt
     
 ){
     
@@ -7689,6 +8258,10 @@ public object FfiConverterTypeTreeImported: FfiConverterRustBuffer<TreeImported>
             FfiConverterUInt.read(buf),
             FfiConverterUInt.read(buf),
             FfiConverterUInt.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
         )
     }
 
@@ -7696,7 +8269,11 @@ public object FfiConverterTypeTreeImported: FfiConverterRustBuffer<TreeImported>
             FfiConverterUInt.allocationSize(value.`added`) +
             FfiConverterUInt.allocationSize(value.`same`) +
             FfiConverterUInt.allocationSize(value.`skipped`) +
-            FfiConverterUInt.allocationSize(value.`families`)
+            FfiConverterUInt.allocationSize(value.`families`) +
+            FfiConverterSequenceString.allocationSize(value.`peopleIds`) +
+            FfiConverterSequenceString.allocationSize(value.`familyIds`) +
+            FfiConverterUInt.allocationSize(value.`sources`) +
+            FfiConverterUInt.allocationSize(value.`photos`)
     )
 
     override fun write(value: TreeImported, buf: ByteBuffer) {
@@ -7704,6 +8281,10 @@ public object FfiConverterTypeTreeImported: FfiConverterRustBuffer<TreeImported>
             FfiConverterUInt.write(value.`same`, buf)
             FfiConverterUInt.write(value.`skipped`, buf)
             FfiConverterUInt.write(value.`families`, buf)
+            FfiConverterSequenceString.write(value.`peopleIds`, buf)
+            FfiConverterSequenceString.write(value.`familyIds`, buf)
+            FfiConverterUInt.write(value.`sources`, buf)
+            FfiConverterUInt.write(value.`photos`, buf)
     }
 }
 
@@ -8077,6 +8658,38 @@ public object FfiConverterOptionalTypePersonItem: FfiConverterRustBuffer<PersonI
 /**
  * @suppress
  */
+public object FfiConverterOptionalTypeRelationItem: FfiConverterRustBuffer<RelationItem?> {
+    override fun read(buf: ByteBuffer): RelationItem? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeRelationItem.read(buf)
+    }
+
+    override fun allocationSize(value: RelationItem?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeRelationItem.allocationSize(value)
+        }
+    }
+
+    override fun write(value: RelationItem?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeRelationItem.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterOptionalTypeRelativeItem: FfiConverterRustBuffer<RelativeItem?> {
     override fun read(buf: ByteBuffer): RelativeItem? {
         if (buf.get().toInt() == 0) {
@@ -8317,6 +8930,34 @@ public object FfiConverterSequenceTypeChangeItem: FfiConverterRustBuffer<List<Ch
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeDeletedRelative: FfiConverterRustBuffer<List<DeletedRelative>> {
+    override fun read(buf: ByteBuffer): List<DeletedRelative> {
+        val len = buf.getInt()
+        return List<DeletedRelative>(len) {
+            FfiConverterTypeDeletedRelative.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<DeletedRelative>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeDeletedRelative.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<DeletedRelative>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeDeletedRelative.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeDeletedTreeItem: FfiConverterRustBuffer<List<DeletedTreeItem>> {
     override fun read(buf: ByteBuffer): List<DeletedTreeItem> {
         val len = buf.getInt()
@@ -8391,6 +9032,34 @@ public object FfiConverterSequenceTypeDeviceItem: FfiConverterRustBuffer<List<De
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeDeviceItem.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeDuplicatePair: FfiConverterRustBuffer<List<DuplicatePair>> {
+    override fun read(buf: ByteBuffer): List<DuplicatePair> {
+        val len = buf.getInt()
+        return List<DuplicatePair>(len) {
+            FfiConverterTypeDuplicatePair.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<DuplicatePair>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeDuplicatePair.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<DuplicatePair>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeDuplicatePair.write(it, buf)
         }
     }
 }

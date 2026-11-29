@@ -50,7 +50,7 @@ class DesktopTreeSyncTest {
         }
     }
 
-    private fun d(given: String, born: String = "") = RelativeDraft(given, "Pérez", "", born, "", "", "", false, "")
+    private fun d(given: String, born: String = "") = RelativeDraft(given, "Pérez", "", born, "", "", "", false, "", "")
 
     @Test
     fun twoRelativesAddChildrenToTheSameCoupleAtOnce() {
@@ -61,7 +61,7 @@ class DesktopTreeSyncTest {
         val home = a.createList(null, "Pérez")
         val rosa = a.setRelative(home.id, null, d("Rosa", "1950"))
         val luis = a.setRelative(home.id, null, d("Luis"))
-        a.addPartner(home.id, rosa, luis)
+        a.addPartner(home.id, rosa, luis, false)
         val shared = a.shareList(home.id)
         val invite = a.invite(shared.groupId, 7u)
         a.syncNow()

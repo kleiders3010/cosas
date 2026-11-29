@@ -12,6 +12,6 @@ fn main() {
             let _ = t.pedigree(&p.id, kt_tasks::tree::MAX_GENERATIONS);
             let _ = t.descendants(&p.id, kt_tasks::tree::MAX_GENERATIONS);
         }
-        let _ = kt_tasks::tree::export_gedcom(d, "Raices");
+        let _ = kt_tasks::tree::export_gedcom(d, "Raices", true, 2026);
     });
 }

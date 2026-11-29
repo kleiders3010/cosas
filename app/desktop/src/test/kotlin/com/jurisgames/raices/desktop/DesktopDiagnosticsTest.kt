@@ -29,7 +29,7 @@ class DesktopDiagnosticsTest {
         val options = NodeOptions(Platform.DESKTOP, listOf("ws://127.0.0.1:9"), false, false, "127.0.0.1:0", "", "")
         val n = KtNode.open(File(home, "identity").path, File(home, "data").path, System.getProperty("kt.worker"), options)
         val list = n.createList(null, "Secret plans")
-        n.setRelative(list.id, null, com.jurisgames.raices.core.RelativeDraft("very private task", "", "", "", "", "", "", false, ""))
+        n.setRelative(list.id, null, com.jurisgames.raices.core.RelativeDraft("very private task", "", "", "", "", "", "", false, "", ""))
         n.syncNow()
         rule.setContent { RaicesApp(n) }
         rule.onNodeWithTag("settingsOpen").performClick()

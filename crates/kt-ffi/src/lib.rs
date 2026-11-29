@@ -407,7 +407,7 @@ pub fn list_hues() -> Vec<f64> {
 
 #[uniffi::export]
 pub fn list_icons() -> Vec<IconItem> {
-    kt_tasks::appearance::LIST_ICONS.iter().map(|(id, s)| IconItem { id: id.to_string(), symbol: s.to_string() }).collect()
+    kt_tasks::appearance::SHOWN_ICONS.iter().filter_map(|id| kt_tasks::appearance::icon_symbol(id).map(|s| IconItem { id: id.to_string(), symbol: s.to_string() })).collect()
 }
 
 /// The symbol for an icon ID (empty if unknown).

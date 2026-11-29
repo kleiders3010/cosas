@@ -61,6 +61,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -106,29 +107,41 @@ fun whenText(w: String): String {
     return if (about) tr("about {date}", "date" to text) else text
 }
 
-private fun yearText(w: String): String = w.removePrefix("~").take(4).let { if (w.startsWith("~")) "~$it" else it }
+/** A year as a short row shows it: "1940", "c. 1940" for about (U-R17: "~" meant nothing to many and was read aloud as "tilde"). */
+private fun yearText(w: String): String = w.removePrefix("~").take(4).let { if (w.startsWith("~") && it.isNotEmpty()) tr("c. {year}", "year" to it) else it }
 
-/** Under a name: "1950 – 2010", "1950", "1950 – ?", "†" (what is known). */
+/** Under a name: "1950 – 2010", "1950", "1950 – ?" (has died, date not known), "Has died" (what is known). */
 fun lifeLine(p: RelativeItem): String {
     val b = yearText(p.born)
     val d = yearText(p.died)
     return when {
-        b.isEmpty() && d.isEmpty() -> if (p.dead) "†" else ""
+        b.isEmpty() && d.isEmpty() -> if (p.dead) tr("Has died") else ""
         d.isNotEmpty() -> "${b.ifEmpty { "?" }} – $d"
-        p.dead -> "$b – †"
+        p.dead -> "$b – ?"
         else -> b
     }
 }
 
+/** The life line in words, for screen readers: "born about 1940, died 2010". */
+fun lifeWords(p: RelativeItem): String = listOfNotNull(
+    p.born.takeIf { it.isNotBlank() }?.let { tr("born {date}", "date" to whenText(it)) },
+    if (p.died.isNotBlank()) tr("died {date}", "date" to whenText(p.died)) else if (p.dead) tr("has died") else null,
+).joinToString(", ")
+
 fun fullName(p: RelativeItem): String = listOf(p.given, p.family).filter { it.isNotBlank() }.joinToString(" ").ifBlank { tr("No name") }
 
-/** How old someone turns on `on` (null when the birth day isn't known or they have died). */
+/** How old someone turns on `on` (null when the birth day isn't known, they have died, or they were born more than
+ * 110 years ago: an imported ancestor with no death record is not alive, U-R14). */
 fun turnsOn(p: RelativeItem, on: LocalDate): Int? {
     if (p.dead || p.died.isNotBlank() || p.born.startsWith("~")) return null
     val b = date(p.born) ?: return null
     if (b.monthValue != on.monthValue || b.dayOfMonth != on.dayOfMonth) return null
-    return (on.year - b.year).takeIf { it in 0..130 }
+    return (on.year - b.year).takeIf { it in 0..110 }
 }
+
+/** Someone a birthday reminder is for: living, born less than 110 years ago, with the full day known. */
+fun hasBirthday(p: RelativeItem): Boolean =
+    !p.dead && p.died.isBlank() && !p.born.startsWith("~") && date(p.born)?.let { LocalDate.now().year - it.year in 0..110 } == true
 
 /** The day's reminder: whose birthday it is ("Birthdays today: Rosa (80), Juan (12)"); null = nobody's. */
 fun birthdaysToday(people: List<Pair<String, Int>>): String? {
@@ -165,7 +178,8 @@ fun treeError(e: Throwable): String = when ((e as? com.jurisgames.raices.core.Kt
     "loop" -> tr("That can't be: they would be their own ancestor.")
     "two parents already" -> tr("They already have two parents.")
     "too many people" -> tr("This tree is full. Start another tree for this branch.")
-    "not a GEDCOM file" -> tr("That isn't a GEDCOM file. Export one from the other program and try again.")
+    "not a GEDCOM file", "not a tree file" -> tr("That isn't a GEDCOM file or a Raíces file. Export one from the other program and try again.")
+    "same" -> tr("That's the same person.")
     else -> tr("Couldn't save. Try again.")
 }
 
@@ -182,8 +196,30 @@ val LocalBack = androidx.compose.runtime.staticCompositionLocalOf<(@Composable (
 /** What a new person will be to someone once saved. */
 data class Link(val kind: String, val to: String, val other: String = "") // kind: parent | partner | child
 
-private fun blank(family: String = "") = RelativeDraft("", family, "", "", "", "", "", false, "")
-private fun RelativeItem.toDraft() = RelativeDraft(given, family, sex, born, bornPlace, died, diedPlace, dead, notes)
+internal fun blank(family: String = "") = RelativeDraft("", family, "", "", "", "", "", false, "", "")
+private fun RelativeItem.toDraft() = RelativeDraft(given, family, sex, born, bornPlace, died, diedPlace, dead, notes, aka)
+
+private fun firstWord(s: String) = s.trim().split(Regex("\\s+")).firstOrNull().orEmpty()
+
+/**
+ * The surname a new child starts with (U-R11). Spanish: the father's first surname and the mother's first surname
+ * ("García López"); English: the father's surname (or the one parent's). With one parent known, Spanish starts with
+ * only that parent's first surname, for the person to finish.
+ */
+fun childSurname(me: RelativeItem?, other: RelativeItem?): String {
+    if (me == null) return ""
+    val two = listOfNotNull(me, other)
+    val father = two.firstOrNull { it.sex == "m" }
+    val mother = two.firstOrNull { it.sex == "f" }
+    val (first, second) = when {
+        father != null && mother != null -> father to mother
+        father != null -> father to two.firstOrNull { it != father }
+        mother != null -> two.firstOrNull { it != mother } to mother
+        else -> me to other
+    }
+    if (!Lang.spanish) return (first ?: second)?.family.orEmpty()
+    return listOfNotNull(first, second).map { firstWord(it.family) }.filter { it.isNotEmpty() }.joinToString(" ")
+}
 
 /**
  * A tree: title bar, People (everyone, searchable) and a person's page (parents, brothers and sisters, partners and
@@ -216,6 +252,17 @@ fun TreePane(
     var menuOpen by remember { mutableStateOf(false) }
     var reminders by remember { mutableStateOf(false) }
     var choosing by remember { mutableStateOf<Link?>(null) }
+    var askKids by remember { mutableStateOf<Triple<Link, String, List<RelativeItem>>?>(null) }
+    var sameAs by remember { mutableStateOf<Triple<TreeDraft, RelativeDraft, List<RelativeItem>>?>(null) }
+    var picking by remember { mutableStateOf<Pair<String, RelativeItem>?>(null) } // "merge" | "relate", and who for
+    var merging by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var relating by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var importing by remember { mutableStateOf<ByteArray?>(null) }
+    var exportAsk by remember { mutableStateOf(false) }
+    var deletedOpen by remember { mutableStateOf(false) }
+    var dupOpen by remember { mutableStateOf(false) }
+    // a file picked after Android closed the app comes back through PendingImport (U-R22)
+    PendingImport.bytes?.let { b -> LaunchedEffect(b) { PendingImport.bytes = null; importing = b } }
     keyAdd?.value?.let { k -> LaunchedEffect(k) { editing = TreeDraft(null, blank(), null); keyAdd.value = null } }
     TreeKeys.key?.let { k ->
         LaunchedEffect(k) {
@@ -240,32 +287,90 @@ fun TreePane(
     }
     fun say(message: String) { scope.launch { snackbar.showSnackbar(message) } }
     fun openPerson(id: String) { trail = trail + "p:$id" }
-    fun link(l: Link, id: String) {
+    fun who(id: String) = runCatching { node.relative(list.id, id) }.getOrNull()
+    val others = members.filter { !it.isMe }.joinToString { personLabel(it, members) }
+
+    /** Link `id` to the person in [l], with a message saying what changed and an Undo (U-R12). */
+    fun link(l: Link, id: String, theirKids: Boolean) {
+        val me = who(l.to)
+        val them = who(id)
+        val name = them?.let(::fullName).orEmpty()
+        val to = me?.let(::fullName).orEmpty()
         runCatching {
             when (l.kind) {
-                "parent" -> node.addParent(list.id, l.to, id)
-                "partner" -> node.addPartner(list.id, l.to, id)
-                else -> node.addChild(list.id, l.to, l.other, id)
+                "parent" -> {
+                    val was = me?.parentsFamily.orEmpty()
+                    val fam = if (was.isEmpty()) null else node.family(list.id, was)
+                    node.addParent(list.id, l.to, id)
+                    val word = when (them?.sex) { "f" -> tr("{name} is now {who}'s mother", "name" to name, "who" to to); "m" -> tr("{name} is now {who}'s father", "name" to name, "who" to to); else -> tr("{name} is now {who}'s parent", "name" to name, "who" to to) }
+                    undoable(word) { if (fam != null) node.setFamily(list.id, fam) else node.setParents(list.id, l.to, "") }
+                }
+                "partner" -> {
+                    val page = node.relativePage(list.id, l.to)
+                    if (page?.partners?.any { it.partner?.id == id } == true) { say(tr("{name} is already {who}'s partner", "name" to name, "who" to to)); return@runCatching }
+                    val solo = page?.partners?.firstOrNull { it.partner == null && it.children.isNotEmpty() }?.family
+                    val f = node.addPartner(list.id, l.to, id, theirKids)
+                    undoable(tr("{name} is now {who}'s partner", "name" to name, "who" to to)) {
+                        if (theirKids && solo != null) node.setFamily(list.id, solo) else node.deleteFamily(list.id, f, false)
+                    }
+                }
+                else -> {
+                    val was = them?.parentsFamily.orEmpty()
+                    node.addChild(list.id, l.to, l.other, id)
+                    val word = when (them?.sex) { "f" -> tr("{name} is now {who}'s daughter", "name" to name, "who" to to); "m" -> tr("{name} is now {who}'s son", "name" to name, "who" to to); else -> tr("{name} is now {who}'s child", "name" to name, "who" to to) }
+                    undoable(word) { node.setParents(list.id, id, was) }
+                }
             }
         }.onFailure { say(treeError(it)) }
+        env.changed()
+    }
+
+    /** A new partner of someone with children whose other parent isn't known: asked whether those children are the
+     * partner's too, never assumed (U-R2). */
+    fun startLink(l: Link, id: String) {
+        if (l.kind == "partner") {
+            val kids = runCatching { node.relativePage(list.id, l.to) }.getOrNull()?.partners?.filter { it.partner == null }?.flatMap { it.children }.orEmpty()
+            if (kids.isNotEmpty()) { askKids = Triple(l, id, kids); return }
+        }
+        link(l, id, false)
+    }
+
+    fun saved(e: TreeDraft, d: RelativeDraft) {
+        runCatching { node.setRelative(list.id, e.id, d) }
+            .onSuccess { newId ->
+                TreeDrafts.clear(node.dataDir(), list.id); editing = null; restored = false
+                e.link?.let { startLink(it, newId) }
+                if (e.id == null && e.link == null) openPerson(newId)
+                env.changed()
+            }
+            .onFailure { say(treeError(it)) }
     }
 
     editing?.let { e ->
         androidx.compose.runtime.CompositionLocalProvider(LocalBack provides env.backHandler) {
             PersonEditor(e.draft, isNew = e.id == null, restored = restored, title = e.link?.let { linkTitle(env, list, it) },
                 onChange = { TreeDrafts.save(node.dataDir(), list.id, e.copy(draft = it)) },
-                onCancel = { TreeDrafts.clear(node.dataDir(), list.id); editing = null; restored = false }) { saved ->
-                runCatching { node.setRelative(list.id, e.id, saved) }
-                    .onSuccess { newId ->
-                        e.link?.let { link(it, newId) }
-                        TreeDrafts.clear(node.dataDir(), list.id); editing = null; restored = false
-                        if (e.id == null && e.link == null) openPerson(newId)
-                        env.changed()
-                    }
-                    .onFailure { say(treeError(it)) }
+                onCancel = { TreeDrafts.clear(node.dataDir(), list.id); editing = null; restored = false }) { draft ->
+                // someone new who may already be in the tree (two relatives adding grandma): asked first (U-R3)
+                val same = if (e.id == null) runCatching { node.likelySame(list.id, draft, "") }.getOrDefault(emptyList()) else emptyList()
+                if (same.isNotEmpty()) sameAs = Triple(e, draft, same) else saved(e, draft)
             }
         }
+        sameAs?.let { (e2, draft, same) ->
+            SameDialog(draft, same, onClose = { sameAs = null }, onNew = { sameAs = null; saved(e2, draft) }, onUse = { p ->
+                sameAs = null
+                // what was typed fills what the entry in the tree doesn't have yet
+                runCatching { node.setRelative(list.id, p.id, fillFrom(p, draft)) }
+                TreeDrafts.clear(node.dataDir(), list.id); editing = null; restored = false
+                e2.link?.let { startLink(it, p.id) } ?: openPerson(p.id)
+                env.changed()
+            })
+        }
         return
+    }
+
+    askKids?.let { (l, id, kids) ->
+        KidsQuestion(who(l.to), who(id), kids, onClose = { askKids = null }) { theirs -> askKids = null; link(l, id, theirs) }
     }
 
     val top = trail.lastOrNull()
@@ -283,7 +388,8 @@ fun TreePane(
             else -> PersonView(env, list, page, accent, onBack = back, onOpen = ::openPerson,
                 onEdit = { editing = TreeDraft(page.person.id, page.person.toDraft(), null) },
                 onAncestors = { trail = trail + "up:$id" }, onDescendants = { trail = trail + "down:$id" },
-                onAdd = { choosing = it }, say = ::say, undoable = ::undoable,
+                onAdd = { choosing = it }, say = ::say, undoable = ::undoable, sharedWith = if (shared) others else "",
+                onPickFor = { picking = it to page.person },
                 onDelete = {
                     trail = trail.filter { !it.endsWith(":$id") }
                     runCatching { node.deleteRelative(list.id, id, false) }
@@ -292,10 +398,23 @@ fun TreePane(
                 })
         }
         choosing?.let { l ->
-            ChooseDialog(env, list, l, onClose = { choosing = null },
+            ChooseDialog(env, list, l, title = linkTitle(env, list, l), onClose = { choosing = null },
                 onNew = { d -> choosing = null; editing = TreeDraft(null, d, l) },
-                onPick = { other -> choosing = null; link(l, other); env.changed() })
+                onPick = { other -> choosing = null; startLink(l, other) })
         }
+        picking?.let { (what, me) ->
+            ChooseDialog(env, list, Link(what, me.id), title = if (what == "merge") tr("Who is the same person as {name}?", "name" to fullName(me)) else tr("How is {name} related to…", "name" to fullName(me)),
+                onClose = { picking = null }, onNew = null, onPick = { other -> picking = null; if (what == "merge") merging = me.id to other else relating = me.id to other })
+        }
+        merging?.let { (keep, drop) ->
+            MergeDialog(env, list, keep, drop, onClose = { merging = null }) { undo, name ->
+                merging = null
+                trail = trail.filter { !it.endsWith(":$drop") }
+                env.changed()
+                undoable(tr("Merged into {name}", "name" to name)) { node.undoMerge(list.id, undo) }
+            }
+        }
+        relating?.let { (a, b) -> RelationDialog(env, list, a, b, onClose = { relating = null }, onOpen = { relating = null; openPerson(it) }) }
         return
     }
 
@@ -316,21 +435,15 @@ fun TreePane(
                     if (PhoneHooks.askNotifications != null) item(tr("Birthday reminders"), "menuReminders") { reminders = true }
                     item(tr("Rename"), "menuRename", listMenu.rename)
                     item(tr("Color and icon"), "styleOpen", listMenu.style)
-                    env.onExport?.let { ex ->
-                        item(tr("Export for other tree programs (GEDCOM)"), "exportGedcom") {
-                            runCatching { ex(com.jurisgames.raices.core.exportFileStem("Raices " + list.name) + ".ged", "text/plain", node.treeExportGedcom(list.id).toByteArray(Charsets.UTF_8)) }
-                                .onFailure { say(tr("Couldn't export. Try again.")) }
-                        }
+                    if (env.onExport != null) {
+                        item(tr("Export for other tree programs (GEDCOM, not encrypted)"), "exportGedcom") { exportAsk = true }
                         item(tr("Export as a Raíces file (JSON, not encrypted)"), "exportJson") {
-                            runCatching { ex(com.jurisgames.raices.core.exportFileStem("Raices " + list.name) + ".json", "application/json", node.treeExportJson(list.id).toByteArray(Charsets.UTF_8)) }
+                            runCatching { env.onExport?.invoke(exportName(list) + ".json", "application/json", node.treeExportJson(list.id).toByteArray(Charsets.UTF_8)) }
                                 .onFailure { say(tr("Couldn't export. Try again.")) }
                         }
                     }
-                    env.onImport?.let { im ->
-                        item(tr("Import people (GEDCOM or Raíces file)"), "importFile") {
-                            im { bytes -> say(importInto(env, list, bytes)) }
-                        }
-                    }
+                    env.onImport?.let { im -> item(tr("Import people (GEDCOM or Raíces file)"), "importFile") { im { bytes -> importing = bytes } } }
+                    item(tr("Deleted people"), "menuDeleted") { deletedOpen = true }
                     if (shared && members.size > 1) item(tr("Undo someone's changes…"), "menuUndo", listMenu.undo)
                     HorizontalDivider()
                     DropdownMenuItem(
@@ -350,7 +463,7 @@ fun TreePane(
         }
         if (shared && members.size > 1) {
             Text(
-                tr("Shared with ") + members.filter { !it.isMe }.joinToString { personLabel(it, members) },
+                tr("Shared with ") + others,
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 modifier = pad.testTag("sharedWith"),
             )
@@ -367,27 +480,32 @@ fun TreePane(
         }
         chips?.let { Spacer(Modifier.size(4.dp)); it() }
         Box(Modifier.weight(1f).fillMaxWidth()) {
-            PeopleList(env, list, accent, onOpen = ::openPerson, onAdd = { editing = TreeDraft(null, blank(), null) })
+            PeopleList(env, list, accent, onOpen = ::openPerson, onAdd = { editing = TreeDraft(null, blank(), null) },
+                onImport = env.onImport?.let { im -> { im { bytes -> importing = bytes } } }, onDuplicates = { dupOpen = true })
         }
     }
     if (reminders) RemindersDialog(env, onClose = { reminders = false })
+    importing?.let { b ->
+        ImportDialog(env, list, b, sharedWith = if (shared) others else "", onClose = { importing = null }) { message, undo ->
+            importing = null
+            env.changed()
+            if (undo != null) undoable(message, undo) else say(message)
+        }
+    }
+    if (exportAsk) ExportDialog(onClose = { exportAsk = false }) { private ->
+        exportAsk = false
+        runCatching { env.onExport?.invoke(exportName(list) + ".ged", "text/plain", node.treeExportGedcom(list.id, private).toByteArray(Charsets.UTF_8)) }
+            .onFailure { say(tr("Couldn't export. Try again.")) }
+    }
+    if (deletedOpen) DeletedPeopleDialog(env, list, onClose = { deletedOpen = false }) { p -> say(tr("{name} is back in the tree", "name" to fullName(p))) }
+    if (dupOpen) DuplicatesDialog(env, list, onClose = { dupOpen = false }) { undo, name ->
+        env.changed()
+        undoable(tr("Merged into {name}", "name" to name)) { node.undoMerge(list.id, undo) }
+    }
 }
 
-/** A GEDCOM file (from any tree program) or a Raices JSON file, added to this tree; what happened, in words. */
-fun importInto(env: Env, list: ListItem, bytes: ByteArray): String {
-    val text = bytes.toString(Charsets.UTF_8).removePrefix("﻿")
-    val gedcom = text.trimStart().startsWith("0 HEAD")
-    val r = runCatching { if (gedcom) env.node.treeImportGedcom(list.id, text) else env.node.treeImportJson(list.id, text) }
-    env.changed()
-    return r.fold({ x ->
-        when {
-            x.added == 0u && x.same > 0u -> tr("Nothing new: those people are already here")
-            x.added == 0u -> tr("No people found in that file.")
-            x.added == 1u -> tr("Added 1 person")
-            else -> tr("Added {n} people", "n" to x.added)
-        }
-    }, { if (gedcom) treeError(it) else tr("That isn't a GEDCOM file or a Raíces file.") })
-}
+/** An export's file name: the app, the tree and the day ("Raices Our family 2026-11-29", APP-RULE 220). */
+private fun exportName(list: ListItem) = com.jurisgames.raices.core.exportFileStem("Raices " + list.name + " " + today())
 
 private fun linkTitle(env: Env, list: ListItem, l: Link): String {
     val name = runCatching { env.node.relative(list.id, l.to) }.getOrNull()?.let(::fullName).orEmpty()
@@ -401,42 +519,89 @@ private fun linkTitle(env: Env, list: ListItem, l: Link): String {
 // ---- people ----------------------------------------------------------------------------------
 
 @Composable
-private fun PeopleList(env: Env, list: ListItem, accent: Color, onOpen: (String) -> Unit, onAdd: () -> Unit) {
+@OptIn(ExperimentalLayoutApi::class)
+private fun PeopleList(env: Env, list: ListItem, accent: Color, onOpen: (String) -> Unit, onAdd: () -> Unit, onImport: (() -> Unit)?, onDuplicates: () -> Unit) {
     val node = env.node
     var query by rememberSaveable(list.id) { mutableStateOf("") }
-    val all = remember(node, env.version, list.id) { runCatching { node.relatives(list.id) }.getOrDefault(emptyList()) }
-    val shown = remember(node, env.version, list.id, query) {
-        if (query.isBlank()) all else runCatching { node.searchRelatives(list.id, query) }.getOrDefault(emptyList())
+    var recent by rememberSaveable(list.id) { mutableStateOf(false) }
+    // read off the main thread: every sync change re-reads the tree, and a big one takes a while (U-R21)
+    val all by androidx.compose.runtime.produceState<List<RelativeItem>?>(null, node, env.version, list.id) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { runCatching { node.relatives(list.id) }.getOrDefault(emptyList()) }
+    }
+    val found by androidx.compose.runtime.produceState<List<RelativeItem>?>(null, all, query) {
+        value = if (query.isBlank()) null else kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { runCatching { node.searchRelatives(list.id, query) }.getOrDefault(emptyList()) }
+    }
+    val dups by androidx.compose.runtime.produceState(0, node, env.version, list.id) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { runCatching { node.duplicates(list.id).size }.getOrDefault(0) }
     }
     val focus = remember { FocusRequester() }
     TreeKeys.key?.let { k -> if (k == "find") LaunchedEffect(k) { TreeKeys.key = null; runCatching { focus.requestFocus() } } }
-    if (all.isEmpty()) {
+    // Back clears a search first, instead of closing the app with it typed (U-R22, rule 146)
+    env.backHandler?.invoke(query.isNotEmpty() || recent) { query = ""; recent = false }
+    val everyone = all ?: return // the first read, a moment
+    if (everyone.isEmpty()) {
         Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(tr("Start with yourself, or with the oldest relative you know."), style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("emptyTree"))
             Text(tr("Then add their parents, partners and children from their page. Everyone you share the tree with can add the relatives they know."),
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             Button(onClick = onAdd, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("addFirst")) { Text(tr("Add the first person")) }
-            env.onImport?.let { im ->
-                OutlinedButton(onClick = { im { bytes -> importInto(env, list, bytes) } }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("importFirst")) {
-                    Text(tr("Import a GEDCOM file"))
-                }
+            onImport?.let { im ->
+                OutlinedButton(onClick = im, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("importFirst")) { Text(tr("Import a GEDCOM file")) }
             }
         }
         return
     }
+    val searching = query.isNotBlank()
+    val shown = when {
+        searching -> found ?: emptyList()
+        recent -> everyone.sortedByDescending { it.createdMs }.take(30)
+        else -> everyone
+    }
     Column(Modifier.fillMaxSize()) {
+        // the birthday offer, once someone living has a full birth date (U-R14)
+        if (everyone.any(::hasBirthday)) ReminderOffer(env)
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(query, { query = it }, singleLine = true, placeholder = { Text(tr("Find a name, place or year")) },
                 leadingIcon = { Icon(Ic.Search, null) },
                 trailingIcon = { if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Ic.Close, tr("Clear")) } },
                 modifier = Modifier.weight(1f).focusRequester(focus).testTag("search"))
         }
-        val count = if (query.isBlank()) (if (all.size == 1) tr("1 person") else tr("{n} people", "n" to all.size))
-        else if (shown.isEmpty()) tr("Nobody matches \"{q}\"", "q" to query.trim()) else if (shown.size == 1) tr("1 match") else tr("{n} matches", "n" to shown.size)
-        Text(count, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 20.dp, vertical = 2.dp).semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite }.testTag("peopleCount"))
+        if (!searching && everyone.size > 10) FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            androidx.compose.material3.FilterChip(!recent, { recent = false }, label = { Text(tr("Everyone")) }, modifier = Modifier.testTag("chipAll"))
+            androidx.compose.material3.FilterChip(recent, { recent = true }, label = { Text(tr("Recently added")) }, modifier = Modifier.testTag("chipRecent"))
+        }
+        val count = when {
+            !searching && recent -> tr("The 30 people added last")
+            !searching -> if (everyone.size == 1) tr("1 person") else tr("{n} people", "n" to everyone.size)
+            found == null -> ""
+            shown.isEmpty() -> tr("Nobody matches \"{q}\"", "q" to query.trim())
+            shown.size == 1 -> tr("1 match")
+            else -> tr("{n} matches", "n" to shown.size)
+        }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(count, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f).padding(vertical = 2.dp).semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite }.testTag("peopleCount"))
+            if (dups > 0 && !searching) TextButton(onClick = onDuplicates, modifier = Modifier.heightIn(min = 48.dp).testTag("duplicates")) {
+                Text(tr("Maybe the same person ({n})", "n" to dups))
+            }
+        }
+        // a long list is grouped by surname, with counts ("Fernández (80)")
+        val groups = !searching && !recent && everyone.size > 30
+        val sizes = if (groups) shown.groupingBy { it.family.trim().lowercase() }.eachCount() else emptyMap()
         LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
-            items(shown, key = { it.id }) { p -> PersonRow(p, null) { onOpen(p.id) } }
+            var last: String? = null
+            for (p in shown) {
+                val g = p.family.trim().lowercase()
+                if (groups && g != last) {
+                    last = g
+                    item(key = "g:$g") {
+                        Text(tr("{surname} ({n})", "surname" to p.family.trim().ifEmpty { tr("No surname") }, "n" to (sizes[g] ?: 0)),
+                            style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(start = 20.dp, top = 12.dp, bottom = 2.dp).semantics { heading() })
+                    }
+                }
+                item(key = p.id) { PersonRow(p, null) { onOpen(p.id) } }
+            }
             item { Spacer(Modifier.size(80.dp)) }
         }
         Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.End) {
@@ -459,7 +624,10 @@ fun PersonRow(p: RelativeItem, role: String?, onClick: () -> Unit) {
         Column(Modifier.weight(1f)) {
             Text(fullName(p), style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
             val sub = listOfNotNull(role, lifeLine(p).takeIf { it.isNotEmpty() }, p.bornPlace.takeIf { it.isNotBlank() }).joinToString(" · ")
-            if (sub.isNotEmpty()) Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // read aloud in words ("born about 1940"), not "tilde 1940" (U-R17)
+            val spoken = listOfNotNull(role, lifeWords(p).takeIf { it.isNotEmpty() }, p.bornPlace.takeIf { it.isNotBlank() }).joinToString(", ")
+            if (sub.isNotEmpty()) Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.semantics { contentDescription = spoken })
         }
         Icon(Ic.Right, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -486,17 +654,31 @@ private fun BackBar(title: String, onBack: () -> Unit, actions: @Composable () -
     }
 }
 
+/** "married 1950" / "married on 14 Mar 1950" / "married about 1950" (U-R19: the Spanish read "se casaron en hacia 1950"). */
+fun marriedText(wed: String): String = when {
+    wed.isBlank() -> ""
+    wed.startsWith("~") -> tr("married about {date}", "date" to whenText(wed.removePrefix("~")))
+    wed.length == 10 -> tr("married on {date}", "date" to whenText(wed))
+    else -> tr("married {date}", "date" to whenText(wed))
+}
+
 @Composable
 @OptIn(ExperimentalLayoutApi::class)
 private fun PersonView(
     env: Env, list: ListItem, page: com.jurisgames.raices.core.RelativePage, accent: Color,
     onBack: () -> Unit, onOpen: (String) -> Unit, onEdit: () -> Unit, onAncestors: () -> Unit, onDescendants: () -> Unit,
-    onAdd: (Link) -> Unit, say: (String) -> Unit, undoable: (String, () -> Unit) -> Unit, onDelete: () -> Unit,
+    onAdd: (Link) -> Unit, say: (String) -> Unit, undoable: (String, () -> Unit) -> Unit,
+    /** The others a shared tree is shared with ("" = not shared): a delete says they lose the person too (U-R8). */
+    sharedWith: String,
+    /** "merge" | "relate": pick another person for this one. */
+    onPickFor: (String) -> Unit,
+    onDelete: () -> Unit,
 ) {
     val node = env.node
     val p = page.person
     var more by remember { mutableStateOf(false) }
     var asking by remember { mutableStateOf(false) }
+    var wrongParents by remember { mutableStateOf(false) }
     var couple by remember { mutableStateOf<FamilyItem?>(null) }
     Column(Modifier.fillMaxSize()) {
         BackBar(fullName(p), onBack) {
@@ -504,6 +686,9 @@ private fun PersonView(
             Box {
                 IconButton(onClick = { more = true }, modifier = Modifier.testTag("personMenu")) { Icon(Ic.More, tr("More")) }
                 DropdownMenu(more, { more = false }) {
+                    DropdownMenuItem(text = { Text(tr("How are they related to…")) }, onClick = { more = false; onPickFor("relate") }, modifier = Modifier.testTag("relateTo"))
+                    DropdownMenuItem(text = { Text(tr("Same person as… (merge)")) }, onClick = { more = false; onPickFor("merge") }, modifier = Modifier.testTag("mergeWith"))
+                    HorizontalDivider()
                     DropdownMenuItem(text = { Text(tr("Delete {name}", "name" to fullName(p)), color = MaterialTheme.colorScheme.error) },
                         leadingIcon = { Icon(Ic.Delete, null, tint = MaterialTheme.colorScheme.error) },
                         onClick = { more = false; asking = true }, modifier = Modifier.testTag("deletePerson"))
@@ -517,6 +702,7 @@ private fun PersonView(
                 else if (p.dead) add(tr("Has died"))
             }
             Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                if (p.aka.isNotBlank()) Text(tr("Also known as {names}", "names" to p.aka), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("aka"))
                 for (f in facts) Text(f, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("fact"))
                 if (p.notes.isNotBlank()) Text(p.notes, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp).testTag("notes"))
                 if (facts.isEmpty() && p.notes.isBlank()) TextButton(onClick = onEdit, modifier = Modifier.heightIn(min = 48.dp).testTag("addFacts")) { Text(tr("Add dates, places and notes")) }
@@ -529,17 +715,11 @@ private fun PersonView(
             Section(tr("Parents"), "secParents")
             for (x in page.parents) PersonRow(x, parentWord(x)) { onOpen(x.id) }
             if (page.parents.isEmpty()) Text(tr("Not known yet"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 20.dp))
-            Row(Modifier.padding(horizontal = 12.dp)) {
+            FlowRow(Modifier.padding(horizontal = 12.dp)) {
                 if (page.parents.size < 2) TextButton(onClick = { onAdd(Link("parent", p.id)) }, modifier = Modifier.heightIn(min = 48.dp).testTag("addParent")) {
                     Text(if (page.parents.isEmpty()) tr("Add a parent") else tr("Add the other parent"))
                 }
-                if (page.parentsFamily.isNotEmpty()) TextButton(onClick = {
-                    val was = page.parentsFamily
-                    runCatching { node.setParents(list.id, p.id, "") }.onSuccess {
-                        env.changed()
-                        undoable(tr("{name} is no longer their child", "name" to fullName(p))) { node.setParents(list.id, p.id, was) }
-                    }.onFailure { say(treeError(it)) }
-                }, modifier = Modifier.heightIn(min = 48.dp).testTag("notTheirChild")) { Text(tr("Wrong parents")) }
+                if (page.parents.isNotEmpty()) TextButton(onClick = { wrongParents = true }, modifier = Modifier.heightIn(min = 48.dp).testTag("notTheirChild")) { Text(tr("Wrong parents")) }
             }
 
             if (page.siblings.isNotEmpty()) {
@@ -550,45 +730,96 @@ private fun PersonView(
             Section(tr("Partners and children"), "secPartners")
             for (f in page.partners) {
                 val partner = f.partner
-                if (partner != null) PersonRow(partner, partnerWord(f.family) + (f.family.wed.takeIf { it.isNotBlank() }?.let { " · " + tr("married {date}", "date" to whenText(it)) } ?: "")) { onOpen(partner.id) }
+                if (partner != null) PersonRow(partner, partnerWord(f.family) + (marriedText(f.family.wed).takeIf { it.isNotEmpty() }?.let { " · $it" } ?: "")) { onOpen(partner.id) }
                 else Text(tr("Other parent not known"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
                 Column(Modifier.padding(start = 24.dp)) {
                     for (c in f.children) PersonRow(c, childWord(c)) { onOpen(c.id) }
                 }
-                Row(Modifier.padding(start = 36.dp)) {
+                FlowRow(Modifier.padding(start = 36.dp)) {
                     TextButton(onClick = { onAdd(Link("child", p.id, partner?.id.orEmpty())) }, modifier = Modifier.heightIn(min = 48.dp).testTag("addChildWith")) {
                         Text(if (partner != null) tr("Add a child with {name}", "name" to partner.given.ifBlank { fullName(partner) }) else tr("Add a child"))
                     }
-                    TextButton(onClick = { couple = f.family }, modifier = Modifier.heightIn(min = 48.dp).testTag("coupleDetails")) { Text(tr("Details")) }
+                    if (partner != null) TextButton(onClick = { couple = f.family }, modifier = Modifier.heightIn(min = 48.dp).testTag("coupleDetails")) { Text(tr("Details")) }
                 }
                 HorizontalDivider(Modifier.padding(horizontal = 20.dp, vertical = 4.dp))
             }
-            Row(Modifier.padding(horizontal = 12.dp)) {
+            FlowRow(Modifier.padding(horizontal = 12.dp)) {
                 TextButton(onClick = { onAdd(Link("partner", p.id)) }, modifier = Modifier.heightIn(min = 48.dp).testTag("addPartner")) { Text(tr("Add a partner")) }
-                if (page.partners.isEmpty()) TextButton(onClick = { onAdd(Link("child", p.id)) }, modifier = Modifier.heightIn(min = 48.dp).testTag("addChild")) { Text(tr("Add a child")) }
+                // a child whose other parent isn't known, also once there is a partner (U-R13)
+                if (page.partners.none { it.partner == null }) TextButton(onClick = { onAdd(Link("child", p.id)) }, modifier = Modifier.heightIn(min = 48.dp).testTag("addChild")) {
+                    Text(if (page.partners.isEmpty()) tr("Add a child") else tr("Add a child (other parent not known)"))
+                }
             }
             Spacer(Modifier.size(32.dp))
         }
     }
     if (asking) AlertDialog(
         onDismissRequest = { asking = false },
-        title = { Text(tr("Delete {name}?", "name" to fullName(p))) },
-        text = { Text(tr("Their parents, partners and children stay in the tree. You can undo this right after.")) },
+        title = { Text(if (sharedWith.isNotEmpty()) tr("Delete {name} for everyone?", "name" to fullName(p)) else tr("Delete {name}?", "name" to fullName(p))) },
+        text = {
+            Text(if (sharedWith.isNotEmpty()) tr("{others} lose them too. Their parents, partners and children stay in the tree. You can put them back from ⋮ › Deleted people.", "others" to sharedWith)
+            else tr("Their parents, partners and children stay in the tree. You can put them back from ⋮ › Deleted people."))
+        },
         confirmButton = { TextButton(onClick = { asking = false; onDelete() }, modifier = Modifier.testTag("confirmDelete")) { Text(tr("Delete"), color = MaterialTheme.colorScheme.error) } },
         dismissButton = { TextButton(onClick = { asking = false }) { Text(tr("Cancel")) } },
+    )
+    // one wrong parent comes off alone; the other parent, brothers and sisters stay (U-R12)
+    if (wrongParents) AlertDialog(
+        onDismissRequest = { wrongParents = false },
+        title = { Text(tr("Who isn't {name}'s parent?", "name" to fullName(p))) },
+        text = {
+            Column {
+                for (x in page.parents) TextButton(onClick = {
+                    wrongParents = false
+                    val was = page.parentsFamily
+                    runCatching { node.removeParent(list.id, p.id, x.id) }.onSuccess {
+                        env.changed()
+                        undoable(tr("{parent} is no longer {name}'s parent", "parent" to fullName(x), "name" to fullName(p))) { node.setParents(list.id, p.id, was) }
+                    }.onFailure { say(treeError(it)) }
+                }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("notParent-" + fullName(x))) { Text(tr("Not {name}", "name" to fullName(x))) }
+                if (page.parents.size == 2) TextButton(onClick = {
+                    wrongParents = false
+                    val was = page.parentsFamily
+                    runCatching { node.setParents(list.id, p.id, "") }.onSuccess {
+                        env.changed()
+                        undoable(tr("{name} is no longer their child", "name" to fullName(p))) { node.setParents(list.id, p.id, was) }
+                    }.onFailure { say(treeError(it)) }
+                }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("notEither")) { Text(tr("Neither of them")) }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = { wrongParents = false }) { Text(tr("Cancel")) } },
     )
     couple?.let { f -> CoupleDialog(env, list, f, onClose = { couple = null }, say = say, undoable = undoable) }
 }
 
-/** A couple's details: when and where they married, whether it ended; or taking the couple out (children stay). */
+/** A couple's details: when and where they married, whether it ended; or "not a couple" (children stay). */
 @Composable
 private fun CoupleDialog(env: Env, list: ListItem, f: FamilyItem, onClose: () -> Unit, say: (String) -> Unit, undoable: (String, () -> Unit) -> Unit) {
-    var wed by remember { mutableStateOf(f.wed) }
-    var place by remember { mutableStateOf(f.place) }
-    var ended by remember { mutableStateOf(f.ended) }
+    val node = env.node
+    // kept through rotation; a tap outside doesn't drop what was typed (U-R16)
+    var wed by rememberSaveable(f.id) { mutableStateOf(f.wed) }
+    var place by rememberSaveable(f.id) { mutableStateOf(f.place) }
+    var ended by rememberSaveable(f.id) { mutableStateOf(f.ended) }
     var bad by remember { mutableStateOf(false) }
+    var whose by remember { mutableStateOf(false) }
+    val a = remember(f.a) { runCatching { node.relative(list.id, f.a) }.getOrNull() }
+    val b = remember(f.b) { runCatching { node.relative(list.id, f.b) }.getOrNull() }
+    val kids = remember(f.id, env.version) { runCatching { node.relativePage(list.id, f.a.ifEmpty { f.b }) }.getOrNull()?.partners?.firstOrNull { it.family.id == f.id }?.children.orEmpty() }
+    val changed = wed != f.wed || place != f.place || ended != f.ended
+    fun leave(keep: String) {
+        onClose()
+        runCatching { node.leaveCouple(list.id, f.id, keep) }.onSuccess { stayed ->
+            env.changed()
+            val left = if (keep == f.a) b else a
+            val kept = if (keep == f.a) a else b
+            val msg = if (!stayed) tr("{a} and {b} are no longer a couple", "a" to (a?.let(::fullName) ?: "?"), "b" to (b?.let(::fullName) ?: "?"))
+            else tr("{left} is no longer {kept}'s partner; the children stay {kept}'s", "left" to (left?.let(::fullName) ?: "?"), "kept" to (kept?.let(::fullName) ?: "?"))
+            undoable(msg) { if (stayed) node.setFamily(list.id, f) else node.deleteFamily(list.id, f.id, true) }
+        }.onFailure { say(treeError(it)) }
+    }
     AlertDialog(
-        onDismissRequest = onClose,
+        onDismissRequest = { if (!changed) onClose() },
         title = { Text(tr("The couple")) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -598,59 +829,81 @@ private fun CoupleDialog(env: Env, list: ListItem, f: FamilyItem, onClose: () ->
                 Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(ended, role = Role.Checkbox, onValueChange = { ended = it }).testTag("ended"), verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(ended, null); Spacer(Modifier.width(8.dp)); Text(tr("Separated or divorced"))
                 }
-                TextButton(onClick = {
-                    onClose()
-                    runCatching { env.node.deleteFamily(list.id, f.id, false) }.onSuccess {
-                        env.changed()
-                        undoable(tr("The couple was taken out; the children stayed")) { env.node.deleteFamily(list.id, f.id, true) }
-                    }.onFailure { say(treeError(it)) }
-                }, modifier = Modifier.heightIn(min = 48.dp).testTag("removeCouple")) { Text(tr("Not a couple: take it out"), color = MaterialTheme.colorScheme.error) }
+                TextButton(onClick = { if (kids.isEmpty()) leave(f.a.ifEmpty { f.b }) else whose = true }, modifier = Modifier.heightIn(min = 48.dp).testTag("removeCouple")) {
+                    Text(tr("Not a couple: take it out"), color = MaterialTheme.colorScheme.error)
+                }
             }
         },
         confirmButton = {
             TextButton(onClick = {
                 if (wed.isNotBlank() && cleanWhen(wed).isEmpty()) { bad = true; return@TextButton }
-                runCatching { env.node.setFamily(list.id, f.copy(wed = wed, place = place.trim(), ended = ended)) }
+                runCatching { node.setFamily(list.id, f.copy(wed = wed, place = place.trim(), ended = ended)) }
                     .onSuccess { onClose(); env.changed() }.onFailure { say(treeError(it)) }
             }, modifier = Modifier.testTag("coupleSave")) { Text(tr("Save")) }
         },
         dismissButton = { TextButton(onClick = onClose) { Text(tr("Cancel")) } },
     )
+    // with children: whose children they are decides who stays in their family (U-R2)
+    if (whose) AlertDialog(
+        onDismissRequest = { whose = false },
+        title = { Text(tr("Whose children are {names}?", "names" to kids.joinToString { it.given.ifBlank { fullName(it) } })) },
+        text = {
+            Column {
+                for (x in listOfNotNull(a, b)) TextButton(onClick = { whose = false; leave(x.id) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("onlyOf-" + fullName(x))) {
+                    Text(tr("Only {name}'s", "name" to fullName(x)))
+                }
+                TextButton(onClick = {
+                    whose = false
+                    runCatching { node.setFamily(list.id, f.copy(wed = wed, place = place.trim(), ended = true)) }.onSuccess { onClose(); env.changed() }.onFailure { say(treeError(it)) }
+                }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("bothSeparated")) { Text(tr("Both of theirs: they separated")) }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = { whose = false }) { Text(tr("Cancel")) } },
+    )
 }
 
-/** Someone new or someone already in the tree, as a parent, partner or child of the person on screen. */
+/**
+ * Someone already in the tree (searched first: the same grandma added twice is the usual mistake, U-R3) or someone
+ * new ([onNew] null: only someone already in the tree, for merge and "how related").
+ */
 @Composable
-private fun ChooseDialog(env: Env, list: ListItem, l: Link, onClose: () -> Unit, onNew: (RelativeDraft) -> Unit, onPick: (String) -> Unit) {
+private fun ChooseDialog(env: Env, list: ListItem, l: Link, title: String, onClose: () -> Unit, onNew: ((RelativeDraft) -> Unit)?, onPick: (String) -> Unit) {
     val node = env.node
-    var query by remember { mutableStateOf("") }
+    var query by rememberSaveable { mutableStateOf("") }
     val me = remember { runCatching { node.relative(list.id, l.to) }.getOrNull() }
-    val found = remember(query, env.version) {
+    val other = remember { if (l.other.isEmpty()) null else runCatching { node.relative(list.id, l.other) }.getOrNull() }
+    val all = remember(query, env.version) {
         (if (query.isBlank()) runCatching { node.relatives(list.id) } else runCatching { node.searchRelatives(list.id, query) }).getOrDefault(emptyList())
             .filter { it.id != l.to && it.id != l.other }
     }
+    val found = all.take(100)
     AlertDialog(
-        onDismissRequest = onClose,
-        title = { Text(linkTitle(env, list, l)) },
+        onDismissRequest = { if (query.isBlank()) onClose() },
+        title = { Text(title) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = { onNew(blank(if (l.kind == "child") me?.family.orEmpty() else "")) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("chooseNew")) {
-                    Text(tr("Someone new"))
-                }
-                if (found.isNotEmpty() || query.isNotBlank()) {
-                    Text(tr("Or someone already in the tree:"), style = MaterialTheme.typography.bodySmall)
+                if (all.isNotEmpty() || query.isNotBlank()) {
+                    if (onNew != null) Text(tr("Someone already in the tree:"), style = MaterialTheme.typography.bodySmall)
                     OutlinedTextField(query, { query = it }, singleLine = true, placeholder = { Text(tr("Find a name")) }, modifier = Modifier.fillMaxWidth().testTag("chooseSearch"))
-                    LazyColumn(Modifier.fillMaxWidth().heightIn(max = 280.dp)) {
-                        items(found.take(100), key = { it.id }) { p ->
+                    if (all.size > found.size) Text(tr("Showing {n} of {all}: type to find someone", "n" to found.size, "all" to all.size), style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("chooseCut"))
+                    LazyColumn(Modifier.fillMaxWidth().heightIn(max = 260.dp)) {
+                        items(found, key = { it.id }) { p ->
                             Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) { onPick(p.id) }.padding(horizontal = 8.dp, vertical = 6.dp).testTag("choose-" + fullName(p)),
                                 verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
                                     Text(fullName(p))
-                                    lifeLine(p).takeIf { it.isNotEmpty() }?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                                    // years and birthplace: two "José Fernández" can be told apart (U-R12)
+                                    val sub = listOf(lifeLine(p), p.bornPlace).filter { it.isNotBlank() }.joinToString(" · ")
+                                    if (sub.isNotEmpty()) Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
                         }
                     }
                 }
+                if (onNew != null) FilledTonalButton(onClick = { onNew(blank(if (l.kind == "child") childSurname(me, other) else "")) },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("chooseNew")) { Text(tr("Someone new")) }
             }
         },
         confirmButton = {},
@@ -660,25 +913,35 @@ private fun ChooseDialog(env: Env, list: ListItem, l: Link, onClose: () -> Unit,
 
 // ---- ancestors and descendants ---------------------------------------------------------------
 
-/** What Ahnentafel number `n` is to number 1: "Father", "Mother's mother"... (by the line it comes through). */
-fun ancestorWord(n: Long): String {
+/**
+ * What Ahnentafel number `n` is to number 1: "Father", "Mother's mother", "Great-grandmother · father's side". The
+ * word follows the person's own sex ([sexOf]: "f" | "m" | "" = not said; null = nobody there, then the place's: 2n
+ * father, 2n+1 mother) and the side follows the sex of the parent the line goes through (U-R1: the words came from
+ * the order people were added in, so a mother added first was called "Father").
+ */
+fun ancestorWord(n: Long, sexOf: (Long) -> String? = { null }): String {
     if (n < 2) return ""
     val gen = 63 - java.lang.Long.numberOfLeadingZeros(n) // 1 = parents
-    val mothersLine = (n shr (gen - 1)) and 1L == 1L // the first step from the person: father (even) or mother (odd)
-    val female = n % 2 == 1L
+    val line = n shr (gen - 1) // 2 = through the father, 3 = through the mother
+    fun sex(x: Long) = sexOf(x) ?: if (x % 2 == 0L) "m" else "f"
+    val own = sex(n)
+    val lineSex = sex(line)
+    fun pick(f: String, m: String, u: String) = when (own) { "f" -> f; "m" -> m; else -> u }
+    val side = when (lineSex) { "f" -> tr("mother's side"); "m" -> tr("father's side"); else -> null }
     return when (gen) {
-        1 -> if (female) tr("Mother") else tr("Father")
-        2 -> when {
-            mothersLine && female -> tr("Mother's mother")
-            mothersLine -> tr("Mother's father")
-            female -> tr("Father's mother")
-            else -> tr("Father's father")
+        1 -> pick(tr("Mother"), tr("Father"), tr("Parent"))
+        2 -> when (lineSex) {
+            "f" -> pick(tr("Mother's mother"), tr("Mother's father"), tr("Mother's parent"))
+            "m" -> pick(tr("Father's mother"), tr("Father's father"), tr("Father's parent"))
+            else -> pick(tr("Grandmother"), tr("Grandfather"), tr("Grandparent"))
         }
         else -> {
-            val side = if (mothersLine) tr("mother's side") else tr("father's side")
-            val who = if (gen == 3) (if (female) tr("Great-grandmother") else tr("Great-grandfather"))
-            else tr("Ancestor, {n} generations back", "n" to gen)
-            "$who · $side"
+            val who = when (gen) {
+                3 -> pick(tr("Great-grandmother"), tr("Great-grandfather"), tr("Great-grandparent"))
+                4 -> pick(tr("Great-great-grandmother"), tr("Great-great-grandfather"), tr("Great-great-grandparent"))
+                else -> tr("Ancestor, {n} generations back", "n" to gen)
+            }
+            if (side != null) "$who · $side" else who
         }
     }
 }
@@ -693,8 +956,10 @@ private fun generationTitle(gen: Int) = when (gen) {
 @Composable
 private fun AncestorsView(env: Env, list: ListItem, p: RelativeItem, onBack: () -> Unit, onOpen: (String) -> Unit, onAdd: (Link) -> Unit) {
     val node = env.node
-    val slots = remember(node, env.version, list.id, p.id) { runCatching { node.pedigree(list.id, p.id, 5u) }.getOrDefault(emptyList()) }
+    // four generations shown; the fifth is only counted, for the "further back" line (U-R18)
+    val slots = remember(node, env.version, list.id, p.id) { runCatching { node.pedigree(list.id, p.id, 6u) }.getOrDefault(emptyList()) }
     val byN = slots.associate { it.n.toLong() to it.person }
+    val sexOf = { n: Long -> byN[n]?.sex }
     Column(Modifier.fillMaxSize()) {
         BackBar(tr("{name}'s ancestors", "name" to fullName(p)), onBack)
         LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
@@ -708,11 +973,17 @@ private fun AncestorsView(env: Env, list: ListItem, p: RelativeItem, onBack: () 
                 for (n in (known + open).sorted()) {
                     val who = byN[n]
                     item(key = "n$n") {
-                        if (who != null) PersonRow(who, ancestorWord(n)) { onOpen(who.id) }
+                        if (who != null) PersonRow(who, ancestorWord(n, sexOf)) { onOpen(who.id) }
                         else {
                             val child = byN.getValue(n / 2)
-                            // whose parent is missing, by name: four "Great-grandfather: not known" rows can't be told apart
-                            val whose = if (n % 2 == 0L) tr("{name}'s father", "name" to fullName(child)) else tr("{name}'s mother", "name" to fullName(child))
+                            val known2 = byN[n xor 1L]
+                            // whose parent is missing, by name: four "Great-grandfather: not known" rows can't be told
+                            // apart; "other parent" when the known one's sex isn't said
+                            val whose = when {
+                                known2 != null && known2.sex.isEmpty() -> tr("{name}'s other parent", "name" to fullName(child))
+                                n % 2 == 0L -> tr("{name}'s father", "name" to fullName(child))
+                                else -> tr("{name}'s mother", "name" to fullName(child))
+                            }
                             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Text(whose + ": " + tr("not known"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.weight(1f).padding(start = 8.dp))
@@ -724,7 +995,7 @@ private fun AncestorsView(env: Env, list: ListItem, p: RelativeItem, onBack: () 
             }
             val deeper = slots.count { it.n >= 32uL }
             if (deeper > 0) item { Text(tr("Further back: {n} more people. Open an ancestor to see theirs.", "n" to deeper), style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(20.dp)) }
+                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(20.dp).testTag("furtherBack")) }
             item { Spacer(Modifier.size(32.dp)) }
         }
     }
@@ -768,9 +1039,26 @@ fun descendantWord(p: RelativeItem, g: Int): String = when (g) {
 
 // ---- the editor ------------------------------------------------------------------------------
 
-/** A date as three short boxes (day, month, year: any may be left empty but the year) and "about". */
+/** What is wrong with a date typed in parts, in words; null = nothing (U-R20: month 13 was told "four digits"). */
+fun dateProblem(y: String, m: String, d: String): String? {
+    val mi = m.toIntOrNull()
+    return when {
+        y.isEmpty() && (m.isNotEmpty() || d.isNotEmpty()) -> tr("Write the year too; day and month are optional.")
+        y.isNotEmpty() && y.length != 4 -> tr("Write the year with four digits.")
+        m.isNotEmpty() && (mi == null || mi !in 1..12) -> tr("Months go from 1 to 12.")
+        d.isNotEmpty() && m.isEmpty() -> tr("Write the month too, or leave the day empty.")
+        d.isNotEmpty() && mi != null && y.length == 4 -> {
+            val max = runCatching { java.time.YearMonth.of(y.toInt(), mi).lengthOfMonth() }.getOrDefault(31)
+            if (d.toIntOrNull()?.let { it in 1..max } == true) null else tr("That month has {n} days.", "n" to max)
+        }
+        else -> null
+    }
+}
+
+/** A date as three short boxes (day, month, year: any may be left empty but the year) and "about". [problem]: what the
+ * editor found wrong with it as a whole (in the future, before the birth). */
 @Composable
-fun DateFields(label: String, value: String, bad: Boolean, tag: String, onChange: (String) -> Unit) {
+fun DateFields(label: String, value: String, bad: Boolean, tag: String, problem: String? = null, onChange: (String) -> Unit) {
     val about = value.startsWith("~")
     val parts = value.removePrefix("~").split('-')
     var y by remember { mutableStateOf(parts.getOrNull(0).orEmpty()) }
@@ -792,23 +1080,24 @@ fun DateFields(label: String, value: String, bad: Boolean, tag: String, onChange
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
             val num = KeyboardOptions(keyboardType = KeyboardType.Number)
             val dayBox = @Composable {
-                OutlinedTextField(d, { d = it.filter(Char::isDigit).take(2); put() }, singleLine = true, label = { Text(tr("Day")) }, keyboardOptions = num, isError = bad,
+                OutlinedTextField(d, { d = it.filter(Char::isDigit).take(2); put() }, singleLine = true, label = { Text(tr("Day")) }, keyboardOptions = num, isError = bad || problem != null,
                     modifier = Modifier.width(72.dp).testTag("$tag-d"))
             }
             val monthBox = @Composable {
-                OutlinedTextField(m, { m = it.filter(Char::isDigit).take(2); put() }, singleLine = true, label = { Text(tr("Month")) }, keyboardOptions = num, isError = bad,
+                OutlinedTextField(m, { m = it.filter(Char::isDigit).take(2); put() }, singleLine = true, label = { Text(tr("Month")) }, keyboardOptions = num, isError = bad || problem != null,
                     modifier = Modifier.width(80.dp).testTag("$tag-m"))
             }
             // the order people write a date in: day first in Spanish, month first in US English
             if (Lang.spanish || java.util.Locale.getDefault().country != "US") { dayBox(); monthBox() } else { monthBox(); dayBox() }
-            OutlinedTextField(y, { y = it.filter(Char::isDigit).take(4); put() }, singleLine = true, label = { Text(tr("Year")) }, keyboardOptions = num, isError = bad,
+            OutlinedTextField(y, { y = it.filter(Char::isDigit).take(4); put() }, singleLine = true, label = { Text(tr("Year")) }, keyboardOptions = num, isError = bad || problem != null,
                 modifier = Modifier.width(96.dp).testTag("$tag-y"))
             IconButton(onClick = { picking = true }, modifier = Modifier.testTag("$tag-cal")) { Icon(Ic.Event, tr("Pick on a calendar")) }
         }
         Row(Modifier.heightIn(min = 48.dp).toggleable(ab, role = Role.Checkbox, onValueChange = { ab = it; put() }).testTag("$tag-about"), verticalAlignment = Alignment.CenterVertically) {
             Checkbox(ab, null); Spacer(Modifier.width(4.dp)); Text(tr("About (not sure)"))
         }
-        if (bad) Text(tr("Write the year with four digits; day and month are optional."), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+        val why = problem ?: if (bad) dateProblem(y.trim(), m.trim(), d.trim()) ?: tr("Write the year with four digits; day and month are optional.") else null
+        if (why != null) Text(why, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("$tag-problem"))
     }
     if (picking) PickDateDialog(value.removePrefix("~").takeIf { it.length == 10 } ?: "", onPicked = { iso ->
         val p = iso.split('-'); y = p[0]; m = p[1].trimStart('0'); d = p[2].trimStart('0'); put()
@@ -826,20 +1115,34 @@ private fun PersonEditor(start: RelativeDraft, isNew: Boolean, restored: Boolean
     var died by remember { mutableStateOf(start.died) }
     var diedPlace by remember { mutableStateOf(start.diedPlace) }
     var notes by remember { mutableStateOf(start.notes) }
+    var aka by remember { mutableStateOf(start.aka) }
+    var bornWhy by remember { mutableStateOf<String?>(null) }
+    var diedWhy by remember { mutableStateOf<String?>(null) }
     var badBorn by remember { mutableStateOf(false) }
     var badDied by remember { mutableStateOf(false) }
     var noName by remember { mutableStateOf(false) }
     var asked by remember { mutableStateOf(false) }
-    fun now() = RelativeDraft(given.trim(), family.trim(), sex, born, bornPlace.trim(), if (dead) died else "", if (dead) diedPlace.trim() else "", dead, notes.trim())
+    fun now() = RelativeDraft(given.trim(), family.trim(), sex, born, bornPlace.trim(), if (dead) died else "", if (dead) diedPlace.trim() else "", dead, notes.trim(), aka.trim())
     // a draft brought back after the app closed counts as changed: closing it asks, never drops it silently
-    val changed = restored || now() != start.copy(given = start.given.trim(), family = start.family.trim())
+    val changed = restored || now() != start.copy(given = start.given.trim(), family = start.family.trim(), aka = start.aka.trim())
     fun save() {
         badBorn = born.isNotBlank() && cleanWhen(born).isEmpty()
         badDied = dead && died.isNotBlank() && cleanWhen(died).isEmpty()
         noName = given.isBlank() && family.isBlank()
-        if (!badBorn && !badDied && !noName) onSave(now())
+        // a birth in the future, or a death before the birth, is a typing slip (U-R20)
+        val thisYear = LocalDate.now().year
+        val by = cleanWhen(born).removePrefix("~").take(4).toIntOrNull()
+        val dy = if (dead) cleanWhen(died).removePrefix("~").take(4).toIntOrNull() else null
+        bornWhy = if (!badBorn && by != null && by > thisYear) tr("That's in the future.") else null
+        diedWhy = when {
+            badDied || dy == null -> null
+            dy > thisYear -> tr("That's in the future.")
+            by != null && dy < by -> tr("That's before they were born.")
+            else -> null
+        }
+        if (!badBorn && !badDied && !noName && bornWhy == null && diedWhy == null) onSave(now())
     }
-    LaunchedEffect(given, family, sex, born, bornPlace, dead, died, diedPlace, notes) { onChange(now()) }
+    LaunchedEffect(given, family, sex, born, bornPlace, dead, died, diedPlace, notes, aka) { onChange(now()) }
     val leave = { if (changed) asked = true else onCancel() }
     LocalBack.current?.invoke(true) { leave() }
     TreeKeys.key?.let { k -> LaunchedEffect(k) { TreeKeys.key = null; if (k == "save") save() else if (k == "back") leave() } }
@@ -858,20 +1161,23 @@ private fun PersonEditor(start: RelativeDraft, isNew: Boolean, restored: Boolean
             OutlinedTextField(family, { family = it; noName = false }, singleLine = true, label = { Text(tr("Surnames (at birth)")) }, isError = noName,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words), modifier = Modifier.fillMaxWidth().testTag("family"))
             if (noName) Text(tr("Write a name, or at least a surname."), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            // married names and nicknames, searched like the name (U-R11)
+            OutlinedTextField(aka, { aka = it }, singleLine = true, label = { Text(tr("Also known as (married name, nickname)")) },
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words), modifier = Modifier.fillMaxWidth().testTag("aka"))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 for ((v, label) in listOf("f" to tr("Woman"), "m" to tr("Man"), "" to tr("Not said"))) {
                     Row(Modifier.heightIn(min = 48.dp).selectable(sex == v, role = Role.RadioButton) { sex = v }.padding(end = 12.dp).testTag("sex-" + v.ifEmpty { "none" }),
                         verticalAlignment = Alignment.CenterVertically) { RadioButton(sex == v, null); Text(label) }
                 }
             }
-            DateFields(tr("Born"), born, badBorn, "born") { born = it; badBorn = false }
+            DateFields(tr("Born"), born, badBorn, "born", bornWhy) { born = it; badBorn = false; bornWhy = null }
             OutlinedTextField(bornPlace, { bornPlace = it }, singleLine = true, label = { Text(tr("Where they were born")) },
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words), modifier = Modifier.fillMaxWidth().testTag("bornPlace"))
             Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(dead, role = Role.Switch, onValueChange = { dead = it }).testTag("dead"), verticalAlignment = Alignment.CenterVertically) {
                 Text(tr("Has died"), Modifier.weight(1f)); Switch(dead, null)
             }
             if (dead) {
-                DateFields(tr("Died"), died, badDied, "died") { died = it; badDied = false }
+                DateFields(tr("Died"), died, badDied, "died", diedWhy) { died = it; badDied = false; diedWhy = null }
                 OutlinedTextField(diedPlace, { diedPlace = it }, singleLine = true, label = { Text(tr("Where they died")) },
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words), modifier = Modifier.fillMaxWidth().testTag("diedPlace"))
             }
@@ -902,7 +1208,7 @@ object TreeDrafts {
         val p = java.util.Properties()
         val d = e.draft
         p["id"] = e.id.orEmpty(); p["given"] = d.given; p["family"] = d.family; p["sex"] = d.sex; p["born"] = d.born; p["bornPlace"] = d.bornPlace
-        p["died"] = d.died; p["diedPlace"] = d.diedPlace; p["dead"] = d.dead.toString(); p["notes"] = d.notes
+        p["died"] = d.died; p["diedPlace"] = d.diedPlace; p["dead"] = d.dead.toString(); p["notes"] = d.notes; p["aka"] = d.aka
         p["linkKind"] = e.link?.kind.orEmpty(); p["linkTo"] = e.link?.to.orEmpty(); p["linkOther"] = e.link?.other.orEmpty()
         val f = file(dataDir, listId)
         val tmp = java.io.File(f.path + ".tmp")
@@ -916,7 +1222,7 @@ object TreeDrafts {
         val p = java.util.Properties().apply { f.reader(Charsets.UTF_8).use { load(it) } }
         fun g(k: String) = p.getProperty(k).orEmpty()
         if (g("given").isEmpty() && g("family").isEmpty() && g("notes").isEmpty()) return null // an old kitchen draft, or nothing written yet
-        TreeDraft(g("id").ifEmpty { null }, RelativeDraft(g("given"), g("family"), g("sex"), g("born"), g("bornPlace"), g("died"), g("diedPlace"), g("dead") == "true", g("notes")),
+        TreeDraft(g("id").ifEmpty { null }, RelativeDraft(g("given"), g("family"), g("sex"), g("born"), g("bornPlace"), g("died"), g("diedPlace"), g("dead") == "true", g("notes"), g("aka")),
             g("linkKind").takeIf { it.isNotEmpty() }?.let { Link(it, g("linkTo"), g("linkOther")) })
     }.getOrNull()
 

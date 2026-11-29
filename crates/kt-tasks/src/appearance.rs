@@ -20,7 +20,7 @@ pub const LIST_HUES: [f64; 14] = [0.0, 25.0, 50.0, 75.0, 100.0, 130.0, 160.0, 19
 
 /// List icons, by ID (stored in the list). IDs are only ever added: an ID a newer version
 /// added shows the default icon here.
-pub const LIST_ICONS: [(&str, &str); 16] = [
+pub const LIST_ICONS: [(&str, &str); 26] = [
     ("check", "✔"),
     ("cart", "🛒"),
     ("home", "🏠"),
@@ -37,7 +37,20 @@ pub const LIST_ICONS: [(&str, &str); 16] = [
     ("music", "🎵"),
     ("sport", "⚽"),
     ("idea", "💡"),
+    ("tree", "🌳"),
+    ("seedling", "🌱"),
+    ("family", "👪"),
+    ("scroll", "📜"),
+    ("world", "🌍"),
+    ("dove", "🕊"),
+    ("camera", "📷"),
+    ("ship", "🚢"),
+    ("church", "⛪"),
+    ("candle", "🕯"),
 ];
+
+/// The icons the picker offers in Raíces (a family tree): the to-do app's ones above still read, but aren't offered.
+pub const SHOWN_ICONS: [&str; 12] = ["tree", "seedling", "family", "home", "heart", "star", "scroll", "book", "world", "ship", "dove", "camera"];
 
 /// Chroma per vividness level (soft, normal, vivid); HCT clamps to what the screen can show.
 const CHROMA: [f64; 3] = [16.0, 36.0, 60.0];

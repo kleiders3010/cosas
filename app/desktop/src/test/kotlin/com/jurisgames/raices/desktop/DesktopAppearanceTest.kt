@@ -51,11 +51,11 @@ class DesktopAppearanceTest {
         rule.onNodeWithTag("hue-130").performClick()
         rule.onNodeWithTag("hue-130").assertIsSelected()
         rule.onNodeWithTag("vivid-2").performClick()
-        rule.onNodeWithTag("pick-cart").performClick()
+        rule.onNodeWithTag("pick-tree").performClick()
         rule.onNodeWithTag("styleSave").performClick()
         rule.waitUntil(5_000) { shown("icon-Groceries") }
         val l = n.lists().single { it.name == "Groceries" }
-        check(l.hue == 130.0 && l.vivid.toInt() == 2 && l.icon == "cart") { l.toString() }
+        check(l.hue == 130.0 && l.vivid.toInt() == 2 && l.icon == "tree") { l.toString() }
 
         // Themes are per device and decide the tone: same hue, different color.
         val before = accentColor("default", l.hue, l.vivid, false)

@@ -5,6 +5,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runDesktopComposeUiTest
 import com.jurisgames.raices.core.KtNode
@@ -47,7 +48,7 @@ class PhoneShotsTest {
         File(n.dataDir(), "ui-last-list").writeText(l.id)
         // a made-up family: grandparents on both sides, their children, grandchildren and a great-granddaughter
         fun p(given: String, family: String, sex: String, born: String, place: String = "", died: String = "", notes: String = "") =
-            n.setRelative(l.id, null, RelativeDraft(given, family, sex, born, place, died, "", died.isNotEmpty(), notes))
+            n.setRelative(l.id, null, RelativeDraft(given, family, sex, born, place, died, "", died.isNotEmpty(), notes, ""))
         val g1 = p(t("George", "José"), t("Miller", "Fernández"), "m", "1931-04-12", t("Leeds", "Santander"), "2004-09-30", t("Worked forty years on the railway.", "Trabajó cuarenta años en el ferrocarril."))
         val g2 = p(t("Margaret", "María"), t("Brown", "López"), "f", "1935-06-02", t("York", "Oviedo"), "2019-01-15")
         val g3 = p(t("Arthur", "Antonio"), t("Davies", "Ruiz"), "m", "1938", t("Cardiff", "Rosario"), "2015")
@@ -79,6 +80,8 @@ class PhoneShotsTest {
             if (fit || store) problems += buttonsFit(w, name, 0)
             if (fit) return
             val o = out ?: return
+            // the pointer leaves the screen: the row just clicked kept its grey hover colour in the 1.0 pictures
+            onAllNodes(isRoot())[0].performMouseInput { moveTo(androidx.compose.ui.geometry.Offset(width * 0.45f, 12f)) } // onto the title bar: nothing there reacts to it
             waitForIdle()
             val roots = onAllNodes(isRoot())
             val count = roots.fetchSemanticsNodes().size

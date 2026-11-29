@@ -21,8 +21,8 @@ class SmokeTest {
         // Trees pile up across test runs: make one with its own name and open it from the engine side.
         val name = "Tree" + System.currentTimeMillis() % 10000
         val list = node.createList(null, name)
-        val rosa = node.setRelative(list.id, null, RelativeDraft("Rosa", "Pérez", "f", "1950", "", "", "", false, ""))
-        val sol = node.setRelative(list.id, null, RelativeDraft("Sol", "Pérez", "", "1980", "", "", "", false, ""))
+        val rosa = node.setRelative(list.id, null, RelativeDraft("Rosa", "Pérez", "f", "1950", "", "", "", false, "", ""))
+        val sol = node.setRelative(list.id, null, RelativeDraft("Sol", "Pérez", "", "1980", "", "", "", false, "", ""))
         node.addChild(list.id, rosa, "", sol)
         java.io.File(node.dataDir(), "ui-last-list").writeText(list.id)
         rule.activityRule.scenario.recreate()

@@ -21,6 +21,8 @@ pub struct RelativeItem {
     /// Has died (also with no date known).
     pub dead: bool,
     pub notes: String,
+    /// Also known as: married names, nicknames.
+    pub aka: String,
     /// The family id of their parents ("" = not known).
     pub parents_family: String,
     pub created_ms: u64,
@@ -38,6 +40,7 @@ pub struct RelativeDraft {
     pub died_place: String,
     pub dead: bool,
     pub notes: String,
+    pub aka: String,
 }
 
 #[derive(Clone, Debug, uniffi::Record)]
@@ -93,6 +96,47 @@ pub struct TreeImported {
     pub same: u32,
     pub skipped: u32,
     pub families: u32,
+    /// What was added, for Undo ([`KtNode::undo_import`]).
+    pub people_ids: Vec<String>,
+    pub family_ids: Vec<String>,
+    /// GEDCOM: sources and photos in the file, which aren't brought in.
+    pub sources: u32,
+    pub photos: u32,
+}
+
+/// What a file would bring in, before anything is written.
+#[derive(Clone, Debug, uniffi::Record)]
+pub struct FilePeek {
+    /// "gedcom" | "raices"
+    pub kind: String,
+    pub people: u32,
+    pub families: u32,
+    /// People in the file not in this tree yet.
+    pub new_people: u32,
+}
+
+#[derive(Clone, Debug, uniffi::Record)]
+pub struct DuplicatePair {
+    pub a: RelativeItem,
+    pub b: RelativeItem,
+}
+
+#[derive(Clone, Debug, uniffi::Record)]
+pub struct DeletedRelative {
+    pub person: RelativeItem,
+    pub deleted_ms: u64,
+}
+
+/// How one person is related to another ([`kt_tasks::tree::Relation`]).
+#[derive(Clone, Debug, uniffi::Record)]
+pub struct RelationItem {
+    /// "blood" | "partner" | "partner_of_relative" | "relative_of_partner"
+    pub kind: String,
+    pub up_a: u32,
+    pub up_b: u32,
+    pub common: Vec<RelativeItem>,
+    pub via: Option<RelativeItem>,
+    pub path: Vec<RelativeItem>,
 }
 
 #[derive(Clone, Debug, uniffi::Record)]
@@ -102,7 +146,7 @@ pub struct DeletedTreeItem {
 }
 
 fn item(p: t::Person) -> RelativeItem {
-    RelativeItem { id: p.id, given: p.given, family: p.family, sex: p.sex, born: p.born, born_place: p.bplace, died: p.died, died_place: p.dplace, dead: p.dead, notes: p.notes, parents_family: p.parents, created_ms: p.created, edited_ms: p.edited }
+    RelativeItem { id: p.id, given: p.given, family: p.family, sex: p.sex, born: p.born, born_place: p.bplace, died: p.died, died_place: p.dplace, dead: p.dead, notes: p.notes, aka: p.aka, parents_family: p.parents, created_ms: p.created, edited_ms: p.edited }
 }
 
 fn fam(f: t::Family) -> FamilyItem {
@@ -110,11 +154,19 @@ fn fam(f: t::Family) -> FamilyItem {
 }
 
 fn draft(d: &RelativeDraft) -> t::Draft {
-    t::Draft { given: d.given.clone(), family: d.family.clone(), sex: d.sex.clone(), born: d.born.clone(), bplace: d.born_place.clone(), died: d.died.clone(), dplace: d.died_place.clone(), dead: d.dead, notes: d.notes.clone() }
+    t::Draft { given: d.given.clone(), family: d.family.clone(), sex: d.sex.clone(), born: d.born.clone(), bplace: d.born_place.clone(), died: d.died.clone(), dplace: d.died_place.clone(), dead: d.dead, notes: d.notes.clone(), aka: d.aka.clone() }
 }
 
 fn now_ms() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0)
+}
+
+fn this_year() -> i64 {
+    1970 + (now_ms() / 31_556_952_000) as i64
+}
+
+fn imported(r: t::Imported) -> TreeImported {
+    TreeImported { added: r.added as u32, same: r.same as u32, skipped: r.skipped as u32, families: r.families as u32, people_ids: r.people_ids, family_ids: r.family_ids, sources: r.sources as u32, photos: r.photos as u32 }
 }
 
 /// A date as kept ("" when it isn't one): the app checks what was typed with this before saving.
@@ -194,9 +246,70 @@ impl KtNode {
         self.tedit(&list_id, |doc| t::add_parent(doc, &child_id, &parent_id, now_ms()))
     }
 
-    /// `partner` becomes a partner of `person` (a family of the two). Returns the family id.
-    pub fn add_partner(&self, list_id: String, person_id: String, partner_id: String) -> Result<String, KtError> {
-        self.tedit(&list_id, |doc| t::add_partner(doc, &person_id, &partner_id, now_ms()))
+    /// `partner` becomes a partner of `person` (a family of the two). `their_children`: the person's children whose
+    /// other parent isn't known are this partner's too (asked in the app). Returns the family id.
+    pub fn add_partner(&self, list_id: String, person_id: String, partner_id: String, their_children: bool) -> Result<String, KtError> {
+        self.tedit(&list_id, |doc| t::add_partner(doc, &person_id, &partner_id, their_children, now_ms()))
+    }
+
+    /// "Not their parent": only `parent` stops being `child`'s parent; the other parent and the siblings stay.
+    pub fn remove_parent(&self, list_id: String, child_id: String, parent_id: String) -> Result<(), KtError> {
+        self.tedit(&list_id, |doc| t::remove_parent(doc, &child_id, &parent_id, now_ms()))
+    }
+
+    /// "Not a couple": `keep` stays and the other partner leaves; children stay `keep`'s. Returns whether there
+    /// were children (false: the couple was removed whole; undo with `delete_family(.., true)`, else `set_family`).
+    pub fn leave_couple(&self, list_id: String, family_id: String, keep_id: String) -> Result<bool, KtError> {
+        self.tedit(&list_id, |doc| t::leave_couple(doc, &family_id, &keep_id, now_ms()))
+    }
+
+    /// People already in the tree who may be the one being written (`except`: the one being edited, or "").
+    pub fn likely_same(&self, list_id: String, person: RelativeDraft, except_id: String) -> Result<Vec<RelativeItem>, KtError> {
+        let d = draft(&person);
+        Ok(self.tread(&list_id, |doc| t::likely_same(doc, &d, &except_id))?.into_iter().map(item).collect())
+    }
+
+    /// Pairs that may be one person entered twice.
+    pub fn duplicates(&self, list_id: String) -> Result<Vec<DuplicatePair>, KtError> {
+        self.tread(&list_id, |doc| {
+            let tr = t::Tree::read(doc);
+            t::duplicates(doc).into_iter().filter_map(|(a, b)| Some(DuplicatePair { a: item(tr.people.get(&a)?.clone()), b: item(tr.people.get(&b)?.clone()) })).collect()
+        })
+    }
+
+    /// "They are different people": not offered as duplicates again.
+    pub fn mark_different(&self, list_id: String, a: String, b: String) -> Result<(), KtError> {
+        self.tedit(&list_id, |doc| t::mark_different(doc, &a, &b))
+    }
+
+    /// One person entered twice: `drop` goes into `keep`. Returns what [`Self::undo_merge`] needs. Errors: "loop".
+    pub fn merge_relatives(&self, list_id: String, keep_id: String, drop_id: String) -> Result<String, KtError> {
+        self.tedit(&list_id, |doc| t::merge_people(doc, &keep_id, &drop_id, now_ms()))
+    }
+
+    pub fn undo_merge(&self, list_id: String, undo: String) -> Result<(), KtError> {
+        self.tedit(&list_id, |doc| t::undo_merge(doc, &undo))
+    }
+
+    /// Deleted people, newest first (put one back with `delete_relative(.., true)`).
+    pub fn deleted_relatives(&self, list_id: String) -> Result<Vec<DeletedRelative>, KtError> {
+        Ok(self.tread(&list_id, t::gone_people)?.into_iter().map(|(p, ms)| DeletedRelative { person: item(p), deleted_ms: ms }).collect())
+    }
+
+    /// How `b` is related to `a` (None: the tree doesn't link them).
+    pub fn relation(&self, list_id: String, a: String, b: String) -> Result<Option<RelationItem>, KtError> {
+        self.tread(&list_id, |doc| {
+            let tr = t::Tree::read(doc);
+            let get = |id: &str| tr.people.get(id).cloned().map(item);
+            tr.relation(&a, &b).map(|r| RelationItem {
+                kind: r.kind,
+                up_a: r.up_a as u32,
+                up_b: r.up_b as u32,
+                common: r.common.iter().filter_map(|x| get(x)).collect(),
+                via: get(&r.via),
+                path: r.path.iter().filter_map(|x| get(x)).collect(),
+            })
+        })
     }
 
     /// `child` becomes a child of `parent` and `other_parent` ("" = not known). Returns the family id.
@@ -248,19 +361,46 @@ impl KtNode {
     }
 
     pub fn tree_import_json(&self, list_id: String, json: String) -> Result<TreeImported, KtError> {
-        let r = self.tedit(&list_id, |doc| t::import_json(doc, &json, now_ms()))?;
-        Ok(TreeImported { added: r.added as u32, same: r.same as u32, skipped: r.skipped as u32, families: r.families as u32 })
+        Ok(imported(self.tedit(&list_id, |doc| t::import_json(doc, &json, now_ms()))?))
     }
 
-    /// The whole tree as GEDCOM 5.5.1, for any family tree program.
-    pub fn tree_export_gedcom(&self, list_id: String) -> Result<String, KtError> {
-        self.tread(&list_id, |d| t::export_gedcom(d, "Raices"))
+    /// The whole tree as GEDCOM 5.5.1, for any family tree program. `private`: living people with their names only.
+    pub fn tree_export_gedcom(&self, list_id: String, private: bool) -> Result<String, KtError> {
+        self.tread(&list_id, |d| t::export_gedcom(d, "Raices", private, this_year()))
     }
 
-    /// Add the people of a GEDCOM file from another program (each one as new). Errors: "not a GEDCOM file".
-    pub fn tree_import_gedcom(&self, list_id: String, text: String) -> Result<TreeImported, KtError> {
-        let r = self.tedit(&list_id, |doc| t::import_gedcom(doc, &text, now_ms()))?;
-        Ok(TreeImported { added: r.added as u32, same: r.same as u32, skipped: r.skipped as u32, families: r.families as u32 })
+    /// What a file (GEDCOM in any character set, or a Raíces JSON file) would bring in. Errors: "not a tree file".
+    pub fn tree_peek_file(&self, list_id: String, bytes: Vec<u8>) -> Result<FilePeek, KtError> {
+        let p = if t::looks_like_gedcom(&bytes) {
+            let text = t::decode_gedcom(&bytes);
+            self.tread(&list_id, |doc| t::peek_gedcom(doc, &text))?
+        } else {
+            let text = String::from_utf8_lossy(&bytes).trim_start_matches('\u{feff}').to_string();
+            self.tread(&list_id, |doc| t::peek_json(doc, &text))?
+        };
+        p.map(|p| FilePeek { kind: p.kind, people: p.people as u32, families: p.families as u32, new_people: p.new_people as u32 }).map_err(|_| fail("not a tree file"))
+    }
+
+    /// Add a file's people: GEDCOM (any character set; a second import of the same file adds only new people) or a
+    /// Raíces JSON file. `spanish`: words written into notes (occupation, baptism) in Spanish. Errors: "not a tree file".
+    pub fn tree_import_file(&self, list_id: String, bytes: Vec<u8>, spanish: bool) -> Result<TreeImported, KtError> {
+        let r = if t::looks_like_gedcom(&bytes) {
+            let text = t::decode_gedcom(&bytes);
+            self.tedit(&list_id, |doc| t::import_gedcom(doc, &text, now_ms(), spanish))
+        } else {
+            let text = String::from_utf8_lossy(&bytes).trim_start_matches('\u{feff}').to_string();
+            self.tedit(&list_id, |doc| t::import_json(doc, &text, now_ms()))
+        };
+        match r {
+            Ok(r) => Ok(imported(r)),
+            Err(e) if matches!(&e, KtError::Failed { msg } if msg.contains("not a")) => Err(fail("not a tree file")),
+            Err(e) => Err(e),
+        }
+    }
+
+    /// Take back an import (the people and families it added).
+    pub fn undo_import(&self, list_id: String, people: Vec<String>, families: Vec<String>) -> Result<(), KtError> {
+        self.tedit(&list_id, |doc| t::undo_import(doc, &people, &families, now_ms()))
     }
 
     /// Deleted trees (APP-RULE 276), each with how many people; put one back with `restore_list`.
@@ -285,6 +425,6 @@ impl KtNode {
         };
         let (trees, added, same) = self.app.merge_backup(&b, now_ms()).map_err(fail)?;
         self.notify();
-        Ok(TreeImported { added: added as u32, same: same as u32, skipped: 0, families: trees as u32 })
+        Ok(TreeImported { added: added as u32, same: same as u32, skipped: 0, families: trees as u32, people_ids: Vec::new(), family_ids: Vec::new(), sources: 0, photos: 0 })
     }
 }

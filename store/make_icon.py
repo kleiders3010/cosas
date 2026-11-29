@@ -41,3 +41,13 @@ body = "\n".join(stroke(d) for d in PATHS)
 group = '    <group android:translateX="-24" android:translateY="-27">\n' + "\n".join(stroke(d, "        ") for d in PATHS) + "\n    </group>"
 (RES / "ic_notify.xml").write_text(vector("The app's mark for the status bar (Sobres U-S24): the launcher's tree, cropped to the 24 dp icon box. Made by store/make_icon.py.", 24, 60, group), encoding="utf-8")
 print("ok")
+
+# The Windows installer's icon (U-R5): the store icon at the sizes Windows asks for.
+try:
+    from PIL import Image
+    src = Path(__file__).with_name("icon-512.png")
+    if src.exists():
+        Image.open(src).convert("RGBA").save(src.with_name("icon.ico"), sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
+        print("icon.ico")
+except ImportError:
+    print("no Pillow: icon.ico not made")

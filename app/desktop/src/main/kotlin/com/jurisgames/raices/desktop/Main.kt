@@ -17,6 +17,7 @@ import com.jurisgames.raices.core.KtNode
 import com.jurisgames.raices.core.NodeOptions
 import com.jurisgames.raices.core.Platform
 import com.jurisgames.raices.ui.RaicesApp
+import androidx.compose.ui.graphics.drawscope.withTransform
 import java.awt.FileDialog
 import java.awt.Frame
 import java.io.File
@@ -55,30 +56,26 @@ fun restoreNode(old: KtNode, backup: ByteArray, password: String? = null): Resul
 
 private fun isWindows() = System.getProperty("os.name").lowercase().contains("win")
 
-/** The tray icon: a plain check-mark disc (drawn, no image files). */
-private object TrayIcon : Painter() {
+/**
+ * The tray and window icon: the launcher icon's tree (stem, two branches, three round nodes, roots), white on the
+ * same green, drawn from the very paths of app/android/.../ic_launcher_foreground.xml (store/make_icon.py makes both).
+ * TrayIconTest checks the two stay the same.
+ */
+object TrayIcon : Painter() {
+    /** The launcher icon's paths, in its 108-unit canvas. */
+    val PATHS = listOf(
+        "M54,72 L54,37", "M54,62 C46,60 40,55 38,47", "M54,56 C62,54 68,51 70,47",
+        "M48.5,31 A5.5,5.5 0 1,0 59.5,31 A5.5,5.5 0 1,0 48.5,31", "M31.5,41 A5.5,5.5 0 1,0 42.5,41 A5.5,5.5 0 1,0 31.5,41",
+        "M65.5,41 A5.5,5.5 0 1,0 76.5,41 A5.5,5.5 0 1,0 65.5,41",
+        "M54,72 C50,77 44,79 37,80", "M54,72 C58,77 64,79 71,80", "M54,72 L54,83",
+    )
+    private val parsed by lazy { PATHS.map { androidx.compose.ui.graphics.vector.PathParser().parsePathString(it).toPath() } }
     override val intrinsicSize = Size(64f, 64f)
-    // the launcher icon's pot with steam, white on herb green
     override fun DrawScope.onDraw() {
         drawCircle(Color(0xFF3E7D4F))
         val u = size.width / 72f // the icon's 72-unit view (18..90 of the 108 canvas)
-        fun p(x: Float, y: Float) = Offset((x - 18f) * u, (y - 18f) * u)
-        val st = u * 5f
-        drawLine(Color.White, p(29f, 48f), p(79f, 48f), strokeWidth = st, cap = androidx.compose.ui.graphics.StrokeCap.Round)
-        val body = androidx.compose.ui.graphics.Path().apply {
-            moveTo(p(34f, 48f).x, p(34f, 48f).y); lineTo(p(34f, 70f).x, p(34f, 70f).y)
-            quadraticTo(p(34f, 74f).x, p(34f, 74f).y, p(40f, 74f).x, p(40f, 74f).y); lineTo(p(68f, 74f).x, p(68f, 74f).y)
-            quadraticTo(p(74f, 74f).x, p(74f, 74f).y, p(74f, 70f).x, p(74f, 70f).y); lineTo(p(74f, 48f).x, p(74f, 48f).y)
-        }
-        drawPath(body, Color.White, style = androidx.compose.ui.graphics.drawscope.Stroke(st, cap = androidx.compose.ui.graphics.StrokeCap.Round))
-        drawLine(Color.White, p(34f, 55f), p(26f, 55f), strokeWidth = st, cap = androidx.compose.ui.graphics.StrokeCap.Round)
-        drawLine(Color.White, p(74f, 55f), p(82f, 55f), strokeWidth = st, cap = androidx.compose.ui.graphics.StrokeCap.Round)
-        for (x in listOf(44f, 54f, 64f)) {
-            val steam = androidx.compose.ui.graphics.Path().apply {
-                moveTo(p(x, 40f).x, p(x, 40f).y)
-                cubicTo(p(x - 4f, 36f).x, p(x - 4f, 36f).y, p(x + 4f, 33f).x, p(x + 4f, 33f).y, p(x, 28f).x, p(x, 28f).y)
-            }
-            drawPath(steam, Color.White, style = androidx.compose.ui.graphics.drawscope.Stroke(st, cap = androidx.compose.ui.graphics.StrokeCap.Round))
+        withTransform({ scale(u, u, Offset.Zero); translate(-18f, -18f) }) {
+            for (path in parsed) drawPath(path, Color.White, style = androidx.compose.ui.graphics.drawscope.Stroke(5f, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
         }
     }
 }
@@ -169,7 +166,7 @@ fun main(args: Array<String>) {
                 runCatching { node.requiredUpdate(VERSION_CODE, channel) }.getOrNull()
             }
             RaicesApp(node, required = required, decodeImage = Images::decode, onPickImage = { done ->
-                val dialog = FileDialog(null as Frame?, tr("Add an image"), FileDialog.LOAD).apply {
+                val dialog = FileDialog(window, tr("Add an image"), FileDialog.LOAD).apply {
                     setFilenameFilter { _, name -> name.lowercase().substringAfterLast('.') in setOf("jpg", "jpeg", "png", "gif", "bmp", "webp") }
                     isVisible = true
                 }
@@ -181,7 +178,7 @@ fun main(args: Array<String>) {
                 java.awt.Toolkit.getDefaultToolkit().systemClipboard.setContents(java.awt.datatransfer.StringSelection(link), null)
                 com.jurisgames.raices.ui.Notice.text = tr("Copied. Paste it in WhatsApp, an email or any chat.")
             }, onRestore = {
-                val dialog = FileDialog(null as Frame?, tr("Restore from a backup file"), FileDialog.LOAD).apply { isVisible = true }
+                val dialog = FileDialog(window, tr("Restore from a backup file"), FileDialog.LOAD).apply { isVisible = true }
                 val file = dialog.file?.let { File(dialog.directory, it) }
                 if (file != null) {
                     val bytes = file.readBytes()
@@ -191,7 +188,7 @@ fun main(args: Array<String>) {
                 }
             }, onSaveBackup = {
                 // U-S7: every tree in one file, the format Restore reads (locked with the backup password if one is set).
-                val dialog = FileDialog(null as Frame?, tr("Save a backup file"), FileDialog.SAVE).apply { file = "Raices-${java.time.LocalDate.now()}.ktbackup"; isVisible = true }
+                val dialog = FileDialog(window, tr("Save a backup file"), FileDialog.SAVE).apply { file = "Raices-${java.time.LocalDate.now()}.ktbackup"; isVisible = true }
                 // and says how it went (S4-4: a failed save said nothing)
                 dialog.file?.let { File(dialog.directory, it) }?.let { f ->
                     val ok = runCatching { node.writeBackup(f.path) }.isSuccess
@@ -199,14 +196,14 @@ fun main(args: Array<String>) {
                 }
             }, onRestoreWith = { bytes, pw -> restoreInto(bytes, pw) }, onExport = { name, _, bytes ->
                 // the tree as one file (GEDCOM or JSON), where the person picks; says how it went (APP-RULE 280)
-                val dialog = FileDialog(null as Frame?, tr("Export"), FileDialog.SAVE).apply { file = name; isVisible = true }
+                val dialog = FileDialog(window, tr("Export"), FileDialog.SAVE).apply { file = name; isVisible = true }
                 dialog.file?.let { File(dialog.directory, it) }?.let { f ->
                     val ok = runCatching { f.writeBytes(bytes) }.isSuccess
                     if (!ok) runCatching { f.delete() }
                     com.jurisgames.raices.ui.Notice.text = if (ok) tr("Saved “{name}” in {dir}", "name" to f.name, "dir" to (f.parent ?: "")) else tr("Couldn't save the file")
                 }
             }, onImport = { done ->
-                val dialog = FileDialog(null as Frame?, tr("Import people (GEDCOM or Raíces file)"), FileDialog.LOAD).apply {
+                val dialog = FileDialog(window, tr("Import people (GEDCOM or Raíces file)"), FileDialog.LOAD).apply {
                     setFilenameFilter { _, n -> n.lowercase().let { it.endsWith(".ged") || it.endsWith(".gedcom") || it.endsWith(".json") } }
                     isVisible = true
                 }

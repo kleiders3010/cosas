@@ -29,4 +29,16 @@ class EveryTextHasSpanishTest {
         check(texts > 200) { "found only $texts texts: is the scan looking in the right folders?" }
         check(missing.isEmpty()) { "no Spanish for:\n" + missing.joinToString("\n") }
     }
+
+    /** U-R19 (Raíces review 2026-11-29): 5 English keys were written twice in ES with different Spanish; mapOf keeps the
+     * last one without a word, so the one a person reads depended on file order. */
+    @Test
+    fun noEnglishKeyIsWrittenTwice() {
+        val src = File("../shared/src/com/jurisgames/raices/ui/Strings.kt").readText()
+        val es = src.substring(src.indexOf("val ES: Map<String, String> = mapOf("))
+        val keys = Regex("""^\s+"((?:[^"\\]|\\.)*)"\s+to(?:\s|$)""", RegexOption.MULTILINE).findAll(es).map { it.groupValues[1] }.toList()
+        check(keys.size > 300) { "found only ${keys.size} keys: is the scan reading the ES map?" }
+        val twice = keys.groupingBy { it }.eachCount().filter { it.value > 1 }.keys
+        check(twice.isEmpty()) { "written twice in ES:\n" + twice.joinToString("\n") }
+    }
 }

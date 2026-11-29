@@ -31,7 +31,7 @@ class DesktopRestoreTest {
         val old = openIn(Files.createTempDirectory("kt-old").toFile())
         old.setDisplayName("Alex")
         val diary = old.createList(null, "Diary")
-        old.setRelative(diary.id, null, com.jurisgames.raices.core.RelativeDraft("private note", "", "", "", "", "", "", false, ""))
+        old.setRelative(diary.id, null, com.jurisgames.raices.core.RelativeDraft("private note", "", "", "", "", "", "", false, "", ""))
         val file = File(Files.createTempDirectory("kt-bk").toFile(), "tasks.ktbackup")
         old.writeBackup(file.path)
         old.close()
@@ -57,7 +57,7 @@ class DesktopRestoreTest {
     fun aLockedBackupAsksForItsPassword() {
         val old = openIn(Files.createTempDirectory("kt-old").toFile())
         val diary = old.createList(null, "Diary")
-        old.setRelative(diary.id, null, com.jurisgames.raices.core.RelativeDraft("private note", "", "", "", "", "", "", false, ""))
+        old.setRelative(diary.id, null, com.jurisgames.raices.core.RelativeDraft("private note", "", "", "", "", "", "", false, "", ""))
         old.setBackupPassword("correct horse")
         val file = File(Files.createTempDirectory("kt-bk").toFile(), "tasks.ktbackup")
         old.writeBackup(file.path)

@@ -31,7 +31,9 @@ compose.desktop {
             // scripts/package-desktop.sh puts kt_ffi and the import worker here, per OS.
             appResourcesRootDir.set(layout.buildDirectory.dir("native"))
             windows {
+                // the Start menu folder stays without the accent: jpackage/WiX and non-ASCII names are not tested here
                 menuGroup = "Raices"
+                iconFile.set(project.file("../../store/icon.ico")) // U-R5: the installer and shortcut show the tree
                 perUserInstall = true
                 shortcut = true
                 upgradeUuid = "1bfa660f-8f90-46fc-b816-87aa0fd6cbc8"

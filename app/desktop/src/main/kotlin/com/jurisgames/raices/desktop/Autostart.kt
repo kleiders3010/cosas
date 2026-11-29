@@ -27,7 +27,7 @@ object Autostart {
     fun desktopEntry(launcher: String): String = """
         |[Desktop Entry]
         |Type=Application
-        |Name=Tasks
+        |Name=Raíces
         |Exec=${commandLine(launcher)}
         |X-GNOME-Autostart-enabled=true
         |NoDisplay=true
@@ -35,7 +35,7 @@ object Autostart {
 
     private fun linuxEntry(): File {
         val config = System.getenv("XDG_CONFIG_HOME")?.let { File(it) } ?: File(System.getProperty("user.home"), ".config")
-        return File(config, "autostart/juristasks.desktop")
+        return File(config, "autostart/raices.desktop")
     }
 
     /** Make the system match the setting. Returns false when there's nothing to register. */

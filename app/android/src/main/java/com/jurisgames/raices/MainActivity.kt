@@ -60,7 +60,7 @@ class MainActivity : ComponentActivity() {
             }
             // Export: the person picks where the file goes (Downloads, Drive); never left in a cache (APP-RULE 226)
             var exporting by remember { mutableStateOf<ByteArray?>(null) }
-            val exportJson = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+            fun written(uri: android.net.Uri?) {
                 val bytes = exporting
                 exporting = null
                 if (uri != null && bytes != null) scope.launch {
@@ -69,14 +69,19 @@ class MainActivity : ComponentActivity() {
                     Toast.makeText(this@MainActivity, if (ok) savedAs(uri) else tr("Couldn't save the file"), Toast.LENGTH_LONG).show()
                 }
             }
+            val exportJson = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { written(it) }
+            // GEDCOM has no type of its own on Android: typed as JSON, providers may save "tree.ged.json" (U-R6)
+            val exportGed = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { written(it) }
             var importing by remember { mutableStateOf<((ByteArray) -> Unit)?>(null) }
             val importFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
                 val done = importing
                 importing = null
-                if (uri != null && done != null) scope.launch {
+                if (uri != null) scope.launch {
                     // a GEDCOM or tree file is text; anything past 50 MB isn't one
                     val bytes = withContext(Dispatchers.IO) { runCatching { contentResolver.openInputStream(uri)!!.use { inp -> inp.readNBytesCompat(50 shl 20) } }.getOrNull() }
-                    if (bytes != null) done(bytes) else Toast.makeText(this@MainActivity, tr("Couldn't read that file"), Toast.LENGTH_LONG).show()
+                    // Android closed the app while the file was being picked: the callback is gone, the tree screen takes it (U-R22)
+                    if (bytes != null) (done ?: { b -> com.jurisgames.raices.ui.PendingImport.bytes = b })(bytes)
+                    else Toast.makeText(this@MainActivity, tr("Couldn't read that file"), Toast.LENGTH_LONG).show()
                 }
             }
             fun restore(read: () -> ByteArray, password: String?) = scope.launch {
@@ -139,7 +144,7 @@ class MainActivity : ComponentActivity() {
                 notifyChangesWas = s.notifyChanges
             }, onShared = { askForNotificationsWhenShared() }, backHandler = { enabled, back -> androidx.activity.compose.BackHandler(enabled, back) }, onRestore = { pick.launch(arrayOf("*/*")) }, onSaveBackup = { saveBackup.launch("Raices-${java.time.LocalDate.now()}.ktbackup") }, onRestoreWith = { bytes, pw -> restore({ bytes }, pw) }, onExport = { name, _, bytes ->
                 exporting = bytes
-                exportJson.launch(name)
+                if (name.endsWith(".ged")) exportGed.launch(name) else exportJson.launch(name)
             }, onImport = { done ->
                 importing = done
                 importFile.launch(arrayOf("*/*")) // GEDCOM files come with many types (text/x-gedcom, application/x-gedcom, text/plain...)
