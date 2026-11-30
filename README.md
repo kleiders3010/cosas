@@ -1,4 +1,4 @@
-# Raíces: a family tree you build together
+# Cosas: a family tree you build together
 
 A free, open-source app for Android and Windows for a family's tree. Grandma knows her side, a cousin knows theirs:
 everyone adds the relatives they know from their own phone or computer, and the whole family sees the same tree. No
@@ -15,9 +15,9 @@ works without it.
 - **Ancestors:** parents, grandparents, great- and great-great-grandparents, each named by its line ("Mother's father",
   "Great-grandmother · father's side"), with Add where nobody is known yet. **Descendants:** every generation below.
 - **Search** by name, place, year or notes (accents and capitals don't matter).
-- **GEDCOM 5.5.1** import and export (UTF-8), the format other family tree programs read; and a Raíces JSON file.
+- **GEDCOM 5.5.1** import and export (UTF-8), the format other family tree programs read; and a Cosas JSON file.
 - **Birthday reminders:** at a time you pick, on a living relative's birthday, with how old they turn (off until you
-  turn it on; the lock screen shows only "Raíces reminder").
+  turn it on; the lock screen shows only "Cosas reminder").
 - **Shared:** invite with a link, QR code or 8 words. Two relatives adding people at the same time, offline, both keep
   theirs, even children added to the same couple at once. "Undo someone's changes" puts back what one person changed.
 - **No servers you depend on:** devices reach each other directly ([iroh](https://iroh.computer)), over the same
@@ -28,7 +28,7 @@ works without it.
 Not in this first version: photos, sources and citations, a drawn chart, events other than birth, death and marriage.
 
 ## Download
-- Android: [Google Play](https://play.google.com/store/apps/details?id=com.jurisgames.raices) or the APK on the
+- Android: [Google Play](https://play.google.com/store/apps/details?id=com.jurisgames.cosas) or the APK on the
   [releases page](https://github.com/kleiders3010/jurisgames/releases)
 - Windows: installer on the [releases page](https://github.com/kleiders3010/jurisgames/releases)
 
@@ -38,11 +38,11 @@ Not in this first version: photos, sources and citations, a drawn chart, events 
 - Desktop: `scripts/package-desktop.sh`
 - Sync design: [docs/DESIGN.md](docs/DESIGN.md)
 
-Raíces shares its sync engine with [Tasks](https://github.com/kleiders3010/kleiders-tasks), Sobres, Cada, Hoy and Olla.
+Cosas shares its sync engine with [Tasks](https://github.com/kleiders3010/kleiders-tasks), Sobres, Cada, Hoy and Olla.
 
 ## Problems or ideas
 
-In the app: Send feedback. If the app doesn't open at all, open an issue at https://github.com/kleiders3010/raices/issues or email hello@jurisgames.com.
+In the app: Send feedback. If the app doesn't open at all, open an issue at https://github.com/kleiders3010/cosas/issues or email hello@jurisgames.com.
 
 ## Privacy
 [apps.jurisgames.com/privacy](https://apps.jurisgames.com/privacy/)

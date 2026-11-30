@@ -19,10 +19,10 @@ dependencies {
 
 compose.desktop {
     application {
-        mainClass = "com.jurisgames.raices.desktop.MainKt"
+        mainClass = "com.jurisgames.cosas.desktop.MainKt"
         nativeDistributions {
             targetFormats(org.jetbrains.compose.desktop.application.dsl.TargetFormat.Msi)
-            packageName = "Raices"
+            packageName = "Cosas"
             packageVersion = "1.0.0"
             vendor = "Juris Games"
             description = "A family tree you build together with your relatives, no accounts"
@@ -32,11 +32,11 @@ compose.desktop {
             appResourcesRootDir.set(layout.buildDirectory.dir("native"))
             windows {
                 // the Start menu folder stays without the accent: jpackage/WiX and non-ASCII names are not tested here
-                menuGroup = "Raices"
+                menuGroup = "Cosas"
                 iconFile.set(project.file("../../store/icon.ico")) // U-R5: the installer and shortcut show the tree
                 perUserInstall = true
                 shortcut = true
-                upgradeUuid = "1bfa660f-8f90-46fc-b816-87aa0fd6cbc8"
+                upgradeUuid = "10a0cba0-7acf-4137-a04f-d662c2dedc60"
             }
         }
     }

@@ -173,7 +173,7 @@ fn undo_fields(then: &LoroMap, hist: &LoroMap, now: &LoroMap, authors: &HashSet<
     Ok(n)
 }
 
-/// A tree (Raíces; from Cada's home, Sobres safety audit 2026-11-24 S4-1: undo walked only the task tree, so a budget always had "nothing to
+/// A tree (Cosas; from Cada's home, Sobres safety audit 2026-11-24 S4-1: undo walked only the task tree, so a budget always had "nothing to
 /// undo"): things and log entries they added since go (things the way the app removes them), log entries they
 /// deleted come back with who logged them, and fields they changed (an interval, a deletion mark on a thing, the
 /// home's name) go back. A task list has none of these maps: nothing happens there.

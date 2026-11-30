@@ -6,12 +6,12 @@ plugins {
 }
 
 android {
-    namespace = "com.jurisgames.raices"
+    namespace = "com.jurisgames.cosas"
     compileSdk {
         version = release(37) { minorApiLevel = 2 }
     }
     defaultConfig {
-        applicationId = "com.jurisgames.raices"
+        applicationId = "com.jurisgames.cosas"
         minSdk = 26
         targetSdk = 36
         versionCode = 1
@@ -43,7 +43,7 @@ android {
         create("measure") {
             initWith(getByName("release"))
             applicationIdSuffix = (project.findProperty("measureId") as String?) ?: ".measure"
-            manifestPlaceholders["appLabel"] = (project.findProperty("measureLabel") as String?) ?: "Raices (measure)"
+            manifestPlaceholders["appLabel"] = (project.findProperty("measureLabel") as String?) ?: "Cosas (measure)"
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += listOf("release")
         }

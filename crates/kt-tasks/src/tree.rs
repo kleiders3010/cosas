@@ -1,4 +1,4 @@
-//! Raíces: a family tree shared by a family (the tree domain on top of a list document; Olla's kitchen and Hoy's
+//! Cosas: a family tree shared by a family (the tree domain on top of a list document; Olla's kitchen and Hoy's
 //! entries had the same place).
 //!
 //! Schema (root maps of the document, carried through epochs and rebases like any root map):
@@ -1121,14 +1121,14 @@ pub fn kept_authors(_before: &LoroDoc, _prior: &Authors) -> Vec<u8> {
 
 // ---------- JSON backup ----------
 
-/// The whole tree as JSON: `{"app":"raices","v":1,"people":[...],"families":[...]}`.
+/// The whole tree as JSON: `{"app":"cosas","v":1,"people":[...],"families":[...]}`.
 pub fn export_json(doc: &LoroDoc) -> String {
     let people: Vec<serde_json::Value> = people(doc)
         .iter()
         .map(|p| serde_json::json!({"id": p.id, "given": p.given, "family": p.family, "sex": p.sex, "born": p.born, "bplace": p.bplace, "died": p.died, "dplace": p.dplace, "dead": p.dead, "notes": p.notes, "aka": p.aka, "parents": p.parents, "created": p.created, "edited": p.edited}))
         .collect();
     let fams: Vec<serde_json::Value> = families(doc).iter().map(|f| serde_json::json!({"id": f.id, "a": f.a, "b": f.b, "wed": f.wed, "place": f.place, "ended": f.ended})).collect();
-    serde_json::to_string_pretty(&serde_json::json!({"app": "raices", "v": 1, "people": people, "families": fams})).unwrap_or_default()
+    serde_json::to_string_pretty(&serde_json::json!({"app": "cosas", "v": 1, "people": people, "families": fams})).unwrap_or_default()
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -1181,11 +1181,11 @@ fn put_family(doc: &LoroDoc, id: &str, f: &Family) -> Result<()> {
     Ok(())
 }
 
-/// Add the people and families of a Raíces JSON backup. Ones whose id is already here are left alone.
+/// Add the people and families of a Cosas JSON backup. Ones whose id is already here are left alone.
 pub fn import_json(doc: &LoroDoc, json: &str, now_ms: u64) -> Result<Imported> {
-    let bad = || Error::Invalid("not a Raíces file".into());
+    let bad = || Error::Invalid("not a Cosas file".into());
     let v: serde_json::Value = serde_json::from_str(json).map_err(|_| bad())?;
-    if v.get("app").and_then(|a| a.as_str()) != Some("raices") {
+    if v.get("app").and_then(|a| a.as_str()) != Some("cosas") {
         return Err(bad());
     }
     let list = v.get("people").and_then(|e| e.as_array()).ok_or_else(bad)?;
@@ -1723,7 +1723,7 @@ fn sources_here(doc: &LoroDoc, root: &str) -> HashMap<String, String> {
 /// What a file would bring in: people and families in it, and how many of the people are not in this tree yet.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Peek {
-    /// "gedcom" | "raices"
+    /// "gedcom" | "cosas"
     pub kind: String,
     pub people: usize,
     pub families: usize,
@@ -1739,15 +1739,15 @@ pub fn peek_gedcom(doc: &LoroDoc, text: &str) -> Result<Peek> {
 }
 
 pub fn peek_json(doc: &LoroDoc, json: &str) -> Result<Peek> {
-    let bad = || Error::Invalid("not a Raíces file".into());
+    let bad = || Error::Invalid("not a Cosas file".into());
     let v: serde_json::Value = serde_json::from_str(json).map_err(|_| bad())?;
-    if v.get("app").and_then(|a| a.as_str()) != Some("raices") {
+    if v.get("app").and_then(|a| a.as_str()) != Some("cosas") {
         return Err(bad());
     }
     let list = v.get("people").and_then(|e| e.as_array()).ok_or_else(bad)?;
     let here: BTreeSet<String> = children(doc, "person").into_iter().map(|(k, _)| k).collect();
     let new_people = list.iter().filter(|x| !here.contains(&x.get("id").and_then(|y| y.as_str()).unwrap_or("").to_ascii_lowercase())).count();
-    Ok(Peek { kind: "raices".into(), people: list.len(), families: v.get("families").and_then(|e| e.as_array()).map(|a| a.len()).unwrap_or(0), new_people })
+    Ok(Peek { kind: "cosas".into(), people: list.len(), families: v.get("families").and_then(|e| e.as_array()).map(|a| a.len()).unwrap_or(0), new_people })
 }
 
 /// Add the people and families of a GEDCOM file (5.5 / 5.5.1, from any family tree program). Each person keeps a
@@ -1928,7 +1928,7 @@ mod tests {
         let luis = set_person(&doc, None, &Draft { died: "2001".into(), ..d("Luis", "Gómez", "m", "1948-12-01") }, 1).unwrap();
         let sol = set_person(&doc, None, &d("Sol", "Gómez", "f", "1975"), 1).unwrap();
         add_child(&doc, &ana, &luis, &sol, 1).unwrap();
-        let g = export_gedcom(&doc, "Raices", false, 2026);
+        let g = export_gedcom(&doc, "Cosas", false, 2026);
         assert!(g.starts_with("0 HEAD") && g.ends_with("0 TRLR\n") && g.contains("2 VERS 5.5.1"));
         let back = LoroDoc::new();
         let r = import_gedcom(&back, &g, 5, false).unwrap();
@@ -2118,9 +2118,9 @@ mod tests {
         let doc = LoroDoc::new();
         set_person(&doc, None, &Draft { bplace: "Rosario".into(), notes: "Kid".into(), ..d("Sol", "Gómez", "f", "2015-04-02") }, 1).unwrap();
         set_person(&doc, None, &Draft { died: "1990".into(), ..d("Juan", "Gómez", "m", "1900") }, 1).unwrap();
-        let g = export_gedcom(&doc, "Raices", true, 2026);
+        let g = export_gedcom(&doc, "Cosas", true, 2026);
         assert!(g.contains("Sol /Gómez/") && !g.contains("Rosario") && !g.contains("APR 2015") && !g.contains("Kid")); // pinned: living = name only
         assert!(g.contains("2 DATE 1900")); // the dead keep their dates
-        assert!(export_gedcom(&doc, "Raices", false, 2026).contains("Rosario"));
+        assert!(export_gedcom(&doc, "Cosas", false, 2026).contains("Rosario"));
     }
 }

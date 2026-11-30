@@ -105,7 +105,7 @@ pub struct ChangeItem {
     pub kind: String,
     pub title: String,
     pub at_ms: u64,
-    /// Not used by Raices (0 and empty).
+    /// Not used by Cosas (0 and empty).
     pub cents: i64,
     pub currency: String,
 }
@@ -710,7 +710,7 @@ mod diagnostics_privacy {
         assert!(gradle.contains(&format!("versionName = \"{}\"", env!("CARGO_PKG_VERSION"))), "Cargo version = app version");
         // The desktop's own code is the Android one: otherwise the update notice offers the version already running.
         let code = gradle.split("versionCode = ").nth(1).unwrap().split_whitespace().next().unwrap();
-        let main = include_str!("../../../app/desktop/src/main/kotlin/com/jurisgames/raices/desktop/Main.kt");
+        let main = include_str!("../../../app/desktop/src/main/kotlin/com/jurisgames/cosas/desktop/Main.kt");
         assert!(main.contains(&format!("const val VERSION_CODE = {code}uL")), "desktop VERSION_CODE = versionCode {code}");
     }
 }
@@ -1148,7 +1148,7 @@ impl KtNode {
     pub fn open_restoring(identity_dir: String, data_dir: String, worker_path: String, options: NodeOptions, backup: Vec<u8>, password: Option<String>) -> Result<Arc<KtNode>, KtError> {
         match kt_engine::replica::backup::open_with(&backup, password.as_deref()) {
             Err(_) if kt_engine::replica::backup::needs_password(&backup) => return Err(fail(kt_engine::replica::backup::WRONG_PASSWORD)),
-            Err(_) => return Err(fail("This isn't an Raices backup file.")),
+            Err(_) => return Err(fail("This isn't an Cosas backup file.")),
             Ok(_) => {}
         }
         KtNode::start(identity_dir, data_dir, worker_path, options, Some(backup), password, true)
@@ -1158,8 +1158,8 @@ impl KtNode {
 impl KtNode {
     fn start(identity_dir: String, data_dir: String, worker_path: String, options: NodeOptions, restore: Option<Vec<u8>>, password: Option<String>, picked: bool) -> Result<Arc<KtNode>, KtError> {
         vault::use_builtin();
-        // Raices codes are never found by Tasks, Sobres, Cada or Hoy and the other way round (round 5, S13).
-        kt_engine::invite::set_app_tag("raices");
+        // Cosas codes are never found by Tasks, Sobres, Cada or Hoy and the other way round (round 5, S13).
+        kt_engine::invite::set_app_tag("cosas");
         let sandbox = SandboxConfig { worker: PathBuf::from(worker_path), timeout: Duration::from_secs(20) };
         let data = PathBuf::from(&data_dir);
         let identity = PathBuf::from(identity_dir);
@@ -1867,7 +1867,7 @@ impl KtNode {
         // The newest signed file's serial seen so far: an older signed copy is refused (round 5, S11).
         let path = self.data_dir.join("update_serial");
         let seen: u64 = std::fs::read_to_string(&path).ok().and_then(|s| s.trim().parse().ok()).unwrap_or(0);
-        let (found, serial) = self.rt.block_on(check_since(&MANIFEST_URLS, "raices", current_version_code, ch, seen));
+        let (found, serial) = self.rt.block_on(check_since(&MANIFEST_URLS, "cosas", current_version_code, ch, seen));
         if serial > seen {
             let _ = kt_engine::storage::write_atomic(&path, serial.to_string().as_bytes());
         }

@@ -110,7 +110,7 @@ fn every_join_notifies_the_group() {
 }
 
 
-// pinned: Raíces, what another relative adds to the tree is never a notification (the tree shows it).
+// pinned: Cosas, what another relative adds to the tree is never a notification (the tree shows it).
 #[test]
 fn tree_changes_are_not_notifications() {
     use kt_tasks::tree as k;

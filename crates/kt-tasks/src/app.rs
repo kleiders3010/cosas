@@ -501,7 +501,7 @@ impl App {
             if n == 0 {
                 continue;
             }
-            let name = if name.trim().is_empty() { "Raíces".to_string() } else { name };
+            let name = if name.trim().is_empty() { "Cosas".to_string() } else { name };
             let list = match self.lists().into_iter().find(|l| l.name.trim().eq_ignore_ascii_case(name.trim())) {
                 Some(l) => l,
                 None => {

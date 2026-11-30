@@ -20,7 +20,7 @@ line = {"en": "Your family tree,<br>built together", "es": "El árbol de tu fami
 page_icon = f'<html><body style="margin:0">{icon.format(s=512)}</body></html>'
 page_feature = f'''<html><body style="margin:0"><div id="f" style="width:1024px;height:500px;background:{BG};display:flex;align-items:center;gap:56px;padding-left:96px;box-sizing:border-box;font-family:'Segoe UI',Roboto,sans-serif;color:#fff">
 <div style="border-radius:48px;overflow:hidden;width:260px;height:260px">{icon.format(s=260)}</div>
-<div><div style="font-size:96px;font-weight:600;line-height:1">Raíces</div>
+<div><div style="font-size:96px;font-weight:600;line-height:1">Cosas</div>
 <div style="font-size:36px;margin-top:20px;opacity:.92;line-height:1.35">{line}</div></div></div></body></html>'''
 
 with sync_playwright() as p:

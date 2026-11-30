@@ -1,6 +1,6 @@
 [package]
 name = "kt-tasks"
-description = "Kitchen domain (recipes, meal plan, shopping list) for Raices on top of kt-engine"
+description = "Kitchen domain (recipes, meal plan, shopping list) for Cosas on top of kt-engine"
 edition.workspace = true
 version.workspace = true
 license.workspace = true

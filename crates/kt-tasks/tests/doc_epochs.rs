@@ -162,7 +162,7 @@ fn removal_cutoff_makes_members_converge() {
     assert!(!tk::tasks(ds[1].doc(&g, &d).unwrap()).iter().any(|t| t.title == "late from C"));
 }
 
-/// pinned: Raíces, a tree's people (notes with line breaks) and families come through a rebuild on every device
+/// pinned: Cosas, a tree's people (notes with line breaks) and families come through a rebuild on every device
 /// unchanged, and edits made after it still merge.
 #[test]
 fn rebuild_keeps_the_tree() {

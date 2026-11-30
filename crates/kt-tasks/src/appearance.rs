@@ -49,7 +49,7 @@ pub const LIST_ICONS: [(&str, &str); 26] = [
     ("candle", "🕯"),
 ];
 
-/// The icons the picker offers in Raíces (a family tree): the to-do app's ones above still read, but aren't offered.
+/// The icons the picker offers in Cosas (a family tree): the to-do app's ones above still read, but aren't offered.
 pub const SHOWN_ICONS: [&str; 12] = ["tree", "seedling", "family", "home", "heart", "star", "scroll", "book", "world", "ship", "dove", "camera"];
 
 /// Chroma per vividness level (soft, normal, vivid); HCT clamps to what the screen can show.

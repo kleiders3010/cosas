@@ -1,4 +1,4 @@
-"""Raíces's mark: a tree whose three branches end in round nodes (relatives), over its roots. White strokes on the
+"""Cosas's mark: a tree whose three branches end in round nodes (relatives), over its roots. White strokes on the
 launcher's green, inside the 66 dp safe zone (21..87). Writes the launcher foreground, the themed (monochrome) icon
 and the status-bar icon from the same paths. Run: python store/make_icon.py, then python store/make_graphics.py."""
 from pathlib import Path
@@ -36,8 +36,8 @@ def vector(comment, size, viewport, body):
 
 
 body = "\n".join(stroke(d) for d in PATHS)
-(RES / "ic_launcher_foreground.xml").write_text(vector("Raíces: a tree with three round nodes over its roots (white on green), inside the 66 dp safe zone (21..87). Made by store/make_icon.py.", 108, 108, body), encoding="utf-8")
-(RES / "ic_launcher_monochrome.xml").write_text(vector("Raíces: the tree (the themed-icon shape), inside the 66 dp safe zone (21..87). Made by store/make_icon.py.", 108, 108, body), encoding="utf-8")
+(RES / "ic_launcher_foreground.xml").write_text(vector("Cosas: a tree with three round nodes over its roots (white on green), inside the 66 dp safe zone (21..87). Made by store/make_icon.py.", 108, 108, body), encoding="utf-8")
+(RES / "ic_launcher_monochrome.xml").write_text(vector("Cosas: the tree (the themed-icon shape), inside the 66 dp safe zone (21..87). Made by store/make_icon.py.", 108, 108, body), encoding="utf-8")
 group = '    <group android:translateX="-24" android:translateY="-27">\n' + "\n".join(stroke(d, "        ") for d in PATHS) + "\n    </group>"
 (RES / "ic_notify.xml").write_text(vector("The app's mark for the status bar (Sobres U-S24): the launcher's tree, cropped to the 24 dp icon box. Made by store/make_icon.py.", 24, 60, group), encoding="utf-8")
 print("ok")

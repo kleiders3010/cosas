@@ -1,4 +1,4 @@
-//! Raíces: the tree calls (kt_tasks::tree over a list document). Dates are kept as "YYYY", "YYYY-MM", "YYYY-MM-DD",
+//! Cosas: the tree calls (kt_tasks::tree over a list document). Dates are kept as "YYYY", "YYYY-MM", "YYYY-MM-DD",
 //! "~" in front = about ([`kt_tasks::tree::clean_when`]); the app shows them in the person's language.
 
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -107,7 +107,7 @@ pub struct TreeImported {
 /// What a file would bring in, before anything is written.
 #[derive(Clone, Debug, uniffi::Record)]
 pub struct FilePeek {
-    /// "gedcom" | "raices"
+    /// "gedcom" | "cosas"
     pub kind: String,
     pub people: u32,
     pub families: u32,
@@ -375,7 +375,7 @@ impl KtNode {
         })
     }
 
-    /// The whole tree as a Raíces JSON backup.
+    /// The whole tree as a Cosas JSON backup.
     pub fn tree_export_json(&self, list_id: String) -> Result<String, KtError> {
         self.tread(&list_id, t::export_json)
     }
@@ -386,10 +386,10 @@ impl KtNode {
 
     /// The whole tree as GEDCOM 5.5.1, for any family tree program. `private`: living people with their names only.
     pub fn tree_export_gedcom(&self, list_id: String, private: bool) -> Result<String, KtError> {
-        self.tread(&list_id, |d| t::export_gedcom(d, "Raices", private, this_year()))
+        self.tread(&list_id, |d| t::export_gedcom(d, "Cosas", private, this_year()))
     }
 
-    /// What a file (GEDCOM in any character set, or a Raíces JSON file) would bring in. Errors: "not a tree file".
+    /// What a file (GEDCOM in any character set, or a Cosas JSON file) would bring in. Errors: "not a tree file".
     pub fn tree_peek_file(&self, list_id: String, bytes: Vec<u8>) -> Result<FilePeek, KtError> {
         let p = if t::looks_like_gedcom(&bytes) {
             let text = t::decode_gedcom(&bytes);
@@ -402,7 +402,7 @@ impl KtNode {
     }
 
     /// Add a file's people: GEDCOM (any character set; a second import of the same file adds only new people) or a
-    /// Raíces JSON file. `spanish`: words written into notes (occupation, baptism) in Spanish. Errors: "not a tree file".
+    /// Cosas JSON file. `spanish`: words written into notes (occupation, baptism) in Spanish. Errors: "not a tree file".
     pub fn tree_import_file(&self, list_id: String, bytes: Vec<u8>, spanish: bool) -> Result<TreeImported, KtError> {
         let r = if t::looks_like_gedcom(&bytes) {
             let text = t::decode_gedcom(&bytes);
@@ -441,7 +441,7 @@ impl KtNode {
         let b = match kt_engine::replica::backup::open_with(&backup, password.as_deref()) {
             Ok(b) => b,
             Err(_) if kt_engine::replica::backup::needs_password(&backup) => return Err(fail(kt_engine::replica::backup::WRONG_PASSWORD)),
-            Err(_) => return Err(fail("This isn't a Raíces backup file.")),
+            Err(_) => return Err(fail("This isn't a Cosas backup file.")),
         };
         let (trees, added, same) = self.app.merge_backup(&b, now_ms()).map_err(fail)?;
         self.notify();

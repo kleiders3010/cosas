@@ -14,7 +14,7 @@ for abi in arm64-v8a:aarch64-linux-android x86_64:x86_64-linux-android; do
 done
 cargo build -p kt-ffi
 cargo run -q -p kt-ffi --features bindgen --bin uniffi-bindgen -- generate --library target/debug/kt_ffi.dll --language kotlin --out-dir target/uniffi-kotlin --no-format
-cp target/uniffi-kotlin/com/jurisgames/raices/core/kt_ffi.kt app/shared/src/com/jurisgames/raices/core/kt_ffi.kt
+cp target/uniffi-kotlin/com/jurisgames/cosas/core/kt_ffi.kt app/shared/src/com/jurisgames/cosas/core/kt_ffi.kt
 # only our two libraries ship: cargo ndk also copies dependencies' own dylibs (libiroh*.so before), which
 # nothing loads (everything links into libkt_ffi.so); keep-list, not a name pattern, so a new one is caught too
 find "$OUT" -name '*.so' ! -name libkt_ffi.so ! -name libkt_import.so -delete

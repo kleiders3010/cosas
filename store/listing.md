@@ -1,15 +1,15 @@
-# Google Play listing: Raíces (com.jurisgames.raices)
+# Google Play listing: Cosas (com.jurisgames.cosas)
 
 Play rules kept: no price or promo words in the title, short description or feature graphic, and the length limits (SelfSustainment/tools/play_listing_check.py checks both).
 Every line below is something the app does (checked against Tree.kt, tree.rs, Reminders.kt, 2026-11-29).
 
 ## en-US
-**Title (≤30):** Raíces: family tree together
+**Title (≤30):** Cosas: family tree together
 
 **Short description (≤80):** Build your family tree with your relatives, each from their own phone. Offline.
 
 **Full description:**
-Grandma knows her side, your cousin knows his, and you know yours. Raíces puts it all in one family tree that everyone adds to from their own phone or computer.
+Grandma knows her side, your cousin knows his, and you know yours. Cosas puts it all in one family tree that everyone adds to from their own phone or computer.
 
 • Add a person with their names, birth and death dates and places, and notes: stories, work, where they lived
 • Dates as you know them: a year, a month or a full day, or "about 1920"
@@ -30,12 +30,12 @@ Grandma knows her side, your cousin knows his, and you know yours. Raíces puts 
 No account, no ads. Your tree is encrypted on your devices; our small mailbox server only ever holds encrypted copies, and the app works without it. Open source.
 
 ## es-419
-**Título (≤30):** Raíces: árbol genealógico
+**Título (≤30):** Cosas: árbol genealógico
 
 **Descripción breve (≤80):** Armá el árbol de tu familia junto con tus parientes, cada uno desde su teléfono.
 
 **Descripción completa:**
-La abuela sabe de su lado, tu prima del suyo y vos del tuyo. Raíces junta todo en un árbol familiar al que cada uno suma desde su teléfono o su computadora.
+La abuela sabe de su lado, tu prima del suyo y vos del tuyo. Cosas junta todo en un árbol familiar al que cada uno suma desde su teléfono o su computadora.
 
 • Agregá a una persona con sus nombres, fechas y lugares de nacimiento y muerte, y notas: historias, trabajo, dónde vivió
 • Fechas como las sepas: un año, un mes o el día completo, o "hacia 1920"

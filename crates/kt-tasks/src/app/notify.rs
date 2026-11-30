@@ -45,7 +45,7 @@ pub struct Change {
     pub title: String,
     /// When they made it (their device's clock).
     pub at_ms: u64,
-    /// Not used by Raices (0 and empty; the shape the apps share).
+    /// Not used by Cosas (0 and empty; the shape the apps share).
     pub cents: i64,
     pub currency: String,
 }
@@ -197,7 +197,7 @@ impl App {
                 }
             }
             let ids: BTreeMap<String, bool> = tasks.into_iter().map(|t| (t.id, t.done)).collect();
-            // Raíces: what relatives add to the tree (people, families) is not sent as notifications: the tree itself
+            // Cosas: what relatives add to the tree (people, families) is not sent as notifications: the tree itself
             // shows it, and a relative typing in a whole branch would send dozens.
             seen.lists.insert(list.doc.to_hex(), ids);
         }

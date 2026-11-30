@@ -181,7 +181,7 @@ fn a_tasklist_file_round_trips() {
     assert!(b.import_list_file(None, &a.backup(30).unwrap()).is_err(), "a backup isn't a list file");
 }
 
-/// pinned: APP-RULE 273 in Raíces, a backup opened on a device already in use adds its people (same tree name = same
+/// pinned: APP-RULE 273 in Cosas, a backup opened on a device already in use adds its people (same tree name = same
 /// tree, else a new one) and keeps what is here; the same file twice adds nothing.
 #[test]
 fn a_backup_merges_people_into_a_device_in_use() {

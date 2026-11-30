@@ -1,4 +1,4 @@
-# Raíces 1.0.1: release notes (draft, 2026-11-29)
+# Cosas 1.0.1: release notes (draft, 2026-11-29)
 
 Changes committed after v1.0.0 (U-R24 of the 2026-11-29 cold review). Release waits on 1.0.0's Play approval.
 Check each line against the commits and tests before shipping (DesktopPhotoTest, PrintPageTest, photo_tests).

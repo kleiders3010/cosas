@@ -136,7 +136,7 @@ impl App {
                     }
                 }
                 walk(&crate::tasks(d), &mut out);
-                // Raíces: people's photos sync and go in backups like task images (U-R24)
+                // Cosas: people's photos sync and go in backups like task images (U-R24)
                 out.extend(crate::tree::photos(d).into_values().map(|r| r.id));
             });
         }

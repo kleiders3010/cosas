@@ -11,5 +11,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "jurisraices"
+rootProject.name = "juriscosas"
 include(":android", ":desktop")
