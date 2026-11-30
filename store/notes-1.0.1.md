@@ -10,3 +10,7 @@ Bring in a spreadsheet: import the CSV Cosas exports, in English or Spanish. Len
 
 es-419:
 Traé una planilla: importá el CSV que exporta Cosas, en español o en inglés. Lo prestado dice hace cuánto, y Prestadas muestra primero lo más antiguo. La lista impresa va habitación por habitación con un subtotal cada una, valor de cada uno y de todos. ¿Muchos lugares? Buscalos. Recuperar una caja desde Borrado hace poco la trae con lo que tenía. Un aviso de garantía perdido con el teléfono apagado llega al día siguiente.
+
+## GitHub release (Windows extras on top of the above)
+
+- The import window also lists .csv files.
