@@ -460,7 +460,7 @@ private fun HomePaneInner(
     if (placesOpen) PlacesDialog(env, list, onClose = { placesOpen = false }, onOpen = { placesOpen = false; place = it }, say = ::say, undoable = ::undoable)
     if (printOpen) PrintDialog(env, list, place, onClose = { printOpen = false })
     importing?.let { b ->
-        ImportDialog(env, list, b, sharedWith = if (shared) others else "", onClose = { importing = null }) { message, undo ->
+        ImportDialog(env, list, b, sharedWith = if (shared) others else "", onClose = { importing = null }, onNewTree = listMenu.openTree) { message, undo ->
             importing = null
             env.changed()
             if (undo != null) undoable(message, undo) else say(message)
@@ -1139,18 +1139,50 @@ fun importedText(r: HomeImported): String {
 
 /** Importing a file: read first, then "N things in this file; add them to this home (shared with ...)?", Undo after (rule 297). */
 @Composable
-fun ImportDialog(env: Env, list: ListItem, bytes: ByteArray, sharedWith: String, onClose: () -> Unit, onDone: (String, (() -> Unit)?) -> Unit) {
+fun ImportDialog(
+    env: Env, list: ListItem, bytes: ByteArray, sharedWith: String, onClose: () -> Unit,
+    /** "As a new home" (APP-RULE 308): the file goes into a home of its own, which then opens. Null hides the choice. */
+    onNewTree: ((ListItem) -> Unit)? = null,
+    onDone: (String, (() -> Unit)?) -> Unit,
+) {
     val node = env.node
     val scope = rememberCoroutineScope()
     val peek by produceState<Result<FilePeek>?>(null, bytes) { value = withContext(Dispatchers.Default) { runCatching { node.homePeekFile(list.id, bytes) } } }
     var working by remember { mutableStateOf(false) }
+    // the name of the new home while it is being chosen; null = adding to this one
+    var naming by remember { mutableStateOf<String?>(null) }
+    // offered only when this home already has something: an empty one is already new
+    val hasContent = remember(list.id) { runCatching { node.things(list.id).isNotEmpty() }.getOrDefault(false) }
     val p = peek?.getOrNull()
+    fun intoNew(name: String) {
+        working = true
+        scope.launch {
+            val r = withContext(Dispatchers.Default) {
+                runCatching {
+                    val l = node.createList(null, name)
+                    runCatching { node.setListStyle(l.id, homeHue(node.lists().size - 1), 1u, null) }
+                    l to node.homeImportFile(l.id, bytes)
+                }
+            }
+            r.fold({ (l, x) ->
+                onNewTree?.invoke(l)
+                onDone(tr("New home “{name}”:", "name" to l.name) + " " + importedText(x), { node.deleteList(l.id) })
+            }, { onDone(homeError(it), null) })
+        }
+    }
     AlertDialog(
         onDismissRequest = { if (!working) onClose() },
-        title = { Text(tr("Import things")) },
+        title = { if (naming != null) Text(tr("As a new home")) else Text(tr("Import things")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("importPeek")) {
                 when {
+                    naming != null && !working -> {
+                        Text(tr("The things in the file go into a home of their own; “{name}” stays as it is.", "name" to list.name))
+                        androidx.compose.material3.OutlinedTextField(
+                            naming!!, { naming = it }, singleLine = true, label = { Text(tr("Name of the new home")) },
+                            modifier = Modifier.fillMaxWidth().testTag("importNewName"),
+                        )
+                    }
                     peek == null || working -> Row(verticalAlignment = Alignment.CenterVertically) {
                         CircularProgressIndicator(Modifier.size(20.dp)); Spacer(Modifier.width(12.dp))
                         Text(if (working) tr("Adding them…") else tr("Reading the file…"))
@@ -1171,7 +1203,9 @@ fun ImportDialog(env: Env, list: ListItem, bytes: ByteArray, sharedWith: String,
             }
         },
         confirmButton = {
-            if (p != null && p.newThings > 0u && !working) TextButton(onClick = {
+            if (naming != null && !working) TextButton(onClick = { naming?.trim()?.takeIf { it.isNotEmpty() }?.let(::intoNew) },
+                enabled = naming!!.isNotBlank(), modifier = Modifier.testTag("importNewGo")) { Text(tr("Create and add")) }
+            else if (p != null && p.newThings > 0u && !working) TextButton(onClick = {
                 working = true
                 scope.launch {
                     val r = withContext(Dispatchers.Default) { runCatching { node.homeImportFile(list.id, bytes) } }
@@ -1179,7 +1213,15 @@ fun ImportDialog(env: Env, list: ListItem, bytes: ByteArray, sharedWith: String,
                 }
             }, modifier = Modifier.testTag("importAdd")) { Text(tr("Add")) }
         },
-        dismissButton = { if (!working) TextButton(onClick = onClose, modifier = Modifier.testTag("importCancel")) { Text(if (p != null && p.newThings == 0u) tr("Close") else tr("Cancel")) } },
+        dismissButton = {
+            if (!working) Row {
+                if (naming == null && onNewTree != null && hasContent && p != null && p.things > 0u)
+                    TextButton(onClick = { naming = tr("Imported home") }, modifier = Modifier.testTag("importAsNew")) { Text(tr("As a new home")) }
+                TextButton(onClick = { if (naming != null) naming = null else onClose() }, modifier = Modifier.testTag("importCancel")) {
+                    Text(if (naming != null) tr("Back") else if (p != null && p.newThings == 0u) tr("Close") else tr("Cancel"))
+                }
+            }
+        },
     )
 }
 

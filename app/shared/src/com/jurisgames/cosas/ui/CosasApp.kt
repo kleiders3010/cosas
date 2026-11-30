@@ -270,6 +270,7 @@ private fun Home(env: Env, openedCode: String?) {
         style = { dialog = Dialog.Style },
         undo = { dialog = Dialog.Undo },
         delete = { current?.let(::deleteList) },
+        openTree = ::open,
     )
 
     val keys = Modifier.onPreviewKeyEvent { e ->
@@ -403,7 +404,7 @@ private fun Home(env: Env, openedCode: String?) {
 }
 
 class MenuActions(val join: () -> Unit, val linkThis: () -> Unit, val linkCode: () -> Unit, val settings: () -> Unit, val feedback: () -> Unit, val devices: () -> Unit = {}, val deleted: () -> Unit = {})
-class ListActions(val share: () -> Unit, val rename: () -> Unit, val style: () -> Unit, val undo: () -> Unit, val delete: () -> Unit)
+class ListActions(val share: () -> Unit, val rename: () -> Unit, val style: () -> Unit, val undo: () -> Unit, val delete: () -> Unit, val openTree: ((ListItem) -> Unit)? = null)
 
 @Composable
 private fun SidebarRow(l: ListItem?, selected: Boolean, label: String? = null, onClick: () -> Unit) {

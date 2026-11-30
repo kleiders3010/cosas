@@ -5,6 +5,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import com.jurisgames.cosas.core.KtNode
 import com.jurisgames.cosas.core.NodeOptions
@@ -187,5 +188,31 @@ class DesktopHomeFlowTest {
         rule.setContent { CosasApp(n, openedCode = com.jurisgames.cosas.ui.BOX_LINK + box) }
         rule.waitUntil(5_000) { has("thing-Beach umbrella") && has("crumb-Box 7") } // pinned: the other home, at the box
         check(!has("joinCode")) // pinned: a box link never opens the join dialog
+    }
+
+    @Test
+    fun anImportCanGoIntoANewHomeThatOpens() {
+        val src = node()
+        val from = src.createList(null, "Old")
+        val box = src.setPlace(from.id, null, "Box 3", "")
+        src.setThing(from.id, null, ThingDraft("Tent", box, 1, 0, "", "", "", "", "", emptyList()))
+        val bytes = src.homeExportJson(from.id).toByteArray()
+        val n = node()
+        val l = n.createList(null, "Ours")
+        n.setThing(l.id, null, ThingDraft("Lamp", "", 1, 0, "", "", "", "", "", emptyList()))
+        File(n.dataDir(), "ui-last-list").writeText(l.id)
+        rule.setContent { CosasApp(n, onImport = { done -> done(bytes) }) }
+        click("listMenu")
+        click("importFile")
+        click("importAsNew") // pinned: APP-RULE 308, offered because "Ours" has things
+        waitTag("importNewName")
+        rule.onNodeWithTag("importNewName").performTextClearance()
+        type("importNewName", "Beach house")
+        click("importNewGo")
+        rule.waitUntil(10_000) { n.lists().any { it.name == "Beach house" && n.things(it.id).size == 1 } }
+        check(n.things(l.id).single().name == "Lamp") { "the open home stays as it was" } // pinned: the thing this test put there
+        val made = n.lists().single { it.name == "Beach house" }
+        rule.waitUntil(5_000) { File(n.dataDir(), "ui-last-list").readText().trim() == made.id } // the new home opens
+        check(hasWords("New home “Beach house”:"))
     }
 }
