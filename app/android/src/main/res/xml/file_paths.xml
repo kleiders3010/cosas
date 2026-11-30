@@ -2,4 +2,6 @@
 <!-- Shared exports only (a .tasklist file handed to the share sheet); nothing else. -->
 <paths>
     <cache-path name="exports" path="exports/" />
+    <!-- a photo the camera app writes for a thing (U-C2); deleted once read -->
+    <cache-path name="photos" path="photos/" />
 </paths>

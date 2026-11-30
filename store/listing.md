@@ -41,7 +41,7 @@ No account, no ads, no limit on how many things. Your inventory is encrypted on 
 • Prestá algo y mirá quién lo tiene y desde cuándo; marcá que volvió con un toque
 • Recordatorios de garantía un mes antes, una semana antes y el mismo día (apagados hasta que los activás)
 • Imprimí una lista por habitación con valores y totales, para el seguro o una mudanza (nunca tus notas)
-• Imprimí etiquetas para las cajas con un código QR: escaneala en la app y mirá qué tiene adentro
+• Imprimí etiquetas para las cajas con un código QR: escaneá una en la app y mirá qué tiene adentro
 • Exportá a una planilla (CSV) o a un archivo de Cosas, e importá un archivo de Cosas
 • Borrar una habitación no pierde nada: lo que tenía pasa al lugar que la contiene, con Deshacer
 • Compartí la casa con los que viven ahí: invitá con un enlace, un código QR u 8 palabras

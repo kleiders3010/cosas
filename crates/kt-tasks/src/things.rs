@@ -25,8 +25,8 @@ pub const MAX_TEXT: usize = 20_000;
 pub const MAX_THINGS: usize = 50_000;
 pub const MAX_PLACES: usize = 5_000;
 pub const MAX_QTY: i64 = 1_000_000;
-/// 10 million in any currency, in cents.
-pub const MAX_VALUE: i64 = 1_000_000_000;
+/// 100 billion in any currency, in cents (U-C8: 10 million was a car in pesos).
+pub const MAX_VALUE: i64 = 10_000_000_000_000;
 /// Places inside places, at most this deep (a loop can never be made).
 pub const MAX_DEPTH: usize = 12;
 
@@ -604,23 +604,25 @@ pub fn undo_import(doc: &LoroDoc, things: &[String], places: &[String], now_ms: 
 
 // ---------- CSV (insurance list) ----------
 
-fn csv_cell(t: &str) -> String {
+fn csv_cell(t: &str, sep: char) -> String {
     // a cell starting with = + - @ would run as a formula in a spreadsheet
     let t = if t.starts_with(['=', '+', '-', '@', '\t', '\r']) { format!("'{t}") } else { t.to_string() };
-    if t.contains([',', '"', '\n']) { format!("\"{}\"", t.replace('"', "\"\"")) } else { t }
+    if t.contains([sep, '"', '\n', '\r']) { format!("\"{}\"", t.replace('"', "\"\"")) } else { t }
 }
 
 /// Every thing as CSV (never photos): name, place path, quantity, value each, currency, bought, warranty, serial,
-/// tags, lent to, notes. `head` = the column names in the user's language.
-pub fn export_csv(doc: &LoroDoc, head: &[&str], home_cur: &str) -> String {
+/// tags, lent to, notes. `head` = the column names in the user's language. `semicolon`: ";" between cells and a
+/// decimal comma, what Excel set to Spanish (and most of Europe and Latin America) reads as columns (U-C4).
+pub fn export_csv(doc: &LoroDoc, head: &[&str], home_cur: &str, semicolon: bool) -> String {
+    let (sep, dec) = if semicolon { (';', ',') } else { (',', '.') };
     let ps = places(doc);
-    let mut out = head.iter().map(|h| csv_cell(h)).collect::<Vec<_>>().join(",");
+    let mut out = head.iter().map(|h| csv_cell(h, sep)).collect::<Vec<_>>().join(&sep.to_string());
     out.push('\n');
     for t in things(doc) {
-        let value = if t.value > 0 { format!("{}.{:02}", t.value / 100, t.value % 100) } else { String::new() };
+        let value = if t.value > 0 { format!("{}{dec}{:02}", t.value / 100, t.value % 100) } else { String::new() };
         let cur = if t.cur.is_empty() && t.value > 0 { home_cur.to_string() } else { t.cur.clone() };
         let row = [t.name.clone(), place_path(&ps, &t.place), t.qty.to_string(), value, cur, t.bought.clone(), t.warranty.clone(), t.serial.clone(), t.tags.join("; "), t.lent.clone(), t.notes.clone()];
-        out.push_str(&row.iter().map(|c| csv_cell(c)).collect::<Vec<_>>().join(","));
+        out.push_str(&row.iter().map(|c| csv_cell(c, sep)).collect::<Vec<_>>().join(&sep.to_string()));
         out.push('\n');
     }
     out
@@ -667,7 +669,7 @@ mod backup_tests {
     fn csv_cells_are_quoted_and_never_formulas() {
         let a = LoroDoc::new();
         set_thing(&a, None, &Draft { name: "=HYPERLINK(1)".into(), qty: 1, value: 1050, notes: "a, \"b\"".into(), ..Default::default() }, 1).unwrap();
-        let csv = export_csv(&a, &["Name", "Place", "Qty", "Value", "Cur", "Bought", "Warranty", "Serial", "Tags", "Lent", "Notes"], "EUR");
+        let csv = export_csv(&a, &["Name", "Place", "Qty", "Value", "Cur", "Bought", "Warranty", "Serial", "Tags", "Lent", "Notes"], "EUR", false);
         let row = csv.lines().nth(1).unwrap();
         assert!(row.starts_with("'=HYPERLINK(1),")); // pinned: formula disarmed
         assert!(row.contains("10.50,EUR")); // pinned: cents shown, home currency filled in
@@ -746,5 +748,22 @@ mod tests {
         assert_eq!((t.lent.as_str(), t.notes.as_str()), ("Tío Juan", "3 m")); // pinned: both edits kept
         lend(&a, &ladder, "", "2026-12-01").unwrap();
         assert!(thing(&a, &ladder).unwrap().lent_on.is_empty());
+    }
+}
+
+#[cfg(test)]
+mod csv_tests {
+    use super::*;
+
+    #[test]
+    fn spanish_excel_gets_semicolons_and_a_decimal_comma() {
+        let d = LoroDoc::new();
+        let p = set_place(&d, None, "Garaje; fondo", "", 1).unwrap();
+        let draft = Draft { name: "Taladro".into(), place: p, qty: 1, value: 28_500_000_00, cur: "ARS".into(), bought: String::new(), warranty: String::new(), serial: String::new(), notes: String::new(), tags: vec![] };
+        set_thing(&d, None, &draft, 2).unwrap();
+        let csv = export_csv(&d, &["Nombre", "Lugar", "Cuántas", "Valor", "Moneda", "Compra", "Garantía", "Serie", "Etiquetas", "Prestado", "Notas"], "ARS", true);
+        let row = csv.lines().nth(1).unwrap();
+        assert_eq!(row, "Taladro;\"Garaje; fondo\";1;28500000,00;ARS;;;;;;"); // pinned: ; between cells, decimal comma, a ; inside quotes
+        assert_eq!(thing(&d, &things(&d)[0].id).unwrap().value, 28_500_000_00); // pinned: 28.5 million kept as typed (U-C8)
     }
 }

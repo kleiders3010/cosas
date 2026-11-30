@@ -20,6 +20,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.testTag
 import com.jurisgames.cosas.ui.CosasApp
+import com.jurisgames.cosas.ui.boxOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -57,6 +58,19 @@ class MainActivity : ComponentActivity() {
                     val bytes = withContext(Dispatchers.IO) { Images.compress(this@MainActivity, uri) }
                     if (bytes != null) done(bytes) else Toast.makeText(this@MainActivity, tr("Couldn't read that image"), Toast.LENGTH_LONG).show()
                 }
+            }
+            // A photo with the camera app (U-C2): written to our cache through the FileProvider, shrunk, then deleted.
+            // No CAMERA permission is declared, so the camera app needs none from us.
+            var onShot by remember { mutableStateOf<((ByteArray) -> Unit)?>(null) }
+            val shotFile = remember { java.io.File(cacheDir, "photos").apply { mkdirs() }.resolve("shot.jpg") }
+            val shotUri = remember { androidx.core.content.FileProvider.getUriForFile(this@MainActivity, "$packageName.files", shotFile) }
+            val takePicture = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
+                val done = onShot
+                onShot = null
+                if (ok && done != null) scope.launch {
+                    val bytes = withContext(Dispatchers.IO) { Images.compress(this@MainActivity, shotUri).also { shotFile.delete() } }
+                    if (bytes != null) done(bytes) else Toast.makeText(this@MainActivity, tr("Couldn't read that image"), Toast.LENGTH_LONG).show()
+                } else shotFile.delete()
             }
             // Export: the person picks where the file goes (Downloads, Drive); never left in a cache (APP-RULE 226)
             var exporting by remember { mutableStateOf<ByteArray?>(null) }
@@ -134,6 +148,9 @@ class MainActivity : ComponentActivity() {
             CosasApp(node, onPrint = { name, html -> Print.page(this, name, html) }, onPickImage = { done ->
                 onPicked = done
                 pickImage.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            }, onTakePhoto = { done ->
+                onShot = done
+                runCatching { takePicture.launch(shotUri) }.onFailure { onShot = null; Toast.makeText(this@MainActivity, tr("No camera app found"), Toast.LENGTH_LONG).show() }
             }, decodeImage = Images::decode, dynamicScheme = if (Build.VERSION.SDK_INT >= 31) { dark -> if (dark) androidx.compose.material3.dynamicDarkColorScheme(this) else androidx.compose.material3.dynamicLightColorScheme(this) } else null, onShare = { link ->
                 startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, link), tr("Share invite")))
             }, update = update.value, required = required.value, onUpdate = { link ->
@@ -202,11 +219,11 @@ class MainActivity : ComponentActivity() {
         opened.value = ourLink(intent)
     }
 
-    /** Only a VIEW of one of our own join / link pages is taken from an intent (any app can send one). */
+    /** Only a VIEW of one of our own join / link / box pages is taken from an intent (any app can send one). */
     private fun ourLink(intent: Intent?): String? {
         if (intent?.action != Intent.ACTION_VIEW) return null
         val text = intent.dataString?.trim() ?: return null
-        return text.takeIf { INVITE_LINK.matches(it) }
+        return text.takeIf { INVITE_LINK.matches(it) || boxOf(it) != null } // a box label too (U-C3)
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {

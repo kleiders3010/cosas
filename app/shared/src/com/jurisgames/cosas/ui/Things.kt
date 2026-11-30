@@ -72,7 +72,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.jurisgames.cosas.core.FilePeek
 import com.jurisgames.cosas.core.HomeImported
+import com.jurisgames.cosas.core.KtNode
 import com.jurisgames.cosas.core.ListItem
+import androidx.compose.ui.semantics.contentDescription
 import com.jurisgames.cosas.core.PlaceItem
 import com.jurisgames.cosas.core.ThingDraft
 import com.jurisgames.cosas.core.ThingItem
@@ -136,7 +138,7 @@ fun parseMoney(s: String): Long? {
     if (groups.size > 1 && (groups[0].isEmpty() || groups[0].length > 3 || groups.drop(1).any { it.length != 3 })) return null
     val whole = (if (decimal) t.substring(0, last) else t).filter(Char::isDigit).ifEmpty { "0" }
     val frac = if (decimal) t.substring(last + 1).filter(Char::isDigit).padEnd(2, '0').take(2) else "00"
-    if (whole.length > 10) return null
+    if (whole.length > 12 || whole.toLong() > 100_000_000_000) return null // the core keeps up to 100 billion (U-C8)
     return whole.toLong() * 100 + frac.toLong()
 }
 
@@ -179,18 +181,52 @@ const val BOX_LINK = "https://apps.jurisgames.com/cosas/box/#"
 /** The place id in a scanned box label, or null when it isn't one. */
 fun boxOf(scanned: String): String? = scanned.trim().removePrefix(BOX_LINK).takeIf { scanned.trim().startsWith(BOX_LINK) && it.length == 16 && it.all { c -> c in '0'..'9' || c in 'a'..'f' } }
 
+/** A box to open, from a link or a scan (U-C3): [list] = switch to that home first, [place] = the box. */
+object BoxOpen {
+    var list by mutableStateOf<String?>(null)
+    var place by mutableStateOf<String?>(null)
+}
+
+/** The home that has this place (a box label from any of the person's homes). */
+fun findBox(node: KtNode, placeId: String): ListItem? =
+    runCatching { node.lists() }.getOrDefault(emptyList()).firstOrNull { l -> runCatching { node.places(l.id) }.getOrDefault(emptyList()).any { it.id == placeId } }
+
+/** U-C1: what Save writes when the thing may have changed elsewhere while the editor was open: a field the person
+ * left as it was when the editor opened ([start]) takes the thing's value [now], so nobody's change is put back. */
+fun mergeEdit(start: ThingDraft, mine: ThingDraft, now: ThingDraft): ThingDraft = ThingDraft(
+    if (mine.name == start.name.trim()) now.name else mine.name,
+    if (mine.place == start.place) now.place else mine.place,
+    if (mine.qty == start.qty.coerceAtLeast(1)) now.qty else mine.qty,
+    if (mine.value == start.value) now.value else mine.value,
+    if (mine.cur == start.cur || (start.cur.isEmpty() && mine.cur == homeCurrency())) now.cur else mine.cur,
+    if (mine.bought == start.bought) now.bought else mine.bought,
+    if (mine.warranty == start.warranty) now.warranty else mine.warranty,
+    if (mine.serial == start.serial.trim()) now.serial else mine.serial,
+    if (mine.notes == start.notes.trim()) now.notes else mine.notes,
+    if (mine.tags == start.tags) now.tags else mine.tags,
+)
+
+/** value x how many, never past the largest number (a value can be 100 billion and there can be a million). */
+fun times(value: Long, qty: Long): Long = runCatching { Math.multiplyExact(value, qty) }.getOrDefault(Long.MAX_VALUE)
+
+/** Spanish Excel (and Excel wherever the decimal mark is a comma) reads ";" CSV as columns (U-C4). */
+fun csvSemicolon(): Boolean = Lang.spanish || java.text.DecimalFormatSymbols.getInstance().decimalSeparator == ','
+
+/** Accent- and case-blind text, the core's fold for local filters. */
+fun foldLocal(t: String): String = java.text.Normalizer.normalize(t, java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}"), "").lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }.joinToString(" ")
+
 internal fun blankThing(place: String = "") = ThingDraft("", place, 1, 0, "", "", "", "", "", emptyList())
 private fun ThingItem.toDraft() = ThingDraft(name, place, qty, value, cur, bought, warranty, serial, notes, tags)
 
-/** Under a thing's name: "Garage › Box 3 · ×2 · Lent to Ana"; inside [within] (a place's path) only what is below it. */
+/** Under a thing's name: "Lent to Ana · Garage › Box 3 · ×2"; inside [within] (a place's path) only what is below it. */
 fun thingLine(t: ThingItem, showPlace: Boolean = true, within: String = ""): String = listOfNotNull(
+    t.lent.takeIf { it.isNotEmpty() }?.let { tr("Lent to {name}", "name" to it) }, // first: a one-line row cuts the end (U-C18)
     (if (within.isNotEmpty() && t.path.startsWith("$within › ")) t.path.removePrefix("$within › ") else t.path).takeIf { showPlace && it.isNotEmpty() },
     if (t.qty > 1) "×${t.qty}" else null,
-    t.lent.takeIf { it.isNotEmpty() }?.let { tr("Lent to {name}", "name" to it) },
 ).joinToString(" · ")
 
 /** A thing being written: its id (null = new). */
-data class ThingEdit(val id: String?, val draft: ThingDraft)
+data class ThingEdit(val id: String?, val draft: ThingDraft, /** the thing as it was when the editor opened (U-C1) */ val start: ThingDraft? = null)
 
 /**
  * A home: title bar, the things (searchable, by place), a thing's page and the editor. Back goes one step back.
@@ -239,12 +275,20 @@ private fun HomePaneInner(
     var reminders by remember { mutableStateOf(false) }
     var placesOpen by remember { mutableStateOf(false) }
     var sameAs by remember { mutableStateOf<Triple<ThingEdit, ThingDraft, ThingItem>?>(null) }
+    var sameAgain by remember { mutableStateOf(false) }
+    var pendingPhoto by remember { mutableStateOf<ByteArray?>(null) } // a new thing's photo, saved with it (U-C2)
+    var editRound by remember { mutableStateOf(0) }
     var importing by remember { mutableStateOf<ByteArray?>(null) }
     var deletedOpen by remember { mutableStateOf(false) }
     var printOpen by remember { mutableStateOf(false) }
     // a file picked after Android closed the app comes back through PendingImport (U-R22)
     PendingImport.bytes?.let { b -> LaunchedEffect(b) { PendingImport.bytes = null; importing = b } }
     keyAdd?.value?.let { k -> LaunchedEffect(k) { editing = ThingEdit(null, blankThing(place)); keyAdd.value = null } }
+    BoxOpen.place?.let { b ->
+        LaunchedEffect(b, list.id) {
+            if (BoxOpen.list == null && runCatching { node.places(list.id) }.getOrDefault(emptyList()).any { it.id == b }) { place = b; open = null; BoxOpen.place = null }
+        }
+    }
     HomeKeys.key?.let { k ->
         LaunchedEffect(k) {
             if (editing != null) return@LaunchedEffect
@@ -267,16 +311,28 @@ private fun HomePaneInner(
         }
     }
     fun say(message: String) { scope.launch { snackbar.showSnackbar(message) } }
+    fun scanBox(scan: (onResult: (String) -> Unit) -> Unit) = scan { text ->
+        val b = boxOf(text)
+        when {
+            b == null -> say(tr("That isn't a box label."))
+            runCatching { node.places(list.id) }.getOrDefault(emptyList()).any { it.id == b } -> { place = b; open = null }
+            else -> findBox(node, b)?.let { other -> BoxOpen.list = other.id; BoxOpen.place = b } ?: say(tr("That box isn't in any of your homes."))
+        }
+    }
     val others = members.filter { !it.isMe }.joinToString { personLabel(it, members) }
 
-    fun saved(e: ThingEdit, d: ThingDraft) {
-        runCatching { node.setThing(list.id, e.id, d) }
+    fun saved(e: ThingEdit, d: ThingDraft, again: Boolean = false) {
+        // U-C1: what changed on another device while the editor was open stays
+        val write = e.start?.let { s -> e.id?.let { id -> runCatching { node.thing(list.id, id) }.getOrNull()?.let { mergeEdit(s, d, it.toDraft()) } } } ?: d
+        runCatching { node.setThing(list.id, e.id, write) }
             .onSuccess { newId ->
-                ThingDrafts.clear(node.dataDir(), list.id); editing = null; restored = false
-                if (e.id == null) {
-                    open = newId
-                    undoable(tr("Added {name}", "name" to d.name.trim())) { node.deleteThing(list.id, newId, false) }
-                }
+                ThingDrafts.clear(node.dataDir(), list.id); restored = false
+                if (e.id == null) pendingPhoto?.let { b -> runCatching { node.setThingPhoto(list.id, newId, b) } }
+                pendingPhoto = null
+                // U-C2: a new thing stays in the list (the next one is one tap away); "Save and add another" keeps the place
+                editing = if (again) ThingEdit(null, blankThing(d.place)) else null
+                if (again) editRound++
+                if (e.id == null) undoable(tr("Added {name}", "name" to d.name.trim())) { node.deleteThing(list.id, newId, false) }
                 env.changed()
             }
             .onFailure { say(homeError(it)) }
@@ -284,18 +340,19 @@ private fun HomePaneInner(
 
     editing?.let { e ->
         val places = remember(node, env.version, list.id) { runCatching { node.places(list.id) }.getOrDefault(emptyList()) }
-        CompositionLocalProvider(LocalBack provides env.backHandler) {
+        CompositionLocalProvider(LocalBack provides env.backHandler) { androidx.compose.runtime.key(editRound) {
             ThingEditor(e.draft, isNew = e.id == null, restored = restored, places = places,
+                photo = pendingPhoto, onPhoto = { pendingPhoto = it }, pick = env.onPickImage, take = env.onTakePhoto,
                 onChange = { ThingDrafts.save(node.dataDir(), list.id, e.copy(draft = it)) },
-                onCancel = { ThingDrafts.clear(node.dataDir(), list.id); editing = null; restored = false },
-                onNewPlace = { name, inside -> runCatching { node.setPlace(list.id, null, name, inside) }.onFailure { say(homeError(it)) }.getOrNull().also { env.changed() } }) { draft ->
+                onCancel = { ThingDrafts.clear(node.dataDir(), list.id); editing = null; restored = false; pendingPhoto = null },
+                onNewPlace = { name, inside -> runCatching { node.setPlace(list.id, null, name, inside) }.onFailure { say(homeError(it)) }.getOrNull().also { env.changed() } }) { draft, again ->
                 // the same thing twice (two people adding the drill): asked first, never refused (rule 297)
                 val same = runCatching { node.sameNameThing(list.id, draft.name, e.id.orEmpty()) }.getOrNull()
-                if (e.id == null && same != null) sameAs = Triple(e, draft, same) else saved(e, draft)
+                if (e.id == null && same != null) { sameAs = Triple(e, draft, same); sameAgain = again } else saved(e, draft, again)
             }
-        }
+        } }
         sameAs?.let { (e2, draft, same) ->
-            SameThingDialog(draft.name, same, onClose = { sameAs = null }, onNew = { sameAs = null; saved(e2, draft) }, onOpen = {
+            SameThingDialog(draft.name, same, onClose = { sameAs = null }, onNew = { sameAs = null; saved(e2, draft, sameAgain) }, onOpen = {
                 sameAs = null
                 ThingDrafts.clear(node.dataDir(), list.id); editing = null; restored = false
                 open = same.id
@@ -310,7 +367,7 @@ private fun HomePaneInner(
             LaunchedEffect(id) { open = null } // deleted here or on another device
             return
         }
-        ThingView(env, list, t, accent, onBack = { open = null }, onEdit = { editing = ThingEdit(t.id, t.toDraft()) },
+        ThingView(env, list, t, accent, onBack = { open = null }, onEdit = { editing = ThingEdit(t.id, t.toDraft(), t.toDraft()) },
             onPlace = { p -> open = null; place = p },
             say = ::say, undoable = ::undoable, sharedWith = if (shared) others else "",
             onDelete = {
@@ -327,6 +384,8 @@ private fun HomePaneInner(
             if (onMenu != null) IconButton(onClick = onMenu, modifier = Modifier.testTag("menu")) { Icon(Ic.Menu, tr("Menu")) } else Spacer(Modifier.width(16.dp))
             Text(list.name, style = MaterialTheme.typography.headlineSmall, color = accent, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).testTag("title"))
             Row(horizontalArrangement = Arrangement.spacedBy((-6).dp)) { for (p in members.filter { !it.isMe }.take(4)) Avatar(p) }
+            // U-C3: the scanner one tap away, where the person stands in front of a box
+            env.onScan?.let { scan -> IconButton(onClick = { scanBox(scan) }, modifier = Modifier.testTag("scanBox")) { Icon(Ic.QrScan, tr("Scan a box label")) } }
             IconButton(onClick = listMenu.share, modifier = Modifier.testTag("share")) { Icon(Ic.PersonAdd, if (shared) tr("Invite") else tr("Share")) }
             Box {
                 IconButton(onClick = { menuOpen = true }, modifier = Modifier.testTag("listMenu")) { Icon(Ic.More, tr("More")) }
@@ -338,9 +397,7 @@ private fun HomePaneInner(
                     item(if (shared) tr("Invite someone") else tr("Share with the household…"), "menuShare", listMenu.share)
                     item(tr("Places (rooms, shelves, boxes)"), "menuPlaces") { placesOpen = true }
                     env.onScan?.let { scan ->
-                        item(tr("Scan a box label"), "menuScanBox") {
-                            scan { text -> val b = boxOf(text); if (b != null && runCatching { node.places(list.id) }.getOrDefault(emptyList()).any { it.id == b }) place = b else say(tr("That isn't a box label from this home.")) }
-                        }
+                        item(tr("Scan a box label"), "menuScanBox") { scanBox(scan) }
                     }
                     if (env.onPrint != null) item(tr("Print lists and box labels"), "menuPrint") { printOpen = true }
                     if (PhoneHooks.askNotifications != null) item(tr("Warranty reminders"), "menuReminders") { reminders = true }
@@ -348,10 +405,10 @@ private fun HomePaneInner(
                     item(tr("Color and icon"), "styleOpen", listMenu.style)
                     if (env.onExport != null) {
                         item(tr("Export for a spreadsheet (CSV, not encrypted)"), "exportCsv") {
-                            runCatching { env.onExport?.invoke(exportName(list) + ".csv", "text/csv", node.homeExportCsv(list.id, csvHead(), homeCurrency()).toByteArray(Charsets.UTF_8)) }
+                            runCatching { env.onExport?.invoke(exportName(list) + ".csv", "text/csv", ("\uFEFF" + node.homeExportCsv(list.id, csvHead(), homeCurrency(), csvSemicolon())).toByteArray(Charsets.UTF_8)) }
                                 .onFailure { say(tr("Couldn't export. Try again.")) }
                         }
-                        item(tr("Export as a Cosas file (JSON, not encrypted)"), "exportJson") {
+                        item(tr("Export as a Cosas file (JSON, no photos, not encrypted)"), "exportJson") {
                             runCatching { env.onExport?.invoke(exportName(list) + ".json", "application/json", node.homeExportJson(list.id).toByteArray(Charsets.UTF_8)) }
                                 .onFailure { say(tr("Couldn't export. Try again.")) }
                         }
@@ -458,7 +515,7 @@ private fun ThingList(env: Env, list: ListItem, accent: Color, place: String, on
     }
     val all = found ?: return // the first read, a moment
     val here = places.find { it.id == place }
-    if (all.isEmpty() && query.isBlank() && place.isEmpty()) {
+    if (all.isEmpty() && query.isBlank() && place.isEmpty() && places.isEmpty()) {
         Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(tr("Add the things you want to find again, or that are worth something."), style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("emptyHome"))
             Text(tr("Say where each one is: a room, a shelf, a box. Then anyone in the home can find it, see who borrowed it, and know when its warranty ends."),
@@ -497,20 +554,29 @@ private fun ThingList(env: Env, list: ListItem, accent: Color, place: String, on
             if (soon.isNotEmpty()) FilterChip(only == "warranty", { only = if (only == "warranty") "" else "warranty" }, label = { Text(tr("Warranty ends soon ({n})", "n" to soon.size)) }, modifier = Modifier.testTag("chipWarranty"))
         }
         val inner = places.filter { it.inside == place }
+        val words = foldLocal(query).split(' ').filter { it.isNotEmpty() }
+        val placesFound = if (words.isEmpty()) emptyList() else places.filter { p -> words.all { foldLocal(p.name).contains(it) } && (here == null || p.path.startsWith(here.path + " › ")) }
         val count = when {
-            shown.isEmpty() && query.isNotBlank() -> tr("Nothing matches \"{q}\"", "q" to query.trim())
+            shown.isEmpty() && query.isNotBlank() && placesFound.isEmpty() -> tr("Nothing matches \"{q}\"", "q" to query.trim())
+            shown.isEmpty() && query.isNotBlank() -> tr("{n} things", "n" to 0)
             shown.isEmpty() -> tr("Nothing here yet")
             shown.size == 1 -> tr("1 thing")
             else -> tr("{n} things", "n" to shown.size)
         }
         Text(count, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 2.dp).semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite }.testTag("thingCount"))
+        if (here != null && query.isNotBlank()) TextButton(onClick = { onPlace("") }, modifier = Modifier.padding(horizontal = 8.dp).heightIn(min = 48.dp).testTag("searchEverywhere")) {
+            Text(tr("Search all of {home}", "home" to list.name))
+        }
+        if (all.isEmpty() && query.isBlank() && place.isEmpty() && only.isEmpty()) Text(tr("Now add things: open a place, or tap Add a thing."),
+            style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp).testTag("addHint"))
         LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
             // the places inside this one come first, like folders
             if (query.isBlank() && only.isEmpty()) items(inner, key = { "p:" + it.id }) { p ->
                 val n = all.count { t -> t.place == p.id || places.any { it.id == t.place && it.path.startsWith(p.path + " › ") } }
                 PlaceRow(p, n) { onPlace(p.id) }
             }
+            if (query.isNotBlank()) items(placesFound, key = { "f:" + it.id }) { p -> PlaceRow(p, -1, sub = p.path) { query = ""; onPlace(p.id) } }
             items(shown, key = { it.id }) { t -> ThingRow(t, showPlace = t.place != place, within = here?.path.orEmpty()) { onOpen(t.id) } }
             item { Spacer(Modifier.size(80.dp)) }
         }
@@ -524,7 +590,7 @@ private fun ThingList(env: Env, list: ListItem, accent: Color, place: String, on
 
 /** A place in the list, like a folder: name and how many things are in it (places inside it included). */
 @Composable
-fun PlaceRow(p: PlaceItem, n: Int, onClick: () -> Unit) {
+fun PlaceRow(p: PlaceItem, n: Int, sub: String? = null, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 20.dp, vertical = 8.dp).testTag("place-" + p.name),
         verticalAlignment = Alignment.CenterVertically,
@@ -535,7 +601,7 @@ fun PlaceRow(p: PlaceItem, n: Int, onClick: () -> Unit) {
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(p.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(when (n) { 0 -> tr("Empty"); 1 -> tr("1 thing"); else -> tr("{n} things", "n" to n) }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(sub ?: when (n) { 0 -> tr("Empty"); 1 -> tr("1 thing"); else -> tr("{n} things", "n" to n) }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Icon(Ic.Right, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -610,11 +676,11 @@ private fun ThingView(
             Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(tr("Where") + ": ", style = MaterialTheme.typography.bodyMedium)
-                    if (t.place.isEmpty()) Text(tr("not said"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (t.place.isEmpty() || t.path.isEmpty()) Text(tr("not said"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     else TextButton(onClick = { onPlace(t.place) }, modifier = Modifier.testTag("thingPlace")) { Text(t.path) }
                 }
                 if (t.qty > 1) Text(tr("How many") + ": " + t.qty, modifier = Modifier.testTag("fact"))
-                if (t.value > 0) Text(tr("Value") + ": " + moneyText(t.value, t.cur) + if (t.qty > 1) " " + tr("each ({total} in all)", "total" to moneyText(t.value * t.qty, t.cur)) else "", modifier = Modifier.testTag("fact"))
+                if (t.value > 0) Text(tr("Value") + ": " + moneyText(t.value, t.cur) + if (t.qty > 1) " " + tr("each ({total} in all)", "total" to moneyText(times(t.value, t.qty), t.cur)) else "", modifier = Modifier.testTag("fact"))
                 if (t.bought.isNotEmpty()) Text(tr("Bought") + ": " + shortDate(t.bought), modifier = Modifier.testTag("fact"))
                 if (t.warranty.isNotEmpty()) {
                     val ended = t.warranty < today()
@@ -683,7 +749,7 @@ private fun LendDialog(name: String, onClose: () -> Unit, onLend: (String, Strin
     var day by rememberSaveable { mutableStateOf(today()) }
     var picking by remember { mutableStateOf(false) }
     AlertDialog(
-        onDismissRequest = onClose,
+        onDismissRequest = { if (who.isBlank()) onClose() },
         title = { Text(tr("Lend {name}", "name" to name)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -798,7 +864,7 @@ private fun PlaceEditDialog(places: List<PlaceItem>, start: PlaceItem?, inside: 
     // a place can't go inside itself or inside one of its own boxes
     val allowed = if (start == null) places else places.filter { it.id != start.id && !it.path.startsWith(start.path + " › ") }
     AlertDialog(
-        onDismissRequest = onClose,
+        onDismissRequest = { if (name == start?.name.orEmpty()) onClose() },
         title = { Text(if (start == null) tr("New place") else tr("Edit {name}", "name" to start.name)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -831,7 +897,13 @@ private fun ThingEditor(
     onChange: (ThingDraft) -> Unit, onCancel: () -> Unit,
     /** Make a place right here (name, inside): its id, or null when it failed. */
     onNewPlace: (String, String) -> String?,
-    onSave: (ThingDraft) -> Unit,
+    /** A new thing's photo, held until Save (U-C2). */
+    photo: ByteArray? = null,
+    onPhoto: (ByteArray?) -> Unit = {},
+    pick: ((onPicked: (ByteArray) -> Unit) -> Unit)? = null,
+    take: ((onPicked: (ByteArray) -> Unit) -> Unit)? = null,
+    /** The draft, and true for "Save and add another". */
+    onSave: (ThingDraft, Boolean) -> Unit,
 ) {
     var name by remember { mutableStateOf(start.name) }
     var place by remember { mutableStateOf(start.place) }
@@ -854,10 +926,10 @@ private fun ThingEditor(
         notes.trim(), tags.split(',', '\n').map { it.trim() }.filter { it.isNotEmpty() })
     // a draft brought back after the app closed counts as changed: closing it asks, never drops it silently
     val changed = restored || now() != start.copy(name = start.name.trim(), qty = start.qty.coerceAtLeast(1), cur = start.cur.ifEmpty { homeCurrency() })
-    fun save() {
+    fun save(again: Boolean = false) {
         noName = name.isBlank()
         badValue = parseMoney(value) == null
-        if (!noName && !badValue) onSave(now())
+        if (!noName && !badValue) onSave(now(), again)
     }
     LaunchedEffect(name, place, qty, value, cur, bought, warranty, serial, tags, notes) { onChange(now()) }
     val leave = { if (changed) asked = true else onCancel() }
@@ -868,7 +940,7 @@ private fun ThingEditor(
             IconButton(onClick = leave, modifier = Modifier.testTag("editorClose")) { Icon(Ic.Close, tr("Close")) }
             Text(if (isNew) tr("New thing") else tr("Edit"), style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f).semantics { heading() })
-            Button(onClick = ::save, modifier = Modifier.heightIn(min = 48.dp).testTag("saveThing")) { Text(tr("Save")) }
+            Button(onClick = { save() }, modifier = Modifier.heightIn(min = 48.dp).testTag("saveThing")) { Text(tr("Save")) }
         }
         if (restored) Text(tr("This is what you were writing when the app closed."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.padding(horizontal = 20.dp).testTag("restoredDraft"))
@@ -876,29 +948,38 @@ private fun ThingEditor(
             OutlinedTextField(name, { name = it; noName = false }, singleLine = true, label = { Text(tr("What is it")) }, isError = noName,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences), modifier = Modifier.fillMaxWidth().testTag("thingName"))
             if (noName) Text(tr("Write a name."), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            if (isNew && (pick != null || take != null)) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (photo != null) {
+                    Text(tr("Photo added"), color = MaterialTheme.colorScheme.primary, modifier = Modifier.align(Alignment.CenterVertically).testTag("editorPhotoAdded"))
+                    TextButton(onClick = { onPhoto(null) }, modifier = Modifier.heightIn(min = 48.dp).testTag("editorPhotoRemove")) { Text(tr("Remove the photo")) }
+                } else {
+                    take?.let { t -> OutlinedButton(onClick = { t { onPhoto(it) } }, modifier = Modifier.heightIn(min = 48.dp).testTag("editorTakePhoto")) { Text(tr("Take a photo")) } }
+                    pick?.let { p -> OutlinedButton(onClick = { p { onPhoto(it) } }, modifier = Modifier.heightIn(min = 48.dp).testTag("editorChoosePhoto")) { Text(tr("Choose a photo")) } }
+                }
+            }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 OutlinedButton(onClick = { choosing = true }, modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("thingPlace")) {
                     Text(tr("Where: {place}", "place" to (places.find { it.id == place }?.path ?: tr("not said"))), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
                 TextButton(onClick = { newPlace = true }, modifier = Modifier.heightIn(min = 48.dp).testTag("newPlaceHere")) { Text(tr("New place")) }
             }
+            // U-C11: the value gets the whole width (a 360 dp phone with big text cut it)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(qty, { qty = it.filter(Char::isDigit).take(7) }, singleLine = true, label = { Text(tr("How many")) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.width(110.dp).testTag("thingQty"))
-                OutlinedTextField(value, { value = it.take(16); badValue = false }, singleLine = true, label = { Text(tr("Value each")) }, isError = badValue,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f).testTag("thingValue"))
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f).testTag("thingQty"))
                 OutlinedTextField(cur, { cur = it.filter(Char::isLetter).take(3).uppercase() }, singleLine = true, label = { Text(tr("Currency")) },
-                    modifier = Modifier.width(96.dp).testTag("thingCur"))
+                    modifier = Modifier.weight(1f).testTag("thingCur"))
             }
-            if (badValue) Text(tr("Write the value as a number, like 12.50."), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                DayButton(tr("Bought"), bought, "thingBought", Modifier.weight(1f), onPick = { pickBought = true }) { bought = "" }
-                DayButton(tr("Warranty until"), warranty, "thingWarranty", Modifier.weight(1f), onPick = { pickWarranty = true }) { warranty = "" }
-            }
+            OutlinedTextField(value, { value = it.take(20); badValue = false }, singleLine = true, label = { Text(tr("Value each")) }, isError = badValue,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth().testTag("thingValue"))
+            if (badValue) Text(tr("Write the value as a number up to 100,000,000,000, like 12.50."), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            DayButton(tr("Bought"), bought, "thingBought", Modifier.fillMaxWidth(), onPick = { pickBought = true }) { bought = "" }
+            DayButton(tr("Warranty until"), warranty, "thingWarranty", Modifier.fillMaxWidth(), onPick = { pickWarranty = true }) { warranty = "" }
             OutlinedTextField(serial, { serial = it }, singleLine = true, label = { Text(tr("Serial or model number")) }, modifier = Modifier.fillMaxWidth().testTag("thingSerial"))
             OutlinedTextField(tags, { tags = it }, singleLine = true, label = { Text(tr("Tags, with commas (tools, camping)")) }, modifier = Modifier.fillMaxWidth().testTag("thingTags"))
             OutlinedTextField(notes, { notes = it }, minLines = 3, label = { Text(tr("Notes (where it came from, how to use it)")) },
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences), modifier = Modifier.fillMaxWidth().testTag("notesField"))
+            if (isNew) OutlinedButton(onClick = { save(again = true) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("saveAndAdd")) { Text(tr("Save and add another")) }
             Spacer(Modifier.size(24.dp))
         }
     }
@@ -921,7 +1002,7 @@ private fun DayButton(label: String, day: String, tag: String, modifier: Modifie
         OutlinedButton(onClick = onPick, modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag(tag)) {
             Text(if (day.isEmpty()) label else "$label: ${shortDate(day)}", maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
-        if (day.isNotEmpty()) IconButton(onClick = onClear, modifier = Modifier.testTag("$tag-clear")) { Icon(Ic.Close, tr("Clear")) }
+        if (day.isNotEmpty()) IconButton(onClick = onClear, modifier = Modifier.testTag("$tag-clear")) { Icon(Ic.Close, tr("Clear the date: {what}", "what" to label)) }
     }
 }
 
@@ -937,6 +1018,10 @@ object ThingDrafts {
         val d = e.draft
         p["id"] = e.id.orEmpty(); p["name"] = d.name; p["place"] = d.place; p["qty"] = d.qty.toString(); p["value"] = d.value.toString(); p["cur"] = d.cur
         p["bought"] = d.bought; p["warranty"] = d.warranty; p["serial"] = d.serial; p["notes"] = d.notes; p["tags"] = d.tags.joinToString("\n")
+        e.start?.let { s ->
+            p["s.on"] = "1"; p["s.name"] = s.name; p["s.place"] = s.place; p["s.qty"] = s.qty.toString(); p["s.value"] = s.value.toString(); p["s.cur"] = s.cur
+            p["s.bought"] = s.bought; p["s.warranty"] = s.warranty; p["s.serial"] = s.serial; p["s.notes"] = s.notes; p["s.tags"] = s.tags.joinToString("\n")
+        }
         val f = file(dataDir, listId)
         val tmp = java.io.File(f.path + ".tmp")
         tmp.writer(Charsets.UTF_8).use { p.store(it, null) }
@@ -949,8 +1034,9 @@ object ThingDrafts {
         val p = java.util.Properties().apply { f.reader(Charsets.UTF_8).use { load(it) } }
         fun g(k: String) = p.getProperty(k).orEmpty()
         if (g("name").isEmpty() && g("notes").isEmpty()) return null // nothing written yet
-        ThingEdit(g("id").ifEmpty { null }, ThingDraft(g("name"), g("place"), g("qty").toLongOrNull() ?: 1, g("value").toLongOrNull() ?: 0, g("cur"), g("bought"), g("warranty"), g("serial"), g("notes"),
-            g("tags").lines().filter { it.isNotBlank() }))
+        fun d(x: String) = ThingDraft(g(x + "name"), g(x + "place"), g(x + "qty").toLongOrNull() ?: 1, g(x + "value").toLongOrNull() ?: 0, g(x + "cur"), g(x + "bought"), g(x + "warranty"), g(x + "serial"), g(x + "notes"),
+            g(x + "tags").lines().filter { it.isNotBlank() })
+        ThingEdit(g("id").ifEmpty { null }, d(""), if (g("s.on") == "1") d("s.") else null)
     }.getOrNull()
 
     fun clear(dataDir: String, listId: String) { runCatching { file(dataDir, listId).delete() } }
@@ -1075,14 +1161,14 @@ fun listHtml(title: String, things: List<ThingItem>, homeCur: String): String {
     for (h in listOf(tr("Name"), tr("Place"), tr("How many"), tr("Value"), tr("Bought"), tr("Warranty until"), tr("Serial number"))) sb.append("<th>").append(esc(h)).append("</th>")
     sb.append("</tr>")
     for (t in things) {
-        val v = if (t.value > 0) moneyText(t.value * t.qty, t.cur.ifEmpty { homeCur }) else ""
+        val v = if (t.value > 0) moneyText(times(t.value, t.qty), t.cur.ifEmpty { homeCur }) else ""
         sb.append("<tr><td>").append(esc(t.name)).append("</td><td>").append(esc(t.path)).append("</td><td class=\"n\">").append(t.qty)
             .append("</td><td class=\"n\">").append(esc(v)).append("</td><td>").append(esc(t.bought)).append("</td><td>").append(esc(t.warranty))
             .append("</td><td>").append(esc(t.serial)).append("</td></tr>")
     }
     sb.append("</table>")
     if (things.isEmpty()) sb.append("<p>").append(esc(tr("Nothing here yet"))).append("</p>")
-    val totals = things.filter { it.value > 0 }.groupBy { it.cur.ifEmpty { homeCur } }.mapValues { (_, v) -> v.sumOf { it.value * it.qty } }
+    val totals = things.filter { it.value > 0 }.groupBy { it.cur.ifEmpty { homeCur } }.mapValues { (_, v) -> v.fold(0L) { a, x -> val s = a + times(x.value, x.qty); if (s < a) Long.MAX_VALUE else s } }
     for ((cur, cents) in totals) sb.append("<h2>").append(esc(tr("Total: {sum}", "sum" to moneyText(cents, cur)))).append("</h2>")
     return page(title, sb.toString())
 }
@@ -1167,13 +1253,15 @@ fun PhotoHeader(env: Env, list: ListItem, t: ThingItem, say: (String) -> Unit, u
     }
     Box(Modifier.padding(start = 20.dp, top = 4.dp, bottom = 8.dp)) {
         Box(Modifier.clip(RoundedCornerShape(24.dp)).clickable(role = Role.Button,
-            onClickLabel = if (has) tr("Change the photo") else tr("Add a photo")) { if (has) menu = true else choose() }.testTag("photoButton")) {
+            onClickLabel = if (has) tr("Change the photo") else tr("Add a photo")) { if (has) menu = true else choose() }
+            .semantics { contentDescription = if (has) tr("Photo of {name}", "name" to t.name) else tr("Add a photo") }.testTag("photoButton")) {
             ThingPhoto(t, 120.dp)
         }
         if (!has) Text(tr("Add a photo"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.align(Alignment.CenterStart).padding(start = 132.dp))
         DropdownMenu(menu, { menu = false }) {
             DropdownMenuItem(text = { Text(tr("Change the photo")) }, onClick = { menu = false; choose() }, modifier = Modifier.testTag("photoChange"))
+            env.onTakePhoto?.let { take -> DropdownMenuItem(text = { Text(tr("Take a photo")) }, onClick = { menu = false; take { bytes -> runCatching { env.node.setThingPhoto(list.id, t.id, bytes) }.fold({ env.changed() }, { say(userError(it, tr("Couldn't save. Try again."))) }) } }, modifier = Modifier.testTag("photoTake")) }
             DropdownMenuItem(text = { Text(tr("Remove the photo")) }, onClick = {
                 menu = false
                 val old = runCatching { env.node.thingPhoto(list.id, t.id) }.getOrNull()

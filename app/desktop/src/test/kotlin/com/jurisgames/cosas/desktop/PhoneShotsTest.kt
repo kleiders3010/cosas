@@ -31,12 +31,20 @@ class PhoneShotsTest {
     private fun t(en: String, sp: String) = if (es) sp else en
     private val out = System.getProperty("kt.shots")?.takeIf { it.isNotBlank() }?.let { File(it).apply { mkdirs() } }
 
+    // U-C12: money as the shot's reader writes it (US dollars in English, Argentine pesos in Spanish)
+    private fun <T> inLocale(f: () -> T): T {
+        val old = java.util.Locale.getDefault()
+        java.util.Locale.setDefault(if (es) java.util.Locale.forLanguageTag("es-AR") else java.util.Locale.US)
+        try { return f() } finally { java.util.Locale.setDefault(old) }
+    }
+    private fun v(usd: Long) = if (es) usd * 1000 else usd
+
     @Test
-    fun phone() = flow(if (store) 1080 else 412, if (store) 1920 else 860, fit = false)
+    fun phone() = inLocale { flow(if (store) 1080 else 412, if (store) 1920 else 860, fit = false) }
 
     /** APP-RULES 196: the same screens on a small phone (360 dp), every fixed button wholly on screen (PhoneFit.kt). */
     @Test
-    fun everyButtonFitsASmallPhone() { if (!store) flow(360, 760, fit = true) }
+    fun everyButtonFitsASmallPhone() { if (!store) inLocale { flow(360, 760, fit = true) } }
 
     private fun flow(w: Int, h: Int, fit: Boolean) = runDesktopComposeUiTest(width = w, height = h) {
         val problems = mutableListOf<String>()
@@ -57,7 +65,7 @@ class PhoneShotsTest {
         val soon = java.time.LocalDate.now().plusDays(20).toString()
         val later = java.time.LocalDate.now().plusYears(1).toString()
         fun thing(name: String, at: String, qty: Long = 1, value: Long = 0, warranty: String = "", serial: String = "", notes: String = "", tags: List<String> = emptyList()) =
-            n.setThing(l.id, null, ThingDraft(name, at, qty, value, "", if (warranty.isEmpty()) "" else "2025-03-14", warranty, serial, notes, tags))
+            n.setThing(l.id, null, ThingDraft(name, at, qty, v(value), t("USD", "ARS"), if (warranty.isEmpty()) "" else "2025-03-14", warranty, serial, notes, tags))
         val drill = thing(t("Cordless drill", "Taladro inalámbrico"), shelf, value = 89_00, warranty = soon, serial = "GSR-120-LI 3 601", notes = t("Two batteries, charger in the same case.", "Dos baterías; el cargador va en la misma valija."), tags = listOf(t("tools", "herramientas")))
         thing(t("Tent (4 people)", "Carpa (4 personas)"), camping, value = 140_00, tags = listOf("camping"))
         thing(t("Sleeping bags", "Bolsas de dormir"), camping, qty = 3, value = 35_00, tags = listOf("camping"))
@@ -68,8 +76,8 @@ class PhoneShotsTest {
         thing(t("Coffee machine", "Cafetera"), kitchen, value = 120_00, warranty = later)
         thing(t("Stand mixer", "Batidora"), kitchen, value = 95_00)
         setContent {
-            if (store) androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(2.625f)) { CosasApp(n) }
-            else CosasApp(n)
+            if (store) androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(2.625f)) { CosasApp(n, onPickImage = {}) }
+            else CosasApp(n, onPickImage = {})
         }
         fun waitTag(tag: String) = waitUntil(timeoutMillis = 5_000) { onAllNodes(hasTestTag(tag), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         fun tap(tag: String) { waitTag(tag); onAllNodes(hasTestTag(tag))[0].performClick() }

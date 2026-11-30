@@ -12,6 +12,6 @@ fn main() {
             let _ = t::place_path(&ps, &p.id);
         }
         let _ = t::totals(&v, &ps, "USD");
-        let _ = t::export_csv(d, &[], "USD");
+        let _ = t::export_csv(d, &[], "USD", false);
     });
 }

@@ -10,6 +10,9 @@ import com.jurisgames.cosas.ui.listHtml
 import com.jurisgames.cosas.ui.moneyField
 import com.jurisgames.cosas.ui.parseMoney
 import com.jurisgames.cosas.ui.thingLine
+import com.jurisgames.cosas.ui.mergeEdit
+import com.jurisgames.cosas.ui.times
+import com.jurisgames.cosas.core.ThingDraft
 import com.jurisgames.cosas.ui.warrantyDue
 import com.jurisgames.cosas.ui.warrantyNote
 import org.junit.Test
@@ -59,8 +62,15 @@ class HomeWordsTest {
         check("Drill" in page && "Garage › Box 3" in page)
         check("under the mat" !in page && "Ana" !in page) { page } // pinned: never notes or the lender
         check("Total" in page)
-        check(thingLine(thing("Drill", lent = "Ana", qty = 2)) == "Garage › Box 3 · ×2 · Lent to Ana") // pinned: where, how many, who has it
+        check(thingLine(thing("Drill", lent = "Ana", qty = 2)) == "Lent to Ana · Garage › Box 3 · ×2") // pinned: who has it first (U-C18), where, how many
         check(thingLine(thing("Drill"), within = "Garage") == "Box 3") // pinned: inside Garage only what is below it
+        // U-C1: an editor opened before Sam moved the drill and wrote a note saves only what Ana changed (the serial)
+        val start = ThingDraft("Drill", "garage", 1, 0, "EUR", "", "", "", "", emptyList())
+        val sam = start.copy(place = "shed", notes = "the left foot is loose")
+        val ana = start.copy(serial = "GSR-1")
+        check(mergeEdit(start, ana, sam) == sam.copy(serial = "GSR-1")) // pinned: both changes kept
+        check(mergeEdit(start, ana.copy(place = "attic"), sam).place == "attic") // pinned: what Ana changed herself wins
+        check(times(100_000_000_000_00, 1_000_000) == Long.MAX_VALUE) // pinned: never wraps negative
         check(thingLine(thing("Drill"), within = "Garage › Box 3") == "Garage › Box 3") // pinned: a thing right here keeps its path (the list hides it: showPlace)
     }
 }

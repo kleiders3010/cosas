@@ -63,7 +63,8 @@ class DesktopHomeFlowTest {
         rule.waitUntil(5_000) { n.things(l.id).size == 1 }
         val t = n.things(l.id).single()
         check(t.path == "Garage" && t.value == 12_050L) { t.toString() } // pinned: "120,50" is 120.50
-        waitTag("lendThing") // the thing's page opened
+        click("thing-Taladro") // U-C2: a new thing stays in the list (the next one is a tap away); its row opens it
+        waitTag("lendThing")
 
         click("lendThing")
         type("lendTo", "Ana")
@@ -89,13 +90,20 @@ class DesktopHomeFlowTest {
         click("sameNew")
         rule.waitUntil(5_000) { n.things(l.id).size == 2 }
         check(n.things(l.id).all { it.place == t.place }) // pinned: added inside the place on screen
-        click("back")
 
         // search finds it by its place
         click("crumbAll")
         type("search", "garage")
         rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("thingCount") and hasText("2 things"), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
-        check(!has("place-Garage")) // pinned: a search shows things, not the folders
+        check(has("place-Garage")) // pinned: a place found by its name shows too, as a folder (U-C10)
+
+        // from inside a place, one tap searches the whole home (U-C10)
+        click("place-Garage") // opening a found place clears the search
+        rule.waitUntil(5_000) { has("crumbAll") }
+        type("search", "taladro")
+        rule.waitUntil(5_000) { has("searchEverywhere") }
+        click("searchEverywhere")
+        rule.waitUntil(5_000) { !has("crumbAll") }
 
         // delete with Undo
         rule.onAllNodes(hasTestTag("thing-Taladro"))[0].performClick()
@@ -138,7 +146,46 @@ class DesktopHomeFlowTest {
         rule.waitUntil(5_000) { exported != null }
         val (name, csv) = exported!!
         check(name.startsWith("Cosas Ours ") && name.endsWith(".csv")) { name }
-        val text = String(csv)
-        check(text.lines().first().startsWith("Name,Place,") && "Tent,Box 3,1" in text) { text } // pinned: one row per thing, its place path
+        val text = String(csv, Charsets.UTF_8)
+        check(text.startsWith("﻿")) // pinned: Excel reads accents only with the BOM (U-C4)
+        val s = if (com.jurisgames.cosas.ui.csvSemicolon()) ";" else ","
+        check(text.removePrefix("﻿").lines().first().startsWith("Name${s}Place$s") && "Tent${s}Box 3${s}1" in text) { text } // pinned: one row per thing, its place path
+    }
+
+    /** U-C2: twenty things in a row: "Save and add another" keeps the place and stays in the editor. */
+    @Test
+    fun saveAndAddAnotherKeepsThePlace() {
+        val n = node()
+        val l = n.createList(null, "Ours")
+        val shelf = n.setPlace(l.id, null, "Shelf 2", "")
+        File(n.dataDir(), "ui-last-list").writeText(l.id)
+        rule.setContent { CosasApp(n) }
+        click("place-Shelf 2")
+        click("addThing")
+        type("thingName", "Drill")
+        click("saveAndAdd")
+        rule.waitUntil(5_000) { n.things(l.id).size == 1 }
+        type("thingName", "Hammer") // pinned: the editor is open again, empty
+        click("saveAndAdd")
+        rule.waitUntil(5_000) { n.things(l.id).size == 2 }
+        type("thingName", "Saw")
+        click("saveThing")
+        rule.waitUntil(5_000) { n.things(l.id).size == 3 }
+        check(n.things(l.id).all { it.place == shelf }) { n.things(l.id).toString() } // pinned: every one on Shelf 2
+        waitTag("addThing") // pinned: Save goes back to the list, not to the thing's page
+    }
+
+    /** U-C3: a box label opened from the phone's camera opens that box, in whichever home has it. */
+    @Test
+    fun aBoxLinkOpensTheBoxInItsHome() {
+        val n = node()
+        val first = n.createList(null, "Ours")
+        val summer = n.createList(null, "Summer house")
+        val box = n.setPlace(summer.id, null, "Box 7", "")
+        n.setThing(summer.id, null, ThingDraft("Beach umbrella", box, 1, 0, "", "", "", "", "", emptyList()))
+        File(n.dataDir(), "ui-last-list").writeText(first.id)
+        rule.setContent { CosasApp(n, openedCode = com.jurisgames.cosas.ui.BOX_LINK + box) }
+        rule.waitUntil(5_000) { has("thing-Beach umbrella") && has("crumb-Box 7") } // pinned: the other home, at the box
+        check(!has("joinCode")) // pinned: a box link never opens the join dialog
     }
 }

@@ -27,7 +27,9 @@ class ForkLeftoversTest {
     }
 
     // Cosas came from Raíces (a family tree): its words must not reach the screen (N9, 2026-11-29)
-    private val treeWords = Regex("""(?i)family tree|\btrees?\b|relatives?\b|GEDCOM|ancestor|descendant|birthday|árbol|parientes|antepasad|cumpleaños""")
+    // U-C6/U-C7 (cold review): "The family's changes", "with everyone in it" / "sus personas" and the installer's
+    // "your relatives" got through, so families, people-as-contents and build files are checked too
+    private val treeWords = Regex("""(?i)family tree|\bfamil|\btrees?\b|relatives?\b|GEDCOM|ancestor|descendant|birthday|árbol|parientes|antepasad|cumpleaños|sus personas|with everyone in it""")
 
     @Test
     fun noFamilyTreeWordsOnScreen() {
@@ -37,6 +39,10 @@ class ForkLeftoversTest {
             .forEach { f -> f.readLines().forEachIndexed { i, l -> if ("tr(" in l && treeWords.containsMatchIn(l)) found += "${f.relativeTo(root)}:${i + 1}: ${l.trim().take(140)}" } }
         val strings = File(ui, "shared/src/com/jurisgames/cosas/ui/Strings.kt").readLines()
         strings.forEachIndexed { i, l -> if (treeWords.containsMatchIn(l)) found += "Strings.kt:${i + 1}: ${l.trim().take(140)}" }
+        for (g in listOf("desktop/build.gradle.kts", "android/build.gradle.kts", "android/src/main/AndroidManifest.xml")) {
+            val f = File(ui, g)
+            if (f.exists()) f.readLines().forEachIndexed { i, l -> if (treeWords.containsMatchIn(l)) found += "$g:${i + 1}: ${l.trim().take(140)}" }
+        }
         check(found.isEmpty()) { "family tree words left:\n" + found.joinToString("\n") }
     }
 }

@@ -288,10 +288,11 @@ impl KtNode {
         self.tread(&list_id, t::export_json)
     }
 
-    /// The things as CSV for a spreadsheet or the insurer; `head` = the 11 column names in the user's language.
-    pub fn home_export_csv(&self, list_id: String, head: Vec<String>, home_cur: String) -> Result<String, KtError> {
+    /// The things as CSV for a spreadsheet or the insurer; `head` = the 11 column names in the user's language;
+    /// `semicolon` = ";" and a decimal comma (Spanish Excel).
+    pub fn home_export_csv(&self, list_id: String, head: Vec<String>, home_cur: String, semicolon: bool) -> Result<String, KtError> {
         let h: Vec<&str> = head.iter().map(String::as_str).collect();
-        self.tread(&list_id, |d| t::export_csv(d, &h, &home_cur))
+        self.tread(&list_id, |d| t::export_csv(d, &h, &home_cur, semicolon))
     }
 
     /// What a Cosas JSON file would bring in. Errors: "not a Cosas file".

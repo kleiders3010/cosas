@@ -15,6 +15,13 @@ class EveryTextHasSpanishTest {
 
     private fun unescape(s: String) = s.replace("\\\"", "\"").replace("\\n", "\n").replace("\\\\", "\\")
 
+    /** U-C9 (cold review): the engine's messages reach tr() through CORE_WORDS, which the literal scan can't see. */
+    @Test
+    fun everyEngineMessageHasSpanish() {
+        val missing = com.jurisgames.cosas.ui.CORE_WORDS.values.filter { it !in ES }
+        check(missing.isEmpty()) { "no Spanish for engine messages:\n" + missing.joinToString("\n") }
+    }
+
     @Test
     fun everyLiteralTextHasSpanish() {
         val missing = sortedSetOf<String>()

@@ -25,7 +25,7 @@ compose.desktop {
             packageName = "Cosas"
             packageVersion = "1.0.0"
             vendor = "Juris Games"
-            description = "A family tree you build together with your relatives, no accounts"
+            description = "What you have at home and where it is, shared with everyone who lives there"
             // JNA needs sun.misc.Unsafe; the rest is Compose's default runtime.
             modules("jdk.unsupported", "java.naming")
             // scripts/package-desktop.sh puts kt_ffi and the import worker here, per OS.
@@ -33,7 +33,7 @@ compose.desktop {
             windows {
                 // the Start menu folder stays without the accent: jpackage/WiX and non-ASCII names are not tested here
                 menuGroup = "Cosas"
-                iconFile.set(project.file("../../store/icon.ico")) // U-R5: the installer and shortcut show the tree
+                iconFile.set(project.file("../../store/icon.ico")) // U-R5: the installer and shortcut show the app icon
                 perUserInstall = true
                 shortcut = true
                 upgradeUuid = "10a0cba0-7acf-4137-a04f-d662c2dedc60"

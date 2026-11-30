@@ -107,6 +107,8 @@ fun CosasApp(
     onUpdate: ((String) -> Unit)? = null,
     /** Pick an image (gallery / file) and hand over its compressed bytes. */
     onPickImage: ((onPicked: (ByteArray) -> Unit) -> Unit)? = null,
+    /** Android: take a photo with the camera app and hand over its compressed bytes (U-C2). */
+    onTakePhoto: ((onPicked: (ByteArray) -> Unit) -> Unit)? = null,
     /** Turn image bytes into a bitmap (per platform). */
     decodeImage: ((ByteArray) -> androidx.compose.ui.graphics.ImageBitmap?)? = null,
     /** Why this build must update (signed operator manifest only, never peer data). */
@@ -134,7 +136,7 @@ fun CosasApp(
             Surface(Modifier.fillMaxSize()) {
                 // While a locked backup is restored the old node gets closed: nothing on screen may still read it.
                 if (restoring == null) Home(
-                    Env(node, version, { version++ }, onRestore, onExport, onShare, onSettings, onScan, onImport, update, onUpdate, onPickImage, required, onPrint, onSaveBackup, onShared, backHandler),
+                    Env(node, version, { version++ }, onRestore, onExport, onShare, onSettings, onScan, onImport, update, onUpdate, onPickImage, required, onPrint, onSaveBackup, onShared, backHandler, onTakePhoto),
                     openedCode,
                 )
                 // A locked backup waits for its password (picked, or restored by Android onto this phone).
@@ -174,6 +176,7 @@ class Env(
     val onShared: (() -> Unit)? = null,
     /** Android's Back inside the app (a screen or tab steps back before the app closes; QR U-Q1 / Tasks U-T18). */
     val backHandler: (@Composable (Boolean, () -> Unit) -> Unit)? = null,
+    val onTakePhoto: ((onPicked: (ByteArray) -> Unit) -> Unit)? = null,
 )
 
 /** The list shown last, per device (a plain file next to the app's data). */
@@ -196,10 +199,17 @@ private fun Home(env: Env, openedCode: String?) {
         runCatching { lastListFile(node).writeText(l.id) }
     }
     val opened = openedCode?.takeIf { it.isNotBlank() }
+    // a box label opened from the phone's camera: the home that has that box, at that box (U-C3)
+    val box = opened?.let { boxOf(it) }
     var dialog by remember(opened) {
-        mutableStateOf(if (opened == null) null else if (opened.contains("/link")) Dialog.LinkThis else Dialog.Join)
+        mutableStateOf(if (opened == null || box != null) null else if (opened.contains("/link")) Dialog.LinkThis else Dialog.Join)
     }
     var invite by remember { mutableStateOf<Pair<String, InviteInfo>?>(null) }
+    if (box != null) LaunchedEffect(opened) {
+        val l = findBox(node, box)
+        if (l != null) { open(l); BoxOpen.place = box } else snackbar.showSnackbar(tr("That box isn't in any of your homes."))
+    }
+    BoxOpen.list?.let { id -> LaunchedEffect(id) { lists.find { it.id == id }?.let { open(it) }; BoxOpen.list = null } }
     var askShare by remember { mutableStateOf<ListItem?>(null) }
 
     fun share(l: ListItem) {
@@ -368,8 +378,8 @@ private fun Home(env: Env, openedCode: String?) {
         AlertDialog(
             onDismissRequest = { confirmDelete = null },
             title = { Text(tr("Delete {name} for everyone?", "name" to l.name)) },
-            text = { Text(if (others.isEmpty()) tr("It is shared: it goes from every device that joined it, with everyone in it.")
-                else tr("It goes from {people}'s devices too, with everyone in it.", "people" to others.joinToString(", "))) },
+            text = { Text(if (others.isEmpty()) tr("It is shared: it goes from every device that joined it, with everything in it.")
+                else tr("It goes from {people}'s devices too, with everything in it.", "people" to others.joinToString(", "))) },
             confirmButton = { TextButton(onClick = { confirmDelete = null; deleteList(l, confirmed = true) }, modifier = Modifier.testTag("deleteConfirm")) {
                 Text(tr("Delete for everyone"), color = MaterialTheme.colorScheme.error) } },
             dismissButton = { TextButton(onClick = { confirmDelete = null }, modifier = Modifier.testTag("deleteCancel")) { Text(tr("Cancel")) } },

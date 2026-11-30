@@ -1187,7 +1187,7 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_kt_ffi_fn_method_ktnode_deleted_items(`ptr`: Long,`listId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
-    external fun uniffi_kt_ffi_fn_method_ktnode_home_export_csv(`ptr`: Long,`listId`: RustBuffer.ByValue,`head`: RustBuffer.ByValue,`homeCur`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_kt_ffi_fn_method_ktnode_home_export_csv(`ptr`: Long,`listId`: RustBuffer.ByValue,`head`: RustBuffer.ByValue,`homeCur`: RustBuffer.ByValue,`semicolon`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_kt_ffi_fn_method_ktnode_home_export_json(`ptr`: Long,`listId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -1689,7 +1689,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_kt_ffi_checksum_method_ktnode_deleted_items() and 0xFFFF) != 41046) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_home_export_csv() and 0xFFFF) != 29693) {
+    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_home_export_csv() and 0xFFFF) != 63029) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_kt_ffi_checksum_method_ktnode_home_export_json() and 0xFFFF) != 9252) {
@@ -3396,9 +3396,10 @@ public interface KtNodeInterface {
     fun `deletedItems`(`listId`: kotlin.String): List<DeletedItem>
     
     /**
-     * The things as CSV for a spreadsheet or the insurer; `head` = the 11 column names in the user's language.
+     * The things as CSV for a spreadsheet or the insurer; `head` = the 11 column names in the user's language;
+     * `semicolon` = ";" and a decimal comma (Spanish Excel).
      */
-    fun `homeExportCsv`(`listId`: kotlin.String, `head`: List<kotlin.String>, `homeCur`: kotlin.String): kotlin.String
+    fun `homeExportCsv`(`listId`: kotlin.String, `head`: List<kotlin.String>, `homeCur`: kotlin.String, `semicolon`: kotlin.Boolean): kotlin.String
     
     /**
      * The whole home as a Cosas JSON backup (no photos).
@@ -5073,9 +5074,10 @@ open class KtNode: Disposable, AutoCloseable, KtNodeInterface
 
     
     /**
-     * The things as CSV for a spreadsheet or the insurer; `head` = the 11 column names in the user's language.
+     * The things as CSV for a spreadsheet or the insurer; `head` = the 11 column names in the user's language;
+     * `semicolon` = ";" and a decimal comma (Spanish Excel).
      */
-    @Throws(KtException::class)override fun `homeExportCsv`(`listId`: kotlin.String, `head`: List<kotlin.String>, `homeCur`: kotlin.String): kotlin.String {
+    @Throws(KtException::class)override fun `homeExportCsv`(`listId`: kotlin.String, `head`: List<kotlin.String>, `homeCur`: kotlin.String, `semicolon`: kotlin.Boolean): kotlin.String {
             return FfiConverterString.lift(
     callWithHandle {
     uniffiRustCallWithError(KtException) { _status ->
@@ -5084,7 +5086,8 @@ open class KtNode: Disposable, AutoCloseable, KtNodeInterface
         
         FfiConverterString.lower(`listId`),
         FfiConverterSequenceString.lower(`head`),
-        FfiConverterString.lower(`homeCur`),_status)
+        FfiConverterString.lower(`homeCur`),
+        FfiConverterBoolean.lower(`semicolon`),_status)
 }
     }
     )

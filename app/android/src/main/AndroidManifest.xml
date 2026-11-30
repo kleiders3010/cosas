@@ -43,6 +43,8 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="apps.jurisgames.com" android:pathPrefix="/cosas/join" />
                 <data android:scheme="https" android:host="apps.jurisgames.com" android:pathPrefix="/cosas/link" />
+                <!-- a printed box label scanned with the phone's camera opens that box (U-C3) -->
+                <data android:scheme="https" android:host="apps.jurisgames.com" android:pathPrefix="/cosas/box" />
             </intent-filter>
         </activity>
         <provider
