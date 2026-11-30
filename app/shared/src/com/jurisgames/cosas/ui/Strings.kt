@@ -484,8 +484,8 @@ val ES: Map<String, String> = mapOf(
     "Photo of {name}" to "Foto de {name}",
     "Wrong backup password." to "La contraseña de la copia no es correcta.",
     "The password is too short." to "La contraseña es demasiado corta.",
-    "No link code has these words. Check them; a code also stops working after a while." to "Ningún código de enlace tiene estas palabras. Revisalas; un código también deja de funcionar después de un tiempo.",
-    "That is a link code for your own devices: type it with Enter a link code, on the first screen or in the menu." to "Ese es un código para enlazar tus propios dispositivos: escribilo con Ingresar un código de enlace, en la primera pantalla o en el menú.",
-    "That is an invite to a home: open it with Join a home, on the first screen or in the menu." to "Esa es una invitación a una casa: abrila con Unirme a una casa, en la primera pantalla o en el menú.",
+    "No link code has these words. Check them; a code also stops working after a while." to "Ningún código de vínculo tiene estas palabras. Revisalas; un código también deja de funcionar después de un tiempo.",
+    "That is a link code for your own devices: type it with Enter a link code, on the first screen or in the menu." to "Ese es un código de vínculo para tus propios dispositivos: usá Escribir un código de vínculo, en la primera pantalla o en el menú.",
+    "That is an invite to a home: open it with Join a home, on the first screen or in the menu." to "Esa es una invitación a una casa: abrila con Unirse a una casa, en la primera pantalla o en el menú.",
     "No camera app found" to "No se encontró una app de cámara",
 )
