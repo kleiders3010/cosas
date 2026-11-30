@@ -165,7 +165,7 @@ fun main(args: Array<String>) {
                 val channel = if (System.getProperty("os.name").lowercase().contains("win")) "windows" else "linux"
                 runCatching { node.requiredUpdate(VERSION_CODE, channel) }.getOrNull()
             }
-            RaicesApp(node, required = required, decodeImage = Images::decode, onPickImage = { done ->
+            RaicesApp(node, required = required, decodeImage = Images::decode, onPrint = ::printPage, onPickImage = { done ->
                 val dialog = FileDialog(window, tr("Add an image"), FileDialog.LOAD).apply {
                     setFilenameFilter { _, name -> name.lowercase().substringAfterLast('.') in setOf("jpg", "jpeg", "png", "gif", "bmp", "webp") }
                     isVisible = true

@@ -88,6 +88,23 @@ impl App {
         Ok(r)
     }
 
+    /// Set a person's one photo (already shrunk by the app) or remove it (None).
+    pub fn set_person_photo(&self, list: &ListInfo, person: &str, bytes: Option<&[u8]>) -> Result<()> {
+        let Some(bytes) = bytes else { return self.edit(list, |d| crate::tree::set_photo(d, person, None)) };
+        if bytes.len() > MAX_IMAGE_BYTES {
+            return Err(Error::Invalid(format!("images up to {} MB", MAX_IMAGE_BYTES / (1024 * 1024))));
+        }
+        let (r, sealed) = blobs::seal(bytes).map_err(eng)?;
+        self.blob_store().put(&sealed).map_err(eng)?;
+        self.edit(list, |d| crate::tree::set_photo(d, person, Some(&r)))
+    }
+
+    /// A person's photo bytes; None when there is none, or it is still on its way to this device.
+    pub fn person_photo(&self, list: &ListInfo, person: &str) -> Result<Option<Vec<u8>>> {
+        let Some(r) = self.read(list, |d| crate::tree::photo_of(d, person))? else { return Ok(None) };
+        Ok(self.blob_store().get(&r.id).and_then(|b| blobs::open(&r, &b).ok()))
+    }
+
     /// An image's bytes, if this device has it yet (it may still be on its way).
     pub fn image(&self, list: &ListInfo, id: &BlobId) -> Result<Option<Vec<u8>>> {
         let r = self.read(list, |d| {
@@ -119,6 +136,8 @@ impl App {
                     }
                 }
                 walk(&crate::tasks(d), &mut out);
+                // Raíces: people's photos sync and go in backups like task images (U-R24)
+                out.extend(crate::tree::photos(d).into_values().map(|r| r.id));
             });
         }
         out

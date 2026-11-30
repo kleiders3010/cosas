@@ -957,7 +957,11 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_kt_ffi_checksum_method_ktnode_relative_page(
     ): Int
+    external fun uniffi_kt_ffi_checksum_method_ktnode_relative_photo(
+    ): Int
     external fun uniffi_kt_ffi_checksum_method_ktnode_relatives(
+    ): Int
+    external fun uniffi_kt_ffi_checksum_method_ktnode_relatives_with_photo(
     ): Int
     external fun uniffi_kt_ffi_checksum_method_ktnode_remove_parent(
     ): Int
@@ -968,6 +972,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_kt_ffi_checksum_method_ktnode_set_parents(
     ): Int
     external fun uniffi_kt_ffi_checksum_method_ktnode_set_relative(
+    ): Int
+    external fun uniffi_kt_ffi_checksum_method_ktnode_set_relative_photo(
     ): Int
     external fun uniffi_kt_ffi_checksum_method_ktnode_tree_export_gedcom(
     ): Int
@@ -1231,7 +1237,11 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_kt_ffi_fn_method_ktnode_relative_page(`ptr`: Long,`listId`: RustBuffer.ByValue,`personId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_kt_ffi_fn_method_ktnode_relative_photo(`ptr`: Long,`listId`: RustBuffer.ByValue,`person`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_kt_ffi_fn_method_ktnode_relatives(`ptr`: Long,`listId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_kt_ffi_fn_method_ktnode_relatives_with_photo(`ptr`: Long,`listId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_kt_ffi_fn_method_ktnode_remove_parent(`ptr`: Long,`listId`: RustBuffer.ByValue,`childId`: RustBuffer.ByValue,`parentId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -1243,6 +1253,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_kt_ffi_fn_method_ktnode_set_relative(`ptr`: Long,`listId`: RustBuffer.ByValue,`personId`: RustBuffer.ByValue,`person`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_kt_ffi_fn_method_ktnode_set_relative_photo(`ptr`: Long,`listId`: RustBuffer.ByValue,`person`: RustBuffer.ByValue,`photo`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_kt_ffi_fn_method_ktnode_tree_export_gedcom(`ptr`: Long,`listId`: RustBuffer.ByValue,`private`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_kt_ffi_fn_method_ktnode_tree_export_json(`ptr`: Long,`listId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -1753,7 +1765,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_kt_ffi_checksum_method_ktnode_pedigree() and 0xFFFF) != 24137) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_relation() and 0xFFFF) != 37706) {
+    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_relation() and 0xFFFF) != 40477) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_kt_ffi_checksum_method_ktnode_relative() and 0xFFFF) != 53820) {
@@ -1762,7 +1774,13 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_kt_ffi_checksum_method_ktnode_relative_page() and 0xFFFF) != 38542) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_relative_photo() and 0xFFFF) != 2992) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_kt_ffi_checksum_method_ktnode_relatives() and 0xFFFF) != 3825) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_relatives_with_photo() and 0xFFFF) != 5509) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_kt_ffi_checksum_method_ktnode_remove_parent() and 0xFFFF) != 20469) {
@@ -1778,6 +1796,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_kt_ffi_checksum_method_ktnode_set_relative() and 0xFFFF) != 38367) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_kt_ffi_checksum_method_ktnode_set_relative_photo() and 0xFFFF) != 12540) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_kt_ffi_checksum_method_ktnode_tree_export_gedcom() and 0xFFFF) != 5321) {
@@ -3506,9 +3527,6 @@ public interface KtNodeInterface {
      */
     fun `pedigree`(`listId`: kotlin.String, `personId`: kotlin.String, `generations`: kotlin.UInt): List<PedigreeSlot>
     
-    /**
-     * How `b` is related to `a` (None: the tree doesn't link them).
-     */
     fun `relation`(`listId`: kotlin.String, `a`: kotlin.String, `b`: kotlin.String): RelationItem?
     
     fun `relative`(`listId`: kotlin.String, `personId`: kotlin.String): RelativeItem?
@@ -3519,9 +3537,20 @@ public interface KtNodeInterface {
     fun `relativePage`(`listId`: kotlin.String, `personId`: kotlin.String): RelativePage?
     
     /**
+     * A person's photo (JPEG, already shrunk), or nothing: none set, or still on its way to this device.
+     */
+    fun `relativePhoto`(`listId`: kotlin.String, `person`: kotlin.String): kotlin.ByteArray?
+    
+    /**
      * Everyone in the tree, by surname then given name.
      */
     fun `relatives`(`listId`: kotlin.String): List<RelativeItem>
+    
+    /**
+     * How `b` is related to `a` (None: the tree doesn't link them).
+     * The people with a photo (the rows load only these): their ids.
+     */
+    fun `relativesWithPhoto`(`listId`: kotlin.String): List<kotlin.String>
     
     /**
      * "Not their parent": only `parent` stops being `child`'s parent; the other parent and the siblings stay.
@@ -3548,6 +3577,11 @@ public interface KtNodeInterface {
      * Errors: "name" (no name at all), "date" (a date that isn't one).
      */
     fun `setRelative`(`listId`: kotlin.String, `personId`: kotlin.String?, `person`: RelativeDraft): kotlin.String
+    
+    /**
+     * Set a person's one photo (the app shrinks it first), or remove it with nothing.
+     */
+    fun `setRelativePhoto`(`listId`: kotlin.String, `person`: kotlin.String, `photo`: kotlin.ByteArray?)
     
     /**
      * The whole tree as GEDCOM 5.5.1, for any family tree program. `private`: living people with their names only.
@@ -5397,9 +5431,6 @@ open class KtNode: Disposable, AutoCloseable, KtNodeInterface
     
 
     
-    /**
-     * How `b` is related to `a` (None: the tree doesn't link them).
-     */
     @Throws(KtException::class)override fun `relation`(`listId`: kotlin.String, `a`: kotlin.String, `b`: kotlin.String): RelationItem? {
             return FfiConverterOptionalTypeRelationItem.lift(
     callWithHandle {
@@ -5453,6 +5484,25 @@ open class KtNode: Disposable, AutoCloseable, KtNodeInterface
 
     
     /**
+     * A person's photo (JPEG, already shrunk), or nothing: none set, or still on its way to this device.
+     */
+    @Throws(KtException::class)override fun `relativePhoto`(`listId`: kotlin.String, `person`: kotlin.String): kotlin.ByteArray? {
+            return FfiConverterOptionalByteArray.lift(
+    callWithHandle {
+    uniffiRustCallWithError(KtException) { _status ->
+    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_relative_photo(
+        it,
+        
+        FfiConverterString.lower(`listId`),
+        FfiConverterString.lower(`person`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * Everyone in the tree, by surname then given name.
      */
     @Throws(KtException::class)override fun `relatives`(`listId`: kotlin.String): List<RelativeItem> {
@@ -5460,6 +5510,25 @@ open class KtNode: Disposable, AutoCloseable, KtNodeInterface
     callWithHandle {
     uniffiRustCallWithError(KtException) { _status ->
     UniffiLib.uniffi_kt_ffi_fn_method_ktnode_relatives(
+        it,
+        
+        FfiConverterString.lower(`listId`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * How `b` is related to `a` (None: the tree doesn't link them).
+     * The people with a photo (the rows load only these): their ids.
+     */
+    @Throws(KtException::class)override fun `relativesWithPhoto`(`listId`: kotlin.String): List<kotlin.String> {
+            return FfiConverterSequenceString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(KtException) { _status ->
+    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_relatives_with_photo(
         it,
         
         FfiConverterString.lower(`listId`),_status)
@@ -5563,6 +5632,25 @@ open class KtNode: Disposable, AutoCloseable, KtNodeInterface
     }
     )
     }
+    
+
+    
+    /**
+     * Set a person's one photo (the app shrinks it first), or remove it with nothing.
+     */
+    @Throws(KtException::class)override fun `setRelativePhoto`(`listId`: kotlin.String, `person`: kotlin.String, `photo`: kotlin.ByteArray?)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(KtException) { _status ->
+    UniffiLib.uniffi_kt_ffi_fn_method_ktnode_set_relative_photo(
+        it,
+        
+        FfiConverterString.lower(`listId`),
+        FfiConverterString.lower(`person`),
+        FfiConverterOptionalByteArray.lower(`photo`),_status)
+}
+    }
+    
     
 
     

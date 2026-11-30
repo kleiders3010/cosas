@@ -131,7 +131,7 @@ class MainActivity : ComponentActivity() {
             val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
                 if (uri != null) restore({ contentResolver.openInputStream(uri)!!.use { it.readBytes() } }, null)
             }
-            RaicesApp(node, onPickImage = { done ->
+            RaicesApp(node, onPrint = { name, html -> Print.page(this, name, html) }, onPickImage = { done ->
                 onPicked = done
                 pickImage.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
             }, decodeImage = Images::decode, dynamicScheme = if (Build.VERSION.SDK_INT >= 31) { dark -> if (dark) androidx.compose.material3.dynamicDarkColorScheme(this) else androidx.compose.material3.dynamicLightColorScheme(this) } else null, onShare = { link ->

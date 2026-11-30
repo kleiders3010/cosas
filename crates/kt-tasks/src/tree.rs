@@ -505,6 +505,29 @@ pub fn set_person(doc: &LoroDoc, id: Option<&str>, d: &Draft, now_ms: u64) -> Re
     Ok(id)
 }
 
+// ---------- photos (U-R24) ----------
+
+/// A person's photo: the encrypted blob's reference, or None.
+pub fn photo_of(doc: &LoroDoc, person: &str) -> Option<kt_engine::blobs::BlobRef> {
+    child(doc, "person", person).and_then(|m| kt_engine::blobs::BlobRef::parse(&s(&m, "photo")).ok())
+}
+
+/// Set (Some) or remove (None) a person's one photo.
+pub fn set_photo(doc: &LoroDoc, person: &str, photo: Option<&kt_engine::blobs::BlobRef>) -> Result<()> {
+    let m = child(doc, "person", person).ok_or(Error::NotFound)?;
+    match photo {
+        Some(r) => m.insert("photo", r.encode().as_str()).map_err(loro)?,
+        None => m.delete("photo").map_err(loro)?,
+    }
+    doc.commit();
+    Ok(())
+}
+
+/// Every person with a photo (the gone ones too: Undo brings them back with it): id -> blob reference.
+pub fn photos(doc: &LoroDoc) -> BTreeMap<String, kt_engine::blobs::BlobRef> {
+    children(doc, "person").into_iter().filter_map(|(id, m)| kt_engine::blobs::BlobRef::parse(&s(&m, "photo")).ok().map(|r| (id, r))).collect()
+}
+
 /// Delete a person (kept marked gone, for Undo and backups; families keep the empty place); `undo` brings them back.
 pub fn delete_person(doc: &LoroDoc, id: &str, now_ms: u64, undo: bool) -> Result<()> {
     let m = child(doc, "person", id).ok_or(Error::NotFound)?;
@@ -903,6 +926,12 @@ pub fn merge_people(doc: &LoroDoc, keep: &str, drop: &str, now_ms: u64) -> Resul
         aka: join_text(&k.aka, &d.aka, ", "),
     };
     set_person(doc, Some(keep), &merged, now_ms)?;
+    // a photo only the dropped one had stays with the person (U-R24); Undo restores the snapshot
+    if photo_of(doc, keep).is_none() {
+        if let Some(r) = photo_of(doc, drop) {
+            set_photo(doc, keep, Some(&r))?;
+        }
+    }
     // drop's couples become keep's
     for f in t.families.values().filter(|f| f.a == drop || f.b == drop) {
         let other = if f.a == drop { f.b.clone() } else { f.a.clone() };
@@ -1802,6 +1831,29 @@ pub fn undo_import(doc: &LoroDoc, people: &[String], families: &[String], now_ms
     }
     doc.commit();
     Ok(())
+}
+
+#[cfg(test)]
+mod photo_tests {
+    use super::*;
+
+    #[test]
+    fn a_photo_is_one_per_person_kept_by_a_merge_and_listed() {
+        let doc = LoroDoc::new();
+        let a = set_person(&doc, None, &Draft { given: "Ana".into(), ..Default::default() }, 1).unwrap();
+        let b = set_person(&doc, None, &Draft { given: "Ana".into(), ..Default::default() }, 2).unwrap();
+        let (r, _) = kt_engine::blobs::seal(b"jpeg bytes").unwrap();
+        assert!(photo_of(&doc, &a).is_none());
+        set_photo(&doc, &b, Some(&r)).unwrap();
+        assert_eq!(photo_of(&doc, &b).unwrap().id, r.id);
+        assert_eq!(photos(&doc).len(), 1); // pinned: only b has one
+        let undo = merge_people(&doc, &a, &b, 3).unwrap();
+        assert_eq!(photo_of(&doc, &a).unwrap().id, r.id); // pinned: the kept person gets the dropped one's photo
+        undo_merge(&doc, &undo).unwrap();
+        assert!(photo_of(&doc, &a).is_none()); // pinned: Undo takes it back
+        set_photo(&doc, &b, None).unwrap();
+        assert!(photos(&doc).is_empty());
+    }
 }
 
 #[cfg(test)]

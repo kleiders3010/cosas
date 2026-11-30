@@ -297,6 +297,26 @@ impl KtNode {
     }
 
     /// How `b` is related to `a` (None: the tree doesn't link them).
+    /// The people with a photo (the rows load only these): their ids.
+    pub fn relatives_with_photo(&self, list_id: String) -> Result<Vec<String>, KtError> {
+        let l = self.list(&list_id)?;
+        Ok(self.app.read(&l, |d| kt_tasks::tree::photos(d).into_keys().collect()).map_err(fail)?)
+    }
+
+    /// A person's photo (JPEG, already shrunk), or nothing: none set, or still on its way to this device.
+    pub fn relative_photo(&self, list_id: String, person: String) -> Result<Option<Vec<u8>>, KtError> {
+        let l = self.list(&list_id)?;
+        self.app.person_photo(&l, &person).map_err(fail)
+    }
+
+    /// Set a person's one photo (the app shrinks it first), or remove it with nothing.
+    pub fn set_relative_photo(&self, list_id: String, person: String, photo: Option<Vec<u8>>) -> Result<(), KtError> {
+        let l = self.list(&list_id)?;
+        self.app.set_person_photo(&l, &person, photo.as_deref()).map_err(fail)?;
+        self.notify();
+        Ok(())
+    }
+
     pub fn relation(&self, list_id: String, a: String, b: String) -> Result<Option<RelationItem>, KtError> {
         self.tread(&list_id, |doc| {
             let tr = t::Tree::read(doc);

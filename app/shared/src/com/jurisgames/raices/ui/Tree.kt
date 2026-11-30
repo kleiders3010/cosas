@@ -237,6 +237,22 @@ fun TreePane(
     keyAdd: androidx.compose.runtime.MutableState<String?>? = null,
     chips: (@Composable () -> Unit)? = null,
 ) {
+    // who has a photo, once per change; rows load only those (U-R24)
+    val ids = remember(env.node, env.version, list.id) { runCatching { env.node.relativesWithPhoto(list.id).toSet() }.getOrDefault(emptySet()) }
+    val photos = remember(ids, env.version, list.id) { Photos(ids, env.version) { id -> runCatching { env.node.relativePhoto(list.id, id) }.getOrNull() } }
+    androidx.compose.runtime.CompositionLocalProvider(LocalPhotos provides photos) { TreePaneInner(env, list, onMenu, listMenu, snackbar, keyAdd, chips) }
+}
+
+@Composable
+private fun TreePaneInner(
+    env: Env,
+    list: ListItem,
+    onMenu: (() -> Unit)?,
+    listMenu: ListActions,
+    snackbar: SnackbarHostState,
+    keyAdd: androidx.compose.runtime.MutableState<String?>?,
+    chips: (@Composable () -> Unit)?,
+) {
     val node = env.node
     val scope = rememberCoroutineScope()
     val look = LocalLook.current
@@ -619,7 +635,7 @@ fun PersonRow(p: RelativeItem, role: String?, onClick: () -> Unit) {
         Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 20.dp, vertical = 8.dp).testTag("person-" + fullName(p)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Ic.Person, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        PersonAvatar(p, 40.dp)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(fullName(p), style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -696,6 +712,7 @@ private fun PersonView(
             }
         }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+            PhotoHeader(env, list, p, say, undoable)
             val facts = buildList {
                 if (p.born.isNotBlank() || p.bornPlace.isNotBlank()) add(tr("Born") + ": " + listOf(whenText(p.born), p.bornPlace).filter { it.isNotBlank() }.joinToString(", "))
                 if (p.died.isNotBlank() || p.diedPlace.isNotBlank()) add(tr("Died") + ": " + listOf(whenText(p.died), p.diedPlace).filter { it.isNotBlank() }.joinToString(", "))
@@ -961,7 +978,7 @@ private fun AncestorsView(env: Env, list: ListItem, p: RelativeItem, onBack: () 
     val byN = slots.associate { it.n.toLong() to it.person }
     val sexOf = { n: Long -> byN[n]?.sex }
     Column(Modifier.fillMaxSize()) {
-        BackBar(tr("{name}'s ancestors", "name" to fullName(p)), onBack)
+        BackBar(tr("{name}'s ancestors", "name" to fullName(p)), onBack) { env.onPrint?.let { pr -> TextButton(onClick = { pr(tr("{name}'s ancestors", "name" to fullName(p)), ancestorsHtml(p, byN)) }, modifier = Modifier.heightIn(min = 48.dp).testTag("print")) { Text(tr("Print")) } } }
         LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
             for (gen in 1..4) {
                 val first = 1L shl gen
@@ -1006,7 +1023,7 @@ private fun DescendantsView(env: Env, list: ListItem, p: RelativeItem, onBack: (
     val node = env.node
     val all = remember(node, env.version, list.id, p.id) { runCatching { node.descendants(list.id, p.id, 30u) }.getOrDefault(emptyList()) }
     Column(Modifier.fillMaxSize()) {
-        BackBar(tr("{name}'s descendants", "name" to fullName(p)), onBack)
+        BackBar(tr("{name}'s descendants", "name" to fullName(p)), onBack) { env.onPrint?.let { pr -> TextButton(onClick = { pr(tr("{name}'s descendants", "name" to fullName(p)), descendantsHtml(p, all)) }, modifier = Modifier.heightIn(min = 48.dp).testTag("print")) { Text(tr("Print")) } } }
         if (all.isEmpty()) Text(tr("No children in the tree yet. Add them from {name}'s page.", "name" to p.given.ifBlank { fullName(p) }),
             color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(20.dp).testTag("noDescendants"))
         val counts = all.groupingBy { it.generation }.eachCount()
@@ -1019,6 +1036,50 @@ private fun DescendantsView(env: Env, list: ListItem, p: RelativeItem, onBack: (
             item { Spacer(Modifier.size(32.dp)) }
         }
     }
+}
+
+// ---- printing (U-R24) -------------------------------------------------------------------------
+
+private fun esc(s: String) = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
+
+private const val PAGE_STYLE = "<style>body{font-family:sans-serif;font-size:12px}h1{font-size:18px}h2{font-size:14px;margin:14px 0 4px}" +
+    "p{margin:2px 0}.who{font-size:11px;color:#555}.foot{margin-top:18px;font-size:10px;color:#777}</style>"
+
+/** One person on a printed page: "Ana García Ruiz (1950 – 2010), born in Lugo · Grandmother". Never notes. */
+private fun printLine(x: RelativeItem, word: String?, indent: Int = 0): String {
+    val years = lifeLine(x).let { if (it.isEmpty()) "" else " ($it)" }
+    val place = listOfNotNull(
+        x.bornPlace.takeIf { it.isNotBlank() }?.let { tr("born in {place}", "place" to it) },
+        x.diedPlace.takeIf { it.isNotBlank() }?.let { tr("died in {place}", "place" to it) },
+    ).joinToString(", ").let { if (it.isEmpty()) "" else ", $it" }
+    val who = word?.let { " <span class=\"who\">· ${esc(it)}</span>" } ?: ""
+    return "<p style=\"margin-left:${indent * 18}px\"><b>${esc(fullName(x))}</b>${esc(years + place)}$who</p>"
+}
+
+private fun page(title: String, body: String) = "<html><head><meta charset=\"utf-8\">$PAGE_STYLE</head><body><h1>${esc(title)}</h1>$body" +
+    "<p class=\"foot\">${esc(tr("Printed on {date} from the family tree in Raíces.", "date" to java.time.LocalDate.now().toString()))}</p></body></html>"
+
+/** The Ancestors screen as a page: one section per generation, the people known in it (U-R24). */
+fun ancestorsHtml(p: RelativeItem, byN: Map<Long, RelativeItem>): String {
+    val sexOf = { n: Long -> byN[n]?.sex }
+    val sb = StringBuilder(printLine(p, null))
+    for (gen in 1..4) {
+        val first = 1L shl gen
+        val known = (first until (first shl 1)).filter { byN.containsKey(it) }
+        if (known.isEmpty()) continue
+        sb.append("<h2>").append(esc(generationTitle(gen))).append("</h2>")
+        for (n in known) sb.append(printLine(byN.getValue(n), ancestorWord(n, sexOf)))
+    }
+    if (byN.size <= 1) sb.append("<p>").append(esc(tr("No parents in the tree yet."))).append("</p>")
+    return page(tr("{name}'s ancestors", "name" to fullName(p)), sb.toString())
+}
+
+/** The Descendants screen as a page: indented by generation, in the screen's order (U-R24). */
+fun descendantsHtml(p: RelativeItem, all: List<com.jurisgames.raices.core.DescendantItem>): String {
+    val sb = StringBuilder(printLine(p, null))
+    for (d in all) sb.append(printLine(d.person, descendantWord(d.person, d.generation.toInt()), d.generation.toInt().coerceAtMost(6)))
+    if (all.isEmpty()) sb.append("<p>").append(esc(tr("No children in the tree yet."))).append("</p>")
+    return page(tr("{name}'s descendants", "name" to fullName(p)), sb.toString())
 }
 
 /** "2 children", "1 grandchild", "3 great-grandchildren", "4 in generation 5". */

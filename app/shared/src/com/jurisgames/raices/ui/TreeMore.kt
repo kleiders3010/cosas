@@ -1,6 +1,10 @@
 package com.jurisgames.raices.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,6 +19,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -30,6 +37,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -380,4 +388,57 @@ fun RelationDialog(env: Env, list: ListItem, a: String, b: String, onClose: () -
         },
         confirmButton = { TextButton(onClick = onClose) { Text(tr("Close")) } },
     )
+}
+
+// ---- photos (U-R24) ---------------------------------------------------------------------------
+
+/** Who in the tree has a photo, and how to get its bytes (off the main thread). `version` reloads after a change. */
+class Photos(val ids: Set<String>, val version: Int, val load: (String) -> ByteArray?)
+
+val LocalPhotos = androidx.compose.runtime.staticCompositionLocalOf<Photos?> { null }
+
+/** A person's photo in a circle of a fixed size (rule 190: the person icon holds the place until it loads). */
+@Composable
+fun PersonAvatar(p: RelativeItem, size: androidx.compose.ui.unit.Dp) {
+    val photos = LocalPhotos.current
+    val decode = LocalImageDecoder.current
+    val has = photos != null && decode != null && p.id in photos.ids
+    val img by androidx.compose.runtime.produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, p.id, has, photos?.version) {
+        value = if (has) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { photos!!.load(p.id)?.let { decode!!(it) } } else null
+    }
+    Box(Modifier.size(size).clip(androidx.compose.foundation.shape.CircleShape).background(MaterialTheme.colorScheme.surfaceVariant).testTag("avatar"),
+        contentAlignment = Alignment.Center) {
+        val shown = img
+        if (shown != null) androidx.compose.foundation.Image(shown, null, Modifier.fillMaxSize().testTag("photo"), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+        else Icon(Ic.Person, null, Modifier.size(size * 0.6f), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** The person page's photo: tap it to add, change or remove one. Shown only where a photo can be picked. */
+@Composable
+fun PhotoHeader(env: Env, list: ListItem, p: RelativeItem, say: (String) -> Unit, undoable: (String, () -> Unit) -> Unit) {
+    val pick = env.onPickImage ?: return
+    val has = LocalPhotos.current?.ids?.contains(p.id) == true
+    var menu by remember { mutableStateOf(false) }
+    fun choose() = pick { bytes ->
+        runCatching { env.node.setRelativePhoto(list.id, p.id, bytes) }.fold({ env.changed() }, { say(userError(it, tr("Couldn't save. Try again."))) })
+    }
+    Box(Modifier.padding(start = 20.dp, top = 4.dp, bottom = 8.dp)) {
+        Box(Modifier.clip(androidx.compose.foundation.shape.CircleShape).clickable(role = androidx.compose.ui.semantics.Role.Button,
+            onClickLabel = if (has) tr("Change the photo") else tr("Add a photo")) { if (has) menu = true else choose() }.testTag("photoButton")) {
+            PersonAvatar(p, 72.dp)
+        }
+        if (!has) Text(tr("Add a photo"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.align(Alignment.CenterStart).padding(start = 84.dp))
+        DropdownMenu(menu, { menu = false }) {
+            DropdownMenuItem(text = { Text(tr("Change the photo")) }, onClick = { menu = false; choose() }, modifier = Modifier.testTag("photoChange"))
+            DropdownMenuItem(text = { Text(tr("Remove the photo")) }, onClick = {
+                menu = false
+                val old = runCatching { env.node.relativePhoto(list.id, p.id) }.getOrNull()
+                runCatching { env.node.setRelativePhoto(list.id, p.id, null) }
+                env.changed()
+                if (old != null) undoable(tr("Photo removed")) { env.node.setRelativePhoto(list.id, p.id, old) }
+            }, modifier = Modifier.testTag("photoRemove"))
+        }
+    }
 }
