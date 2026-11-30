@@ -25,9 +25,9 @@ import androidx.compose.ui.unit.dp
 import java.io.File
 
 /**
- * Reminders, per device (a plain file next to the app's data; the phone's alarm reads it): whose birthday it is today,
- * at a time of the person's choosing (from Ciclo's reminders). Off until asked: the offer shows once a birthday is in a
- * tree, and only a yes asks the phone for notifications (Ciclo UX review U-C9).
+ * Reminders, per device (a plain file next to the app's data; the phone's alarm reads it): which warranties end soon,
+ * at a time of the person's choosing (from Ciclo's reminders). Off until asked: the offer shows once a thing has a
+ * warranty date, and only a yes asks the phone for notifications (Ciclo UX review U-C9).
  */
 data class ReminderPrefs(
     val daily: Boolean = false,
@@ -82,7 +82,7 @@ fun ReminderOffer(env: Env) {
     fun put(n: ReminderPrefs) { p = n; n.write(dir); PhoneHooks.onRemindersChanged?.invoke() }
     androidx.compose.material3.Card(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).testTag("reminderOffer")) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(tr("Cosas can tell you at {time} on a relative's birthday, with how old they turn.", "time" to timeText(p.at)), modifier = Modifier.testTag("offerText"))
+            Text(tr("Cosas can tell you at {time} when a warranty is about to end: a month before, a week before and on the day.", "time" to timeText(p.at)), modifier = Modifier.testTag("offerText"))
             var pick by remember { mutableStateOf(false) }
             if (pick) TimeDialog(p.at, onPick = { put(p.copy(at = it)) }, onClose = { pick = false })
             @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
@@ -124,14 +124,14 @@ fun RemindersDialog(env: Env, onClose: () -> Unit) {
                     Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(p.daily, role = androidx.compose.ui.semantics.Role.Switch, onValueChange = { put(p.copy(daily = it)) }).testTag("remDaily"),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(tr("On birthdays"), Modifier.weight(1f))
+                    Text(tr("When a warranty ends"), Modifier.weight(1f))
                     Switch(p.daily, null)
                 }
                 if (p.daily) Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(tr("At"), Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
                     TextButton(onClick = { pickTime = true }, modifier = Modifier.widthIn(min = 72.dp).heightIn(min = 48.dp).testTag("remAt-value")) { Text(timeText(p.at)) }
                 }
-                Text(tr("Only for living relatives with a full birth date. The lock screen shows only \"Cosas reminder\"."), style = MaterialTheme.typography.bodySmall)
+                Text(tr("A month before, a week before and on the day. The lock screen shows only \"Cosas reminder\"."), style = MaterialTheme.typography.bodySmall)
             }
         },
     )

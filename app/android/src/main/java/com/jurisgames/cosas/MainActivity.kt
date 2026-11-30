@@ -70,16 +70,16 @@ class MainActivity : ComponentActivity() {
                 }
             }
             val exportJson = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { written(it) }
-            // GEDCOM has no type of its own on Android: typed as JSON, providers may save "tree.ged.json" (U-R6)
-            val exportGed = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { written(it) }
+            // a spreadsheet file: typed as CSV so the provider keeps ".csv" (U-R6)
+            val exportCsv = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { written(it) }
             var importing by remember { mutableStateOf<((ByteArray) -> Unit)?>(null) }
             val importFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
                 val done = importing
                 importing = null
                 if (uri != null) scope.launch {
-                    // a GEDCOM or tree file is text; anything past 50 MB isn't one
+                    // a Cosas file is text; anything past 50 MB isn't one
                     val bytes = withContext(Dispatchers.IO) { runCatching { contentResolver.openInputStream(uri)!!.use { inp -> inp.readNBytesCompat(50 shl 20) } }.getOrNull() }
-                    // Android closed the app while the file was being picked: the callback is gone, the tree screen takes it (U-R22)
+                    // Android closed the app while the file was being picked: the callback is gone, the home screen takes it (U-R22)
                     if (bytes != null) (done ?: { b -> com.jurisgames.cosas.ui.PendingImport.bytes = b })(bytes)
                     else Toast.makeText(this@MainActivity, tr("Couldn't read that file"), Toast.LENGTH_LONG).show()
                 }
@@ -144,17 +144,17 @@ class MainActivity : ComponentActivity() {
                 notifyChangesWas = s.notifyChanges
             }, onShared = { askForNotificationsWhenShared() }, backHandler = { enabled, back -> androidx.activity.compose.BackHandler(enabled, back) }, onRestore = { pick.launch(arrayOf("*/*")) }, onSaveBackup = { saveBackup.launch("Cosas-${java.time.LocalDate.now()}.ktbackup") }, onRestoreWith = { bytes, pw -> restore({ bytes }, pw) }, onExport = { name, _, bytes ->
                 exporting = bytes
-                if (name.endsWith(".ged")) exportGed.launch(name) else exportJson.launch(name)
+                if (name.endsWith(".csv")) exportCsv.launch(name) else exportJson.launch(name)
             }, onImport = { done ->
                 importing = done
-                importFile.launch(arrayOf("*/*")) // GEDCOM files come with many types (text/x-gedcom, application/x-gedcom, text/plain...)
+                importFile.launch(arrayOf("*/*")) // a JSON file comes with many types (application/json, text/plain, octet-stream...)
             })
             // APP-RULE 279: told once this phone syncs with anyone: a shared tree or one's own other device
             var blocked by remember { mutableStateOf((app.node.groups().any { !it.personal } || app.node.devices().size > 1) && BackgroundCheck.shouldExplain(this@MainActivity)) }
             if (blocked) androidx.compose.material3.AlertDialog(
                 onDismissRequest = { blocked = false },
                 title = { androidx.compose.material3.Text(tr("Updates only while the app is open")) },
-                text = { androidx.compose.material3.Text(tr("This phone is stopping Cosas from syncing in the background, so your trees only update while the app is open. To fix it, allow background activity for Cosas in its battery settings.")) },
+                text = { androidx.compose.material3.Text(tr("This phone is stopping Cosas from syncing in the background, so your homes only update while the app is open. To fix it, allow background activity for Cosas in its battery settings.")) },
                 confirmButton = {
                     androidx.compose.material3.TextButton(onClick = { blocked = false; BackgroundCheck.openSettings(this@MainActivity) }, modifier = androidx.compose.ui.Modifier.testTag("bgSettings")) {
                         androidx.compose.material3.Text(tr("Battery settings"))

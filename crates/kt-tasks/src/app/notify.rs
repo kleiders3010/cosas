@@ -197,8 +197,8 @@ impl App {
                 }
             }
             let ids: BTreeMap<String, bool> = tasks.into_iter().map(|t| (t.id, t.done)).collect();
-            // Cosas: what relatives add to the tree (people, families) is not sent as notifications: the tree itself
-            // shows it, and a relative typing in a whole branch would send dozens.
+            // Cosas: what the household adds (things, places) is not sent as notifications: the list itself shows
+            // it, and someone typing in a whole shelf would send dozens.
             seen.lists.insert(list.doc.to_hex(), ids);
         }
         drop(r);

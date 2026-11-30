@@ -12,9 +12,8 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import com.jurisgames.cosas.ui.ReminderPrefs
-import com.jurisgames.cosas.ui.birthdaysToday
-import com.jurisgames.cosas.ui.turnsOn
-import com.jurisgames.cosas.ui.fullName
+import com.jurisgames.cosas.ui.warrantyNote
+import com.jurisgames.cosas.ui.warrantyDue
 import com.jurisgames.cosas.ui.tr
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -58,12 +57,12 @@ object Reminders {
             val today = LocalDate.now().toString()
             val posted = ctx.getSharedPreferences("reminders-posted", Context.MODE_PRIVATE)
             if (posted.getString("daily", "") == today) return@runCatching
-            // Cosas: whose birthday it is, from every tree (nobody's: no reminder)
+            // Cosas: warranties ending in 30 days, in 7 days or today, from every home (none: no reminder)
             val day = LocalDate.now()
-            val names = node.lists().flatMap { l ->
-                runCatching { node.relatives(l.id).mapNotNull { p -> turnsOn(p, day)?.let { fullName(p) to it } } }.getOrDefault(emptyList())
+            val due = node.lists().flatMap { l ->
+                runCatching { node.warrantySoon(l.id, today, day.plusDays(30).toString()).filter { warrantyDue(it.warranty, day) }.map { it.name to it.warranty } }.getOrDefault(emptyList())
             }
-            val text = birthdaysToday(names) ?: return@runCatching
+            val text = warrantyNote(due) ?: return@runCatching
             posted.edit().putString("daily", today).apply()
             post(ctx, text)
         }

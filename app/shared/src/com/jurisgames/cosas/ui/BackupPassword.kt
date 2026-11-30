@@ -112,16 +112,16 @@ fun RestorePasswordDialog(backup: ByteArray, onRestore: (String) -> Unit, onCanc
 }
 
 /** APP-RULE 273: what a backup added to a device already in use. */
-fun mergedText(r: com.jurisgames.cosas.core.TreeImported): String = when {
-    r.added == 0u -> tr("Nothing new in that backup: its people are already here")
-    r.families == 0u -> if (r.added == 1u) tr("Added 1 person from the backup") else tr("Added {n} people from the backup", "n" to r.added)
-    else -> (if (r.added == 1u) tr("Added 1 person from the backup") else tr("Added {n} people from the backup", "n" to r.added)) + " " +
-        (if (r.families == 1u) tr("(1 new tree)") else tr("({k} new trees)", "k" to r.families))
+fun mergedText(r: com.jurisgames.cosas.core.HomeImported): String = when {
+    r.added == 0u -> tr("Nothing new in that backup: its things are already here")
+    r.places == 0u -> if (r.added == 1u) tr("Added 1 thing from the backup") else tr("Added {n} things from the backup", "n" to r.added)
+    else -> (if (r.added == 1u) tr("Added 1 thing from the backup") else tr("Added {n} things from the backup", "n" to r.added)) + " " +
+        (if (r.places == 1u) tr("(1 new home)") else tr("({k} new homes)", "k" to r.places))
 }
 
 /** Why a restore failed, in words that say what to do; a tree export picked by mistake is named as one (Hoy U-H12). */
 fun restoreError(e: Throwable, bytes: ByteArray?): String {
     val head = bytes?.let { String(it, 0, minOf(it.size, 200), Charsets.UTF_8).trimStart() }.orEmpty()
-    if (head.startsWith("{") && head.contains("\"cosas\"")) return tr("That is a tree export, not a backup. Open the tree's ⋮ menu › Import people.")
+    if (head.startsWith("{") && head.contains("\"cosas\"")) return tr("That is a home export, not a backup. Open the home's ⋮ menu › Import a Cosas file.")
     return userError(e, tr("Restore failed: that file isn't a Cosas backup."))
 }

@@ -11,7 +11,7 @@ import kotlin.test.Test
  */
 class ForkLeftoversTest {
     private val root = listOf(File("."), File(".."), File("../..")).map { it.canonicalFile }.first { File(it, "crates").isDirectory && File(it, "app").isDirectory }
-    private val idLike = Regex("""(?i)["'/._](cada|olla)(["'/._-])""")
+    private val idLike = Regex("""(?i)["'/._](cada|olla|raices|raíces)(["'/._-])""")
     // the to-do app both came from: its autostart name and file (U-R5, Cosas review 2026-11-29)
     private val tasksLike = Regex("""Name=Tasks|juristasks\.desktop""")
 
@@ -24,5 +24,19 @@ class ForkLeftoversTest {
             .filter { it.name !in setOf("verification-metadata.xml", "ForkLeftoversTest.kt", "Strings.kt", "EveryTextHasSpanishTest.kt") }
             .forEach { f -> f.readLines().forEachIndexed { i, l -> if (idLike.containsMatchIn(l) || tasksLike.containsMatchIn(l)) found += "${f.relativeTo(root)}:${i + 1}: ${l.trim().take(120)}" } }
         check(found.isEmpty()) { "ids of the app this was copied from:\n" + found.joinToString("\n") }
+    }
+
+    // Cosas came from Raíces (a family tree): its words must not reach the screen (N9, 2026-11-29)
+    private val treeWords = Regex("""(?i)family tree|\btrees?\b|relatives?\b|GEDCOM|ancestor|descendant|birthday|árbol|parientes|antepasad|cumpleaños""")
+
+    @Test
+    fun noFamilyTreeWordsOnScreen() {
+        val ui = File(root, "app")
+        val found = mutableListOf<String>()
+        ui.walkTopDown().onEnter { it.name !in setOf("build", "test", "androidTest", "androidTestFoss") }.filter { it.isFile && it.extension == "kt" && it.name != "kt_ffi.kt" }
+            .forEach { f -> f.readLines().forEachIndexed { i, l -> if ("tr(" in l && treeWords.containsMatchIn(l)) found += "${f.relativeTo(root)}:${i + 1}: ${l.trim().take(140)}" } }
+        val strings = File(ui, "shared/src/com/jurisgames/cosas/ui/Strings.kt").readLines()
+        strings.forEachIndexed { i, l -> if (treeWords.containsMatchIn(l)) found += "Strings.kt:${i + 1}: ${l.trim().take(140)}" }
+        check(found.isEmpty()) { "family tree words left:\n" + found.joinToString("\n") }
     }
 }

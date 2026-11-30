@@ -220,16 +220,16 @@ private fun Home(env: Env, openedCode: String?) {
         // much goes (APP-RULE 276) and it waits under ☰ › Deleted trees afterwards (the document stays)
         val shared = node.groups().find { it.id == l.groupId }?.personal == false
         if (shared && !confirmed) { confirmDelete = l; return }
-        val n = runCatching { node.relatives(l.id).size }.getOrDefault(0)
+        val n = runCatching { node.things(l.id).size }.getOrDefault(0)
         runCatching { node.deleteList(l.id) }
         env.changed()
         scope.launch {
             val msg = when {
-                shared && n == 1 -> tr("Deleted {name} and its 1 person for everyone in it", "name" to l.name)
-                shared -> tr("Deleted {name} and its {n} people for everyone in it", "name" to l.name, "n" to n)
+                shared && n == 1 -> tr("Deleted {name} and its 1 thing for everyone in it", "name" to l.name)
+                shared -> tr("Deleted {name} and its {n} things for everyone in it", "name" to l.name, "n" to n)
                 n == 0 -> tr("Deleted {name}", "name" to l.name)
-                n == 1 -> tr("Deleted {name} and its 1 person", "name" to l.name)
-                else -> tr("Deleted {name} and its {n} people", "name" to l.name, "n" to n)
+                n == 1 -> tr("Deleted {name} and its 1 thing", "name" to l.name)
+                else -> tr("Deleted {name} and its {n} things", "name" to l.name, "n" to n)
             }
             val r = snackbar.showSnackbar(msg, actionLabel = tr("Undo"), duration = SnackbarDuration.Long)
             if (r == SnackbarResult.ActionPerformed) {
@@ -264,12 +264,12 @@ private fun Home(env: Env, openedCode: String?) {
 
     val keys = Modifier.onPreviewKeyEvent { e ->
         // Esc: back one level in the tree (U-O13); not taken, so text fields and menus still get it
-        if (e.type == KeyEventType.KeyDown && e.key == Key.Escape && dialog == null && current != null) { TreeKeys.key = "back"; return@onPreviewKeyEvent false }
+        if (e.type == KeyEventType.KeyDown && e.key == Key.Escape && dialog == null && current != null) { HomeKeys.key = "back"; return@onPreviewKeyEvent false }
         if (e.type != KeyEventType.KeyDown || !e.isCtrlPressed) return@onPreviewKeyEvent false
         // Ctrl+N a new person, Ctrl+F find someone, Ctrl+S save the person, Ctrl+, Settings, Ctrl+Z the Undo on screen, Ctrl+1..9 a tree.
         when (e.key) {
-            Key.F -> { if (current != null && dialog == null) TreeKeys.key = "find"; return@onPreviewKeyEvent current != null }
-            Key.S -> { if (current != null && dialog == null) TreeKeys.key = "save"; return@onPreviewKeyEvent current != null }
+            Key.F -> { if (current != null && dialog == null) HomeKeys.key = "find"; return@onPreviewKeyEvent current != null }
+            Key.S -> { if (current != null && dialog == null) HomeKeys.key = "save"; return@onPreviewKeyEvent current != null }
             Key.N -> { if (current != null && dialog == null) keyAdd.value = "new"; return@onPreviewKeyEvent current != null }
             Key.Comma -> { dialog = Dialog.Settings; return@onPreviewKeyEvent true }
             Key.Z -> return@onPreviewKeyEvent snackbar.currentSnackbarData?.takeIf { it.visuals.actionLabel != null }?.let { it.performAction(); true } ?: false
@@ -289,9 +289,9 @@ private fun Home(env: Env, openedCode: String?) {
                 Row(Modifier.fillMaxSize().padding(pad).consumeWindowInsets(pad).imePadding()) {
                     Column(Modifier.width(280.dp).fillMaxHeight().background(MaterialTheme.colorScheme.surfaceContainer)) {
                         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = 12.dp)) {
-                            Text(tr("Trees"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
+                            Text(tr("Homes"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
                             for (l in lists) SidebarRow(l, l.id == current?.id) { open(l) }
-                            SidebarRow(null, false, tr("New tree")) { dialog = Dialog.NewList }
+                            SidebarRow(null, false, tr("New home")) { dialog = Dialog.NewList }
                         }
                         HorizontalDivider()
                         MenuPanel(env, menu, compact = true)
@@ -301,7 +301,7 @@ private fun Home(env: Env, openedCode: String?) {
                     Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.TopCenter) {
                         Column(Modifier.widthIn(max = 760.dp).fillMaxHeight()) {
                             Banners(env)
-                            if (current != null) TreePane(env, current, onMenu = null, listMenu = listMenu, snackbar = snackbar, keyAdd = keyAdd)
+                            if (current != null) HomePane(env, current, onMenu = null, listMenu = listMenu, snackbar = snackbar, keyAdd = keyAdd)
                             else FirstHome(env, onLinkThis = menu.linkThis, onJoin = menu.join, onMenu = null, open = ::open)
                         }
                     }
@@ -320,9 +320,9 @@ private fun Home(env: Env, openedCode: String?) {
                         devices = { scope.launch { drawer.close() }; menu.devices() },
                         deleted = { scope.launch { drawer.close() }; menu.deleted() },
                     ), compact = false, kitchens = if (current == null) null else ({
-                        Text(tr("Trees"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
+                        Text(tr("Homes"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
                         for (l in lists) SidebarRow(l, l.id == current.id) { open(l); scope.launch { drawer.close() } }
-                        SidebarRow(null, false, tr("New tree")) { scope.launch { drawer.close() }; dialog = Dialog.NewList }
+                        SidebarRow(null, false, tr("New home")) { scope.launch { drawer.close() }; dialog = Dialog.NewList }
                     }))
                 }
             }) {
@@ -330,7 +330,7 @@ private fun Home(env: Env, openedCode: String?) {
                     Column(Modifier.fillMaxSize().padding(pad).consumeWindowInsets(pad).imePadding()) {
                         Banners(env)
                         if (current != null) {
-                            TreePane(env, current, onMenu = { scope.launch { drawer.open() } }, listMenu = listMenu, snackbar = snackbar, keyAdd = keyAdd) {
+                            HomePane(env, current, onMenu = { scope.launch { drawer.open() } }, listMenu = listMenu, snackbar = snackbar, keyAdd = keyAdd) {
                                 if (lists.size > 1) HomeChips(lists, current, ::open) { dialog = Dialog.NewList }
                             }
                         } else {
@@ -378,13 +378,13 @@ private fun Home(env: Env, openedCode: String?) {
     invite?.let { (name, info) ->
         val who = runCatching { node.displayName() }.getOrDefault("").trim()
         val withWords = env.onShare?.let { sh -> { link: String -> sh(inviteText(who, name, link)) } }
-        CodeDialog(tr("Invite to {name}", "name" to name), tr("Anyone with this link or code can open this tree and join, until it expires. Share it only with the people you invite."), info, withWords, node) { invite = null }
+        CodeDialog(tr("Invite to {name}", "name" to name), tr("Anyone with this link or code can open this home and join, until it expires. Share it only with the people you invite."), info, withWords, node) { invite = null }
     }
     askShare?.let { l ->
         AlertDialog(
             onDismissRequest = { askShare = null },
-            title = { Text(tr("Share “{name}” with your family?", "name" to l.name)) },
-            text = { Text(tr("The relatives you invite see the tree and add the people they know, from their own phones. No account. Once shared, the tree stays shared.")) },
+            title = { Text(tr("Share “{name}” with your household?", "name" to l.name)) },
+            text = { Text(tr("The people you invite see everything in this home and add and move things from their own phones. No account. Once shared, the home stays shared.")) },
             confirmButton = { TextButton(onClick = { askShare = null; share(l) }, modifier = Modifier.testTag("shareGo")) { Text(tr("Create invite")) } },
             dismissButton = { TextButton(onClick = { askShare = null }) { Text(tr("Cancel")) } },
             modifier = Modifier.testTag("shareAsk"),
@@ -415,7 +415,7 @@ private fun HomeChips(lists: List<ListItem>, current: ListItem?, open: (ListItem
         for (l in lists) {
             FilterChip(l.id == current?.id, { open(l) }, label = { Text(l.name, maxLines = 1) }, leadingIcon = { ListBadge(l) }, modifier = Modifier.testTag("list-" + l.name))
         }
-        FilterChip(false, newList, label = { Text(tr("New tree")) }, leadingIcon = { Icon(Ic.Add, null, Modifier.size(18.dp)) }, modifier = Modifier.testTag("newList"))
+        FilterChip(false, newList, label = { Text(tr("New home")) }, leadingIcon = { Icon(Ic.Add, null, Modifier.size(18.dp)) }, modifier = Modifier.testTag("newList"))
     }
 }
 
@@ -430,8 +430,8 @@ private fun MenuPanel(env: Env, a: MenuActions, compact: Boolean, kitchens: (@Co
     var askRestore by remember { mutableStateOf(false) }
     if (askRestore) AlertDialog(
         onDismissRequest = { askRestore = false },
-        title = { Text(tr("Add a backup's people?")) },
-        text = { Text(tr("This device already has a tree. Restoring adds the backup's people to the tree with the same name (or as a new tree). Nothing here is removed, and a shared tree is joined again with an invite.")) },
+        title = { Text(tr("Add a backup's things?")) },
+        text = { Text(tr("This device already has a home. Restoring adds the backup's things to the home with the same name (or as a new home). Nothing here is removed, and a shared home is joined again with an invite.")) },
         confirmButton = { TextButton(onClick = { askRestore = false; env.onRestore?.invoke() }, modifier = Modifier.testTag("restoreGo")) { Text(tr("Choose the backup file")) } },
         dismissButton = { TextButton(onClick = { askRestore = false }) { Text(tr("Cancel")) } },
         modifier = Modifier.testTag("restoreAsk"),
@@ -446,7 +446,7 @@ private fun MenuPanel(env: Env, a: MenuActions, compact: Boolean, kitchens: (@Co
             label = { Text(tr("Your name")) }, singleLine = true,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).testTag("name"),
         )
-        MenuRow(tr("Join the family's tree"), "join", a.join)
+        MenuRow(tr("Join a home"), "join", a.join)
         if (isLinking) {
             Text(tr("Linking: this device joins your other one as soon as it's online"), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp).testTag("linkingStatus"))
         } else {
@@ -459,7 +459,7 @@ private fun MenuPanel(env: Env, a: MenuActions, compact: Boolean, kitchens: (@Co
         // APP-RULE 273: Restore always; on a device in use it adds the backup's people to the trees here
         if (env.onSaveBackup != null && !pristine) MenuRow(tr("Save a backup file"), "saveBackup", env.onSaveBackup)
         if (env.onRestore != null) MenuRow(tr("Restore from a backup file"), "restore") { if (pristine) env.onRestore?.invoke() else askRestore = true }
-        if (remember(node, env.version) { node.deletedTrees().isNotEmpty() }) MenuRow(tr("Deleted trees"), "deletedTrees", a.deleted)
+        if (remember(node, env.version) { node.deletedHomes().isNotEmpty() }) MenuRow(tr("Deleted homes"), "deletedHomes", a.deleted)
         MenuRow(tr("Settings"), "settingsOpen", a.settings)
         // in the menu itself, not only inside Settings (Kleider, 2026-11-21: "Make sure users always have an easy way to give feedback or report bugs on ALL our apps")
         MenuRow(tr("Send feedback"), "feedbackMenu", a.feedback)
@@ -470,18 +470,18 @@ private fun MenuPanel(env: Env, a: MenuActions, compact: Boolean, kitchens: (@Co
 @Composable
 private fun DeletedDialog(env: Env, onPutBack: (ListItem) -> Unit, onClose: () -> Unit) {
     val node = env.node
-    val gone = remember(node, env.version) { node.deletedTrees() }
+    val gone = remember(node, env.version) { node.deletedHomes() }
     AlertDialog(
         onDismissRequest = onClose,
         confirmButton = { TextButton(onClick = onClose, modifier = Modifier.testTag("deletedDone")) { Text(tr("Done")) } },
-        title = { Text(tr("Deleted trees")) },
+        title = { Text(tr("Deleted homes")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (gone.isEmpty()) Text(tr("Nothing here."))
                 for (d in gone) Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(d.list.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(if (d.people == 1u) tr("1 person") else tr("{n} people", "n" to d.people), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(if (d.things == 1u) tr("1 thing") else tr("{n} things", "n" to d.things), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     TextButton(onClick = { runCatching { node.restoreList(d.list.groupId, d.list.id) }; env.changed(); onPutBack(d.list); onClose() },
                         modifier = Modifier.testTag("putBack-" + d.list.name)) { Text(tr("Put back")) }
@@ -504,7 +504,7 @@ private fun DevicesDialog(env: Env, onClose: () -> Unit) {
         title = { Text(tr("Your devices")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(tr("These devices have your trees and get every change."), style = MaterialTheme.typography.bodyMedium)
+                Text(tr("These devices have your homes and get every change."), style = MaterialTheme.typography.bodyMedium)
                 for (d in devices) Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(if (d.thisDevice) tr("{name} (this device)", "name" to d.name.ifBlank { tr("This device") }) else d.name.ifBlank { tr("Another device") },
                         Modifier.weight(1f).testTag("device-" + d.name), maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -548,7 +548,7 @@ private fun Banners(env: Env) {
     }
     val update = env.update
     if (env.required != null) {
-        Banner(tr("Please update to keep using shared trees: {v}", "v" to env.required), "required", *listOfNotNull(env.onUpdate?.let { u -> tr("Update") to { u(update?.link ?: "https://apps.jurisgames.com/") } }).toTypedArray())
+        Banner(tr("Please update to keep using shared homes: {v}", "v" to env.required), "required", *listOfNotNull(env.onUpdate?.let { u -> tr("Update") to { u(update?.link ?: "https://apps.jurisgames.com/") } }).toTypedArray())
     } else if (update != null && env.onUpdate != null) {
         val why = if (node.newerVersionSeen()) tr("A newer version is available to use certain features") else tr("Version {v} is available", "v" to update.versionName)
         Banner(why, "update", tr("Update") to { env.onUpdate.invoke(update.link) })
@@ -568,14 +568,14 @@ private fun Banners(env: Env) {
     }
     node.restored()?.let { r ->
         Banner(
-            tr("Restored from a backup: {n} of your trees are back", "n" to r.rehomedLists) + if (r.rejoiningGroups > 0u) tr("; shared trees open for editing once someone in them is online") else "",
+            tr("Restored from a backup: {n} of your homes are back", "n" to r.rehomedLists) + if (r.rejoiningGroups > 0u) tr("; shared homes open for editing once someone in them is online") else "",
             "restoredInfo",
         )
     }
     val old = remember(node, env.version) { node.replacedDeviceGroups() }
     if (old > 0u) {
         Banner(
-            (if (old == 1u) tr("Your previous device can still see {n} shared tree. Lost or stolen?", "n" to old) else tr("Your previous device can still see {n} shared trees. Lost or stolen?", "n" to old)), "oldDevice",
+            (if (old == 1u) tr("Your previous device can still see {n} shared home. Lost or stolen?", "n" to old) else tr("Your previous device can still see {n} shared homes. Lost or stolen?", "n" to old)), "oldDevice",
             tr("Remove it") to { node.removeReplacedDevice(); env.changed() }, tr("Keep it") to { node.keepReplacedDevice(); env.changed() },
         )
     }
@@ -588,7 +588,7 @@ private fun RenameDialog(name: String, onDone: (String) -> Unit, onClose: () -> 
         onDismissRequest = onClose,
         confirmButton = { TextButton(onClick = { if (text.isNotBlank()) onDone(text.trim()) }, modifier = Modifier.testTag("renameGo")) { Text(tr("Rename")) } },
         dismissButton = { TextButton(onClick = onClose) { Text(tr("Cancel")) } },
-        title = { Text(tr("Rename tree")) },
+        title = { Text(tr("Rename home")) },
         text = { OutlinedTextField(text, { text = it }, singleLine = true, modifier = Modifier.testTag("renameText")) },
     )
 }
@@ -607,7 +607,7 @@ private fun NewListDialog(env: Env, onCreated: (ListItem) -> Unit, onClose: () -
         onDismissRequest = onClose,
         confirmButton = { TextButton(onClick = ::create, modifier = Modifier.testTag("newListGo")) { Text(tr("Create")) } },
         dismissButton = { TextButton(onClick = onClose) { Text(tr("Cancel")) } },
-        title = { Text(tr("New tree")) },
+        title = { Text(tr("New home")) },
         text = {
             OutlinedTextField(
                 name, { name = it }, singleLine = true, placeholder = { Text(tr("Name")) },
@@ -679,11 +679,11 @@ private fun LinkThisDialog(env: Env, fromLink: Boolean, scope: CoroutineScope, o
                             val p = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { node.linkPreview(words) }
                             // Fixed words say what is handed over; the other side's own name and summary are shown as
                             // theirs (in quotes), never as the app's wording.
-                            preview = tr("Linking gives that device everything: all the trees on this device, and a place in every tree you share. Only go on if you made this code yourself on your other device.") +
+                            preview = tr("Linking gives that device everything: all the homes on this device, and a place in every home you share. Only go on if you made this code yourself on your other device.") +
                                 "\n" + tr("It calls itself “{name}” ({summary})", "name" to p.accountName, "summary" to trSummary(p.summary)) + when (ownLists) {
                                 0 -> "."
-                                1 -> tr(". The tree on this device is added to them.")
-                                else -> tr(". The {n} trees on this device are added to them.", "n" to ownLists)
+                                1 -> tr(". The home on this device is added to them.")
+                                else -> tr(". The {n} homes on this device are added to them.", "n" to ownLists)
                             }
                             result = ""
                         } catch (e: Exception) {
@@ -720,6 +720,6 @@ private fun LinkThisDialog(env: Env, fromLink: Boolean, scope: CoroutineScope, o
 }
 
 /** What goes with an invite link (APP-RULE 259): who sends it and what Cosas is. */
-fun inviteText(who: String, tree: String, link: String): String =
-    if (who.isNotEmpty()) tr("{who} invited you to the family tree “{name}” on Cosas, to add the relatives you know (free, no account): {link}", "who" to who, "name" to tree, "link" to link)
-    else tr("You're invited to the family tree “{name}” on Cosas, to add the relatives you know (free, no account): {link}", "name" to tree, "link" to link)
+fun inviteText(who: String, home: String, link: String): String =
+    if (who.isNotEmpty()) tr("{who} invited you to “{name}” on Cosas, to keep track of the things at home together (free, no account): {link}", "who" to who, "name" to home, "link" to link)
+    else tr("You're invited to “{name}” on Cosas, to keep track of the things at home together (free, no account): {link}", "name" to home, "link" to link)

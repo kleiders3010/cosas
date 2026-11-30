@@ -1,24 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Cosas: a tree with three round nodes over its roots (white on green), inside the 66 dp safe zone (21..87). Made by store/make_icon.py. -->
+<!-- Cosas: an open box with a label (white on teal), inside the 66 dp safe zone (21..87). Made by store/make_icon.py. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
     <path android:strokeColor="#FFFFFF" android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round"
-        android:pathData="M54,72 L54,37" />
+        android:pathData="M30,50 L78,50 L78,82 L30,82 Z" />
     <path android:strokeColor="#FFFFFF" android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round"
-        android:pathData="M54,62 C46,60 40,55 38,47" />
+        android:pathData="M30,50 L23,38 L47,38 L54,50" />
     <path android:strokeColor="#FFFFFF" android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round"
-        android:pathData="M54,56 C62,54 68,51 70,47" />
+        android:pathData="M78,50 L85,38 L61,38 L54,50" />
     <path android:strokeColor="#FFFFFF" android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round"
-        android:pathData="M48.5,31 A5.5,5.5 0 1,0 59.5,31 A5.5,5.5 0 1,0 48.5,31" />
+        android:pathData="M40,59 L68,59 L68,75 L40,75 Z" />
     <path android:strokeColor="#FFFFFF" android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round"
-        android:pathData="M31.5,41 A5.5,5.5 0 1,0 42.5,41 A5.5,5.5 0 1,0 31.5,41" />
-    <path android:strokeColor="#FFFFFF" android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round"
-        android:pathData="M65.5,41 A5.5,5.5 0 1,0 76.5,41 A5.5,5.5 0 1,0 65.5,41" />
-    <path android:strokeColor="#FFFFFF" android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round"
-        android:pathData="M54,72 C50,77 44,79 37,80" />
-    <path android:strokeColor="#FFFFFF" android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round"
-        android:pathData="M54,72 C58,77 64,79 71,80" />
-    <path android:strokeColor="#FFFFFF" android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round"
-        android:pathData="M54,72 L54,83" />
+        android:pathData="M47,67 L61,67" />
 </vector>

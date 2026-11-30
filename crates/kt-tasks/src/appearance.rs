@@ -49,8 +49,8 @@ pub const LIST_ICONS: [(&str, &str); 26] = [
     ("candle", "🕯"),
 ];
 
-/// The icons the picker offers in Cosas (a family tree): the to-do app's ones above still read, but aren't offered.
-pub const SHOWN_ICONS: [&str; 12] = ["tree", "seedling", "family", "home", "heart", "star", "scroll", "book", "world", "ship", "dove", "camera"];
+/// The icons the picker offers in Cosas (a home inventory): the others above still read, but aren't offered.
+pub const SHOWN_ICONS: [&str; 12] = ["home", "tools", "money", "camera", "book", "music", "sport", "plane", "gift", "food", "heart", "star"];
 
 /// Chroma per vividness level (soft, normal, vivid); HCT clamps to what the screen can show.
 const CHROMA: [f64; 3] = [16.0, 36.0, 60.0];

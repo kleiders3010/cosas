@@ -491,8 +491,8 @@ impl App {
                     if doc_kind(&doc).as_deref() != Some("list") {
                         continue;
                     }
-                    let n = crate::tree::people(&doc).len();
-                    found.push((crate::list_name(&doc), crate::tree::export_json(&doc), n));
+                    let n = crate::things::things(&doc).len() + crate::things::places(&doc).len();
+                    found.push((crate::list_name(&doc), crate::things::export_json(&doc), n));
                 }
             }
         }
@@ -509,7 +509,7 @@ impl App {
                     self.create_list(None, &name)?
                 }
             };
-            let r = self.edit(&list, |d| crate::tree::import_json(d, &json, now_ms))?;
+            let r = self.edit(&list, |d| crate::things::import_json(d, &json, now_ms))?;
             added += r.added;
             same += r.same;
         }

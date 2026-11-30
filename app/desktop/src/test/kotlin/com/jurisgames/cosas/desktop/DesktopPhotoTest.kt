@@ -7,7 +7,7 @@ import androidx.compose.ui.test.performClick
 import com.jurisgames.cosas.core.KtNode
 import com.jurisgames.cosas.core.NodeOptions
 import com.jurisgames.cosas.core.Platform
-import com.jurisgames.cosas.core.RelativeDraft
+import com.jurisgames.cosas.core.ThingDraft
 import com.jurisgames.cosas.ui.CosasApp
 import org.junit.After
 import org.junit.Rule
@@ -15,7 +15,7 @@ import org.junit.Test
 import java.io.File
 import java.nio.file.Files
 
-/** U-R24 (2026-11-29): one photo per person, picked on their page, shown round on rows and the page, removed with Undo. */
+/** A thing's one photo: picked on its page, shown on its row, removed with Undo putting the same photo back. */
 class DesktopPhotoTest {
     @get:Rule
     val rule = createComposeRule()
@@ -46,21 +46,21 @@ class DesktopPhotoTest {
         val n = node()
         val l = n.createList(null, "Ours")
         File(n.dataDir(), "ui-last-list").writeText(l.id)
-        val rosa = n.setRelative(l.id, null, RelativeDraft("Rosa", "Pérez", "f", "1931", "", "", "", false, "", ""))
+        val drill = n.setThing(l.id, null, ThingDraft("Drill", "", 1, 0, "", "", "", "", "", emptyList()))
         val bytes = jpeg()
         rule.setContent { CosasApp(n, decodeImage = Images::decode, onPickImage = { done -> done(bytes) }) }
-        waitTag("person-Rosa Pérez")
+        waitTag("thing-Drill")
         check(count("photo") == 0) // pinned: no photo yet, the icon holds the place
-        click("person-Rosa Pérez")
+        click("thing-Drill")
         click("photoButton") // no photo yet: picks one at once
-        rule.waitUntil(5_000) { n.relativePhoto(l.id, rosa) != null }
-        check(n.relativesWithPhoto(l.id) == listOf(rosa)) // pinned: stored on the person, one photo
+        rule.waitUntil(5_000) { n.thingPhoto(l.id, drill) != null }
+        check(n.thingsWithPhoto(l.id) == listOf(drill)) // pinned: stored on the thing, one photo
         rule.waitUntil(5_000) { count("photo") > 0 } // shown on the page
         click("photoButton")
         click("photoRemove")
-        rule.waitUntil(5_000) { n.relativePhoto(l.id, rosa) == null }
+        rule.waitUntil(5_000) { n.thingPhoto(l.id, drill) == null }
         rule.waitUntil(5_000) { rule.onAllNodes(androidx.compose.ui.test.hasText("Undo")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNode(androidx.compose.ui.test.hasText("Undo")).performClick()
-        rule.waitUntil(5_000) { n.relativePhoto(l.id, rosa)?.contentEquals(bytes) == true } // pinned: Undo puts the same photo back
+        rule.waitUntil(5_000) { n.thingPhoto(l.id, drill)?.contentEquals(bytes) == true } // pinned: Undo puts the same photo back
     }
 }

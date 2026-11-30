@@ -31,7 +31,7 @@ class DesktopRestoreTest {
         val old = openIn(Files.createTempDirectory("kt-old").toFile())
         old.setDisplayName("Alex")
         val diary = old.createList(null, "Diary")
-        old.setRelative(diary.id, null, com.jurisgames.cosas.core.RelativeDraft("private note", "", "", "", "", "", "", false, "", ""))
+        old.setThing(diary.id, null, com.jurisgames.cosas.core.ThingDraft("private note", "", 1, 0, "", "", "", "", "", emptyList()))
         val file = File(Files.createTempDirectory("kt-bk").toFile(), "tasks.ktbackup")
         old.writeBackup(file.path)
         old.close()
@@ -48,16 +48,16 @@ class DesktopRestoreTest {
         check(rule.onAllNodes(hasTestTag("restore")).fetchSemanticsNodes().isNotEmpty()) { "restore stays in the menu" }
         val n = node.value
         check(n.displayName() == "Alex")
-        check(n.relatives(n.lists().first { it.name == "Diary" }.id).single().given == "private note")
-        // The tree export through the bridge names its app (what Import and restoreError look for).
-        check(n.treeExportJson(n.lists().first { it.name == "Diary" }.id).contains("\"cosas\"")) // pinned: the export's app id
+        check(n.things(n.lists().first { it.name == "Diary" }.id).single().name == "private note")
+        // The home export through the bridge names its app (what Import and restoreError look for).
+        check(n.homeExportJson(n.lists().first { it.name == "Diary" }.id).contains("\"cosas\"")) // pinned: the export's app id
     }
 
     @Test
     fun aLockedBackupAsksForItsPassword() {
         val old = openIn(Files.createTempDirectory("kt-old").toFile())
         val diary = old.createList(null, "Diary")
-        old.setRelative(diary.id, null, com.jurisgames.cosas.core.RelativeDraft("private note", "", "", "", "", "", "", false, "", ""))
+        old.setThing(diary.id, null, com.jurisgames.cosas.core.ThingDraft("private note", "", 1, 0, "", "", "", "", "", emptyList()))
         old.setBackupPassword("correct horse")
         val file = File(Files.createTempDirectory("kt-bk").toFile(), "tasks.ktbackup")
         old.writeBackup(file.path)
@@ -82,7 +82,7 @@ class DesktopRestoreTest {
         rule.onNodeWithTag("restorePwOk").performClick()
         rule.waitUntil(30_000) { rule.onAllNodes(hasTestTag("list-Diary")).fetchSemanticsNodes().isNotEmpty() }
         val n = node.value
-        check(n.relatives(n.lists().first { it.name == "Diary" }.id).single().given == "private note") // pinned: a restore brings back what was backed up
+        check(n.things(n.lists().first { it.name == "Diary" }.id).single().name == "private note") // pinned: a restore brings back what was backed up
         check(n.hasBackupPassword()) { "the new computer keeps the password for its own backups" }
     }
 }

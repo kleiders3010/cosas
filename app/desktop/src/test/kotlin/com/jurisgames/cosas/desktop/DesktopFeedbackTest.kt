@@ -47,7 +47,7 @@ class DesktopFeedbackTest {
         val options = NodeOptions(Platform.DESKTOP, listOf("ws://127.0.0.1:9"), false, false, "127.0.0.1:0", "", "")
         val n = KtNode.open(File(home, "identity").path, File(home, "data").path, System.getProperty("kt.worker"), options)
         val list = n.createList(null, "Secret plans")
-        n.setRelative(list.id, null, com.jurisgames.cosas.core.RelativeDraft("very private task", "", "", "", "", "", "", false, "", ""))
+        n.setThing(list.id, null, com.jurisgames.cosas.core.ThingDraft("very private task", "", 1, 0, "", "", "", "", "", emptyList()))
         rule.setContent { CosasApp(n) }
         rule.onNodeWithTag("settingsOpen").performClick()
         rule.waitUntil(5_000) { shown("feedbackOpen") }

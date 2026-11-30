@@ -110,10 +110,10 @@ fn every_join_notifies_the_group() {
 }
 
 
-// pinned: Cosas, what another relative adds to the tree is never a notification (the tree shows it).
+// pinned: Cosas, what someone else in the home adds is never a notification (the list shows it).
 #[test]
-fn tree_changes_are_not_notifications() {
-    use kt_tasks::tree as k;
+fn home_changes_are_not_notifications() {
+    use kt_tasks::things as k;
     let mut mb = Mailbox::default();
     let (alex, sam) = (open("alexb"), open("samb"));
     alex.set_display_name("Alex").unwrap();
@@ -125,8 +125,8 @@ fn tree_changes_are_not_notifications() {
     mb.sync(&[&alex, &sam]);
     let _ = (alex.take_changes().unwrap(), sam.take_changes().unwrap());
     let l = sam.find_list("Cocina").unwrap();
-    sam.edit(&l, |d| k::set_person(d, None, &k::Draft { given: "Rosa".into(), ..Default::default() }, kt_engine::replica::now_ms()).map(|_| ())).unwrap();
+    sam.edit(&l, |d| k::set_thing(d, None, &k::Draft { name: "Rosa".into(), qty: 1, ..Default::default() }, kt_engine::replica::now_ms()).map(|_| ())).unwrap();
     mb.sync(&[&alex, &sam]);
     assert!(alex.take_changes().unwrap().is_empty());
-    assert_eq!(alex.read(&list, |d| k::people(d).len()).unwrap(), 1, "it did arrive");
+    assert_eq!(alex.read(&list, |d| k::things(d).len()).unwrap(), 1, "it did arrive");
 }

@@ -162,32 +162,32 @@ fn removal_cutoff_makes_members_converge() {
     assert!(!tk::tasks(ds[1].doc(&g, &d).unwrap()).iter().any(|t| t.title == "late from C"));
 }
 
-/// pinned: Cosas, a tree's people (notes with line breaks) and families come through a rebuild on every device
-/// unchanged, and edits made after it still merge.
+/// pinned: Cosas, a home's places and things (notes with line breaks, tags, lent) come through a rebuild on every
+/// device unchanged, and edits made after it still merge.
 #[test]
-fn rebuild_keeps_the_tree() {
-    use tk::tree as t;
+fn rebuild_keeps_the_home() {
+    use tk::things as t;
     let (mut ds, g, d) = setup(2);
     let doc = ds[1].doc(&g, &d).unwrap();
-    let draft = t::Draft { given: "Ana".into(), family: "Pérez".into(), born: "~1950".into(), notes: "One\n\nTwo".into(), ..Default::default() };
-    let ana = t::set_person(doc, None, &draft, 7).unwrap();
-    let sol = t::set_person(doc, None, &t::Draft { given: "Sol".into(), ..Default::default() }, 7).unwrap();
-    t::add_child(doc, &ana, "", &sol, 7).unwrap();
+    let garage = t::set_place(doc, None, "Garage", "", 7).unwrap();
+    let draft = t::Draft { name: "Taladro".into(), place: garage.clone(), qty: 2, value: 1500, tags: vec!["tools".into()], notes: "One\n\nTwo".into(), ..Default::default() };
+    let ana = t::set_thing(doc, None, &draft, 7).unwrap();
+    t::lend(doc, &ana, "Sol", "2026-11-29").unwrap();
     ds[1].commit(&g, &d).unwrap();
     sync_all(&mut ds);
-    let before = (t::people(ds[0].doc(&g, &d).unwrap()), t::families(ds[0].doc(&g, &d).unwrap()));
+    let before = (t::things(ds[0].doc(&g, &d).unwrap()), t::places(ds[0].doc(&g, &d).unwrap()));
     ds[0].propose_doc_epoch(&g, &d).unwrap();
     sync_all(&mut ds);
     assert!(ds.iter().all(|r| r.doc_generation(&g, &d) == ds[0].doc_generation(&g, &d)));
     for r in &ds {
         let doc = r.doc(&g, &d).unwrap();
-        assert_eq!((t::people(doc), t::families(doc)), before);
+        assert_eq!((t::things(doc), t::places(doc)), before);
     }
     let doc = ds[0].doc(&g, &d).unwrap();
-    t::set_person(doc, Some(&ana), &t::Draft { notes: "Changed after".into(), ..draft }, 9).unwrap();
+    t::set_thing(doc, Some(&ana), &t::Draft { notes: "Changed after".into(), ..draft }, 9).unwrap();
     ds[0].commit(&g, &d).unwrap();
     sync_all(&mut ds);
-    assert_eq!(t::person(ds[1].doc(&g, &d).unwrap(), &ana).unwrap().notes, "Changed after");
+    assert_eq!(t::thing(ds[1].doc(&g, &d).unwrap(), &ana).unwrap().notes, "Changed after");
 }
 
 #[test]

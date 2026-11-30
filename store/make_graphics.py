@@ -1,5 +1,5 @@
 """Play icon (512x512) and feature graphic (1024x500), drawn from the launcher icon's own vector paths
-(app/android/src/main/res/drawable/ic_launcher_foreground.xml: a tree over its roots, background from
+(app/android/src/main/res/drawable/ic_launcher_foreground.xml: an open box with a label, background from
 values/colors.xml). Run: python store/make_graphics.py"""
 import re
 import sys
@@ -16,7 +16,7 @@ strokes = "".join(f'<path fill="none" stroke="#FFFFFF" stroke-width="5" stroke-l
 icon = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" width="{{s}}" height="{{s}}"><rect x="0" y="0" width="108" height="108" fill="{BG}"/>{strokes}</svg>'
 
 lang = sys.argv[1] if len(sys.argv) > 1 else "en"
-line = {"en": "Your family tree,<br>built together", "es": "El árbol de tu familia,<br>armado entre todos"}[lang]
+line = {"en": "What you have at home<br>and where it is", "es": "Lo que hay en casa<br>y dónde está"}[lang]
 page_icon = f'<html><body style="margin:0">{icon.format(s=512)}</body></html>'
 page_feature = f'''<html><body style="margin:0"><div id="f" style="width:1024px;height:500px;background:{BG};display:flex;align-items:center;gap:56px;padding-left:96px;box-sizing:border-box;font-family:'Segoe UI',Roboto,sans-serif;color:#fff">
 <div style="border-radius:48px;overflow:hidden;width:260px;height:260px">{icon.format(s=260)}</div>

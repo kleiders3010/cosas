@@ -23,17 +23,17 @@ class UxGuardsTest {
 
     /**
      * Sobres safety audit 2026-11-24 S4-1: the budget menu offered "Undo someone's changes…", but history.rs undo_by
-     * only walked the task tree, so it always said "Nothing to undo". Cosas keeps people and families in the "person" /
-     * "family" maps (tree.rs): the menu item may be offered only while undo knows both.
+     * only walked the task tree, so it always said "Nothing to undo". Cosas keeps things and places in the "thing" /
+     * "place" maps (things.rs): the menu item may be offered only while undo knows both.
      */
     @Test
-    fun treeOffersNoUndoThatCannotUndoItsEntries() {
-        val screen = File("../shared/src/com/jurisgames/cosas/ui/Tree.kt")
+    fun homeOffersNoUndoThatCannotUndoItsEntries() {
+        val screen = File("../shared/src/com/jurisgames/cosas/ui/Things.kt")
         val history = File("../../crates/kt-tasks/src/history.rs")
         check(screen.isFile && history.isFile) { "moved? ${screen.absolutePath} / ${history.absolutePath}" }
         val offered = "menuUndo" in screen.readText()
         val h = history.readText()
-        val knows = listOf("person", "family").all { "\"$it\"" in h } // pinned: tree.rs map names
-        check(!offered || knows) { "Tree.kt offers undo (menuUndo) but history.rs undo_by doesn't walk the person and family maps" }
+        val knows = listOf("thing", "place").all { "\"$it\"" in h } // pinned: things.rs map names
+        check(!offered || knows) { "Things.kt offers undo (menuUndo) but history.rs undo_by doesn't walk the thing and place maps" }
     }
 }

@@ -64,7 +64,7 @@ object ChangeNotifier {
             .setContentTitle(title).setContentText(text)
             .setVisibility(Notification.VISIBILITY_PRIVATE).setPublicVersion(hidden(ctx, JOINS))
             .setContentIntent(open).setAutoCancel(true).build())
-        for (g in groups) post(("joined:" + g).hashCode(), tr("You're in {group}", "group" to g), tr("Your family's tree is on this phone now."))
+        for (g in groups) post(("joined:" + g).hashCode(), tr("You're in {group}", "group" to g), tr("The shared home is on this phone now."))
         if (gaveUp > 0) post("gave-up".hashCode(), tr("Couldn't find that invite"), tr("Check the code with the person who sent it, or ask for a new one."))
     }
 

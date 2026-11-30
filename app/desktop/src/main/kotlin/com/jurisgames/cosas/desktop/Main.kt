@@ -57,22 +57,23 @@ fun restoreNode(old: KtNode, backup: ByteArray, password: String? = null): Resul
 private fun isWindows() = System.getProperty("os.name").lowercase().contains("win")
 
 /**
- * The tray and window icon: the launcher icon's tree (stem, two branches, three round nodes, roots), white on the
- * same green, drawn from the very paths of app/android/.../ic_launcher_foreground.xml (store/make_icon.py makes both).
+ * The tray and window icon: the launcher icon's open box with a label, white on the
+ * same teal, drawn from the very paths of app/android/.../ic_launcher_foreground.xml (store/make_icon.py makes both).
  * TrayIconTest checks the two stay the same.
  */
 object TrayIcon : Painter() {
     /** The launcher icon's paths, in its 108-unit canvas. */
     val PATHS = listOf(
-        "M54,72 L54,37", "M54,62 C46,60 40,55 38,47", "M54,56 C62,54 68,51 70,47",
-        "M48.5,31 A5.5,5.5 0 1,0 59.5,31 A5.5,5.5 0 1,0 48.5,31", "M31.5,41 A5.5,5.5 0 1,0 42.5,41 A5.5,5.5 0 1,0 31.5,41",
-        "M65.5,41 A5.5,5.5 0 1,0 76.5,41 A5.5,5.5 0 1,0 65.5,41",
-        "M54,72 C50,77 44,79 37,80", "M54,72 C58,77 64,79 71,80", "M54,72 L54,83",
+        "M30,50 L78,50 L78,82 L30,82 Z",
+        "M30,50 L23,38 L47,38 L54,50",
+        "M78,50 L85,38 L61,38 L54,50",
+        "M40,59 L68,59 L68,75 L40,75 Z",
+        "M47,67 L61,67",
     )
     private val parsed by lazy { PATHS.map { androidx.compose.ui.graphics.vector.PathParser().parsePathString(it).toPath() } }
     override val intrinsicSize = Size(64f, 64f)
     override fun DrawScope.onDraw() {
-        drawCircle(Color(0xFF3E7D4F))
+        drawCircle(Color(0xFF2F6F8A))
         val u = size.width / 72f // the icon's 72-unit view (18..90 of the 108 canvas)
         withTransform({ scale(u, u, Offset.Zero); translate(-18f, -18f) }) {
             for (path in parsed) drawPath(path, Color.White, style = androidx.compose.ui.graphics.drawscope.Stroke(5f, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
@@ -195,7 +196,7 @@ fun main(args: Array<String>) {
                     com.jurisgames.cosas.ui.Notice.text = if (ok) tr("Saved “{name}” in {dir}", "name" to f.name, "dir" to (f.parent ?: "")) else tr("Couldn't save the backup")
                 }
             }, onRestoreWith = { bytes, pw -> restoreInto(bytes, pw) }, onExport = { name, _, bytes ->
-                // the tree as one file (GEDCOM or JSON), where the person picks; says how it went (APP-RULE 280)
+                // the home as one file (CSV or JSON), where the person picks; says how it went (APP-RULE 280)
                 val dialog = FileDialog(window, tr("Export"), FileDialog.SAVE).apply { file = name; isVisible = true }
                 dialog.file?.let { File(dialog.directory, it) }?.let { f ->
                     val ok = runCatching { f.writeBytes(bytes) }.isSuccess
@@ -203,13 +204,13 @@ fun main(args: Array<String>) {
                     com.jurisgames.cosas.ui.Notice.text = if (ok) tr("Saved “{name}” in {dir}", "name" to f.name, "dir" to (f.parent ?: "")) else tr("Couldn't save the file")
                 }
             }, onImport = { done ->
-                val dialog = FileDialog(window, tr("Import people (GEDCOM or Cosas file)"), FileDialog.LOAD).apply {
-                    setFilenameFilter { _, n -> n.lowercase().let { it.endsWith(".ged") || it.endsWith(".gedcom") || it.endsWith(".json") } }
+                val dialog = FileDialog(window, tr("Import a Cosas file"), FileDialog.LOAD).apply {
+                    setFilenameFilter { _, n -> n.lowercase().let { it.endsWith(".json") } }
                     isVisible = true
                 }
                 dialog.file?.let { File(dialog.directory, it) }?.let { f ->
-                    // a tree file is text; anything past 50 MB isn't one
-                    if (f.length() > 50L shl 20) com.jurisgames.cosas.ui.Notice.text = tr("That isn't a GEDCOM file or a Cosas file.")
+                    // a Cosas file is text; anything past 50 MB isn't one
+                    if (f.length() > 50L shl 20) com.jurisgames.cosas.ui.Notice.text = tr("That isn't a Cosas file. Export one from Cosas (⋮ › Export) and try again.")
                     else runCatching { f.readBytes() }.onSuccess(done).onFailure { com.jurisgames.cosas.ui.Notice.text = tr("Couldn't read that file") }
                 }
             })

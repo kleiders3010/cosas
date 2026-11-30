@@ -122,7 +122,7 @@ fun JoinDialog(env: Env, prefilled: String?, onJoined: (String) -> Unit, onClose
             TextButton(onClick = { join(link ?: words.joinToString(" ")) }, enabled = !busy && (link != null || words.all { it.isNotBlank() }), modifier = Modifier.testTag("joinGo")) { Text(tr("Join")) }
         },
         dismissButton = { TextButton(onClick = onClose) { Text(tr("Close")) } },
-        title = { Text(tr("Join the family's tree")) },
+        title = { Text(tr("Join a home")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 NameAsk(env.node)
@@ -160,7 +160,7 @@ fun JoinDialog(env: Env, prefilled: String?, onJoined: (String) -> Unit, onClose
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         CircularProgressIndicator(Modifier.width(20.dp), strokeWidth = 2.dp)
                         Column {
-                            Text(tr("Finding the tree…"), modifier = Modifier.testTag("joinFinding")) // one plain line, no jokes (cold UX review U-T21)
+                            Text(tr("Finding the home…"), modifier = Modifier.testTag("joinFinding")) // one plain line, no jokes (cold UX review U-T21)
                             if (slow) Text(tr("This can take a minute, keep the app open"), style = MaterialTheme.typography.bodySmall)
                         }
                     }

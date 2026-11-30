@@ -4,14 +4,14 @@ fn main() {
     kt_engine::sandbox::worker_main_with(|d| {
         let _ = kt_tasks::tasks(d);
         let _ = kt_tasks::normalized(d);
-        // and the tree's (second-pass Sobres audit S3-9 b): every view walks the merged tree once
-        let v = kt_tasks::tree::people(d);
-        let _ = kt_tasks::tree::search(&v, "a");
-        let t = kt_tasks::tree::Tree::read(d);
-        if let Some(p) = v.first() {
-            let _ = t.pedigree(&p.id, kt_tasks::tree::MAX_GENERATIONS);
-            let _ = t.descendants(&p.id, kt_tasks::tree::MAX_GENERATIONS);
+        // and the inventory's (second-pass Sobres audit S3-9 b): every view walks the merged home once
+        use kt_tasks::things as t;
+        let (v, ps) = (t::things(d), t::places(d));
+        let _ = t::search(&v, &ps, "a", "");
+        for p in &ps {
+            let _ = t::place_path(&ps, &p.id);
         }
-        let _ = kt_tasks::tree::export_gedcom(d, "Cosas", true, 2026);
+        let _ = t::totals(&v, &ps, "USD");
+        let _ = t::export_csv(d, &[], "USD");
     });
 }

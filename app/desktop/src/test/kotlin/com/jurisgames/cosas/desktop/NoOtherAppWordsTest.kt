@@ -11,7 +11,7 @@ import java.io.File
  */
 class NoOtherAppWordsTest {
     private val roots = listOf(File("../shared/src/com/jurisgames/cosas/ui"), File("../android/src/main/java/com/jurisgames/cosas"))
-    private val words = Regex("""\b(entry|entries|homes|(?<!at )home|tasks?|budgets?|journals?|anota|anotaciones|casas|(?<!en )casa|tareas?|presupuestos?|diarios?)\b""", RegexOption.IGNORE_CASE) // pinned: other apps' nouns
+    private val words = Regex("""\b(entry|entries|tasks?|budgets?|journals?|recipes?|anota|anotaciones|tareas?|presupuestos?|diarios?|recetas?)\b""", RegexOption.IGNORE_CASE) // pinned: other apps' nouns (home, things and rooms such as the kitchen are Cosas's own)
 
     @Test
     fun noOtherAppsNounsOnScreen() {
