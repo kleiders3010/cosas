@@ -212,20 +212,31 @@ pub fn delete_place(doc: &LoroDoc, id: &str, now_ms: u64) -> Result<Vec<String>>
         }
     }
     m.insert("gone", now_ms.max(1) as i64).map_err(loro)?;
+    // what moved up is kept on the place, so "Put back" from Recently deleted, long after the Undo is gone, brings
+    // its contents back too (U-C14, 2026-11-30: it came back empty)
+    m.insert("moved", moved.join(",").as_str()).map_err(loro)?;
     doc.commit();
     Ok(moved)
 }
 
+/// Bring a deleted place back. `moved` = what the delete moved up (the Undo right after); empty = what the place
+/// kept, and only what is still where the delete put it (something moved since stays where it was put).
 pub fn undo_delete_place(doc: &LoroDoc, id: &str, moved: &[String]) -> Result<()> {
     let m = child(doc, "place", id).ok_or(Error::NotFound)?;
     m.insert("gone", 0i64).map_err(loro)?;
-    for x in moved {
+    let up = s(&m, "in");
+    let kept: Vec<String> = s(&m, "moved").split(',').filter(|x| !x.is_empty()).map(str::to_string).collect();
+    let (list, check) = if moved.is_empty() { (kept, true) } else { (moved.to_vec(), false) };
+    for x in &list {
         if let Some((root, cid)) = x.split_once(':') {
             if let Some(cm) = child(doc, root, cid) {
-                cm.insert("in", id).map_err(loro)?;
+                if !check || (s(&cm, "in") == up && i(&cm, "gone") == 0) {
+                    cm.insert("in", id).map_err(loro)?;
+                }
             }
         }
     }
+    m.insert("moved", "").map_err(loro)?;
     doc.commit();
     Ok(())
 }
@@ -628,6 +639,150 @@ pub fn export_csv(doc: &LoroDoc, head: &[&str], home_cur: &str, semicolon: bool)
     out
 }
 
+/// The CSV's column names in English and Spanish, in export order (`csvHead()` in the app); the import finds
+/// columns by these names, so a sheet with columns moved, removed or added still reads.
+const CSV_HEADS: [[&str; 2]; 11] = [
+    ["name", "nombre"], ["place", "lugar"], ["how many", "cuantos"], ["value each", "valor de cada uno"], ["currency", "moneda"],
+    ["bought", "comprado"], ["warranty until", "garantia hasta"], ["serial number", "numero de serie"], ["tags", "etiquetas"],
+    ["lent to", "prestado a"], ["notes", "notas"],
+];
+
+/// Cells of a CSV text: quotes, doubled quotes and line breaks inside quotes, `sep` between cells.
+fn csv_rows(text: &str, sep: char) -> Vec<Vec<String>> {
+    let mut rows = Vec::new();
+    let (mut row, mut cell, mut quoted, mut chars) = (Vec::new(), String::new(), false, text.chars().peekable());
+    while let Some(c) = chars.next() {
+        match c {
+            '"' if quoted && chars.peek() == Some(&'"') => { cell.push('"'); chars.next(); }
+            '"' if quoted => quoted = false,
+            '"' if cell.is_empty() => quoted = true,
+            c if c == sep && !quoted => row.push(std::mem::take(&mut cell)),
+            '\r' if !quoted => {}
+            '\n' if !quoted => { row.push(std::mem::take(&mut cell)); rows.push(std::mem::take(&mut row)); }
+            c => cell.push(c),
+        }
+        if rows.len() > MAX_THINGS + 1 {
+            break;
+        }
+    }
+    if !cell.is_empty() || !row.is_empty() {
+        row.push(cell);
+        rows.push(row);
+    }
+    rows.retain(|r| r.iter().any(|c| !c.trim().is_empty()));
+    rows
+}
+
+/// "12,50" / "1.234,50" (decimal comma) or "12.50" / "1,234.50" -> cents; anything else 0.
+fn csv_money(t: &str, dec: char) -> i64 {
+    let t: String = t.chars().filter(|c| !c.is_whitespace() && *c != '$' && *c != '€').collect();
+    let thousands = if dec == ',' { '.' } else { ',' };
+    let t = t.replace(thousands, "");
+    let (whole, frac) = t.split_once(dec).unwrap_or((&t, ""));
+    if whole.is_empty() && frac.is_empty() || !whole.chars().all(|c| c.is_ascii_digit()) || !frac.chars().all(|c| c.is_ascii_digit()) || frac.len() > 2 {
+        return 0;
+    }
+    let w: i64 = whole.parse().unwrap_or(0);
+    let f: i64 = format!("{frac:0<2}").parse().unwrap_or(0);
+    w.checked_mul(100).and_then(|x| x.checked_add(f)).unwrap_or(0)
+}
+
+/// A spreadsheet (Cosas's own CSV export, in either language) as a Cosas file for `peek_json` / `import_json`:
+/// places come from the paths (reusing the home's places with the same path), and a row whose name and place are
+/// already here counts as already here, so importing the same sheet twice adds nothing (U-C21, 2026-11-30).
+pub fn csv_as_backup(doc: &LoroDoc, text: &str) -> Result<String> {
+    let bad = || Error::Invalid("not a Cosas file".into());
+    let text = text.trim_start_matches('\u{feff}');
+    let first = text.lines().next().unwrap_or("");
+    let sep = if first.matches(';').count() > first.matches(',').count() { ';' } else { ',' };
+    let dec = if sep == ';' { ',' } else { '.' };
+    let rows = csv_rows(text, sep);
+    let head: Vec<String> = rows.first().ok_or_else(bad)?.iter().map(|h| fold(h)).collect();
+    let col: Vec<Option<usize>> = CSV_HEADS.iter().map(|names| head.iter().position(|h| names.iter().any(|n| fold(n) == *h))).collect();
+    if col[0].is_none() {
+        return Err(bad());
+    }
+    let cell = |r: &[String], k: usize| -> String {
+        let v = col[k].and_then(|i| r.get(i)).map(|c| c.trim().to_string()).unwrap_or_default();
+        // the export put a ' before a cell that would run as a formula
+        if v.starts_with('\'') && v[1..].starts_with(['=', '+', '-', '@']) { v[1..].to_string() } else { v }
+    };
+    let here = places(doc);
+    let mut by_path: BTreeMap<String, String> = here.iter().map(|p| (fold(&place_path(&here, &p.id)), p.id.clone())).collect();
+    let mut new_places: Vec<serde_json::Value> = Vec::new();
+    let here_things: BTreeMap<(String, String), String> = things(doc).into_iter().map(|t| ((fold(&t.name), t.place.clone()), t.id)).collect();
+    let mut out_things = Vec::new();
+    for r in rows.iter().skip(1).take(MAX_THINGS) {
+        let name = cell(r, 0);
+        if name.is_empty() {
+            continue;
+        }
+        // the place path "Garage › Box 3": each level found or made
+        let mut inside = String::new();
+        let mut path = String::new();
+        for part in cell(r, 1).split('›').map(str::trim).filter(|p| !p.is_empty()).take(MAX_DEPTH) {
+            path = if path.is_empty() { part.to_string() } else { format!("{path} › {part}") };
+            let key = fold(&path);
+            let id = match by_path.get(&key) {
+                Some(id) => id.clone(),
+                None => {
+                    if by_path.len() >= MAX_PLACES {
+                        break;
+                    }
+                    let id = new_id();
+                    new_places.push(serde_json::json!({"id": id, "name": part, "in": inside}));
+                    by_path.insert(key, id.clone());
+                    id
+                }
+            };
+            inside = id;
+        }
+        let qty = cell(r, 2).parse::<i64>().unwrap_or(1).max(1);
+        let id = here_things.get(&(fold(&name), inside.clone())).cloned().unwrap_or_else(new_id);
+        let tags: Vec<String> = cell(r, 8).split(';').map(str::trim).filter(|t| !t.is_empty()).map(str::to_string).collect();
+        out_things.push(serde_json::json!({"id": id, "name": name, "in": inside, "qty": qty, "value": csv_money(&cell(r, 3), dec), "cur": cell(r, 4),
+            "bought": clean_date(&cell(r, 5)), "warranty": clean_date(&cell(r, 6)), "serial": cell(r, 7), "tags": tags, "lent": cell(r, 9), "notes": cell(r, 10)}));
+    }
+    Ok(serde_json::json!({"app": "cosas", "v": 1, "places": new_places, "things": out_things}).to_string())
+}
+
+#[cfg(test)]
+mod csv_import_tests {
+    use super::*;
+
+    #[test]
+    fn a_sheet_exported_from_cosas_comes_back_in_either_language_once() {
+        let a = LoroDoc::new();
+        let g = set_place(&a, None, "Garage", "", 1).unwrap();
+        let b = set_place(&a, None, "Caja 3", &g, 1).unwrap();
+        let t = set_thing(&a, None, &Draft { name: "Taladro, \"Bosch\"".into(), place: b.clone(), qty: 2, value: 123_450, cur: "ARS".into(),
+            warranty: "2027-01-02".into(), notes: "=SUM(A1)".into(), tags: vec!["herramientas".into(), "caro".into()], ..Default::default() }, 1).unwrap();
+        lend(&a, &t, "Ana", "2026-11-01").unwrap();
+        let es = ["Nombre", "Lugar", "Cuántos", "Valor de cada uno", "Moneda", "Comprado", "Garantía hasta", "Número de serie", "Etiquetas", "Prestado a", "Notas"];
+        for (semicolon, head) in [(true, es), (false, ["Name", "Place", "How many", "Value each", "Currency", "Bought", "Warranty until", "Serial number", "Tags", "Lent to", "Notes"])] {
+            let csv = format!("\u{feff}{}", export_csv(&a, &head, "EUR", semicolon));
+            let c = LoroDoc::new();
+            let json = csv_as_backup(&c, &csv).unwrap();
+            let r = import_json(&c, &json, 5).unwrap();
+            assert_eq!((r.added, r.places), (1, 2));
+            let x = &things(&c)[0];
+            assert_eq!((x.name.as_str(), x.qty, x.value, x.cur.as_str(), x.warranty.as_str(), x.notes.as_str(), x.lent.as_str()),
+                ("Taladro, \"Bosch\"", 2, 123_450, "ARS", "2027-01-02", "=SUM(A1)", "Ana")); // pinned: every column comes back as it was
+            let tags: BTreeSet<&str> = x.tags.iter().map(String::as_str).collect();
+            assert_eq!(tags, BTreeSet::from(["caro", "herramientas"])); // pinned: tags come back
+            assert_eq!(place_path(&places(&c), &x.place), "Garage › Caja 3");
+            let again = import_json(&c, &csv_as_backup(&c, &csv).unwrap(), 6).unwrap();
+            assert_eq!((again.added, again.places, again.same), (0, 0, 1)); // pinned: the same sheet twice adds nothing
+        }
+        assert!(csv_as_backup(&LoroDoc::new(), "a,b\n1,2\n").is_err()); // pinned: no Name column, not ours
+    }
+
+    #[test]
+    fn money_reads_both_decimal_styles() {
+        assert_eq!((csv_money("1.234,50", ','), csv_money("1,234.50", '.'), csv_money("12", ','), csv_money("abc", '.'), csv_money("1,5", ',')), (123_450, 123_450, 1200, 0, 150)); // pinned: comma or point
+    }
+}
+
 #[cfg(test)]
 mod backup_tests {
     use super::*;
@@ -710,6 +865,24 @@ mod tests {
         undo_delete_place(&doc, &bx, &moved).unwrap();
         assert_eq!(thing(&doc, &drill).unwrap().place, bx);
         assert_eq!(places(&doc).len(), 2);
+    }
+
+    #[test]
+    fn put_back_later_brings_the_contents_that_stayed() {
+        // U-C14: Recently deleted › Put back (no Undo list any more) refills the box with what is still where it went
+        let doc = LoroDoc::new();
+        let garage = set_place(&doc, None, "Garage", "", 1).unwrap();
+        let shed = set_place(&doc, None, "Shed", "", 1).unwrap();
+        let bx = set_place(&doc, None, "Box", &garage, 1).unwrap();
+        let drill = set_thing(&doc, None, &d("Drill", &bx), 2).unwrap();
+        let saw = set_thing(&doc, None, &d("Saw", &bx), 2).unwrap();
+        let loose = set_thing(&doc, None, &d("Rake", &garage), 2).unwrap();
+        delete_place(&doc, &bx, 3).unwrap();
+        set_thing(&doc, Some(&saw), &d("Saw", &shed), 4).unwrap(); // moved on after the delete
+        undo_delete_place(&doc, &bx, &[]).unwrap();
+        assert_eq!(thing(&doc, &drill).unwrap().place, bx); // pinned: back in its box
+        assert_eq!(thing(&doc, &saw).unwrap().place, shed); // pinned: a later move is kept
+        assert_eq!(thing(&doc, &loose).unwrap().place, garage); // pinned: what was never in the box stays out
     }
 
     #[test]

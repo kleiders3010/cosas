@@ -204,8 +204,8 @@ fun main(args: Array<String>) {
                     com.jurisgames.cosas.ui.Notice.text = if (ok) tr("Saved “{name}” in {dir}", "name" to f.name, "dir" to (f.parent ?: "")) else tr("Couldn't save the file")
                 }
             }, onImport = { done ->
-                val dialog = FileDialog(window, tr("Import a Cosas file"), FileDialog.LOAD).apply {
-                    setFilenameFilter { _, n -> n.lowercase().let { it.endsWith(".json") } }
+                val dialog = FileDialog(window, tr("Import a Cosas file or spreadsheet (CSV)"), FileDialog.LOAD).apply {
+                    setFilenameFilter { _, n -> n.lowercase().let { it.endsWith(".json") || it.endsWith(".csv") } }
                     isVisible = true
                 }
                 dialog.file?.let { File(dialog.directory, it) }?.let { f ->

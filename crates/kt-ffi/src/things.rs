@@ -138,6 +138,11 @@ fn now_ms() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0)
 }
 
+/// A Cosas JSON file as it is; anything else read as a spreadsheet exported from Cosas (U-C21).
+fn as_backup(doc: &loro::LoroDoc, text: &str) -> kt_tasks::Result<String> {
+    if text.trim_start().starts_with('{') { Ok(text.to_string()) } else { t::csv_as_backup(doc, text) }
+}
+
 fn imported(r: t::Imported) -> HomeImported {
     HomeImported { added: r.added as u32, same: r.same as u32, skipped: r.skipped as u32, places: r.places as u32, thing_ids: r.thing_ids, place_ids: r.place_ids }
 }
@@ -298,13 +303,13 @@ impl KtNode {
     /// What a Cosas JSON file would bring in. Errors: "not a Cosas file".
     pub fn home_peek_file(&self, list_id: String, bytes: Vec<u8>) -> Result<FilePeek, KtError> {
         let text = String::from_utf8_lossy(&bytes).trim_start_matches('\u{feff}').to_string();
-        self.tread(&list_id, |doc| t::peek_json(doc, &text))?.map(|p| FilePeek { things: p.things as u32, places: p.places as u32, new_things: p.new_things as u32 }).map_err(|_| fail("not a Cosas file"))
+        self.tread(&list_id, |doc| as_backup(doc, &text).and_then(|j| t::peek_json(doc, &j)))?.map(|p| FilePeek { things: p.things as u32, places: p.places as u32, new_things: p.new_things as u32 }).map_err(|_| fail("not a Cosas file"))
     }
 
     /// Add a Cosas JSON file's places and things (a second import of the same file adds nothing).
     pub fn home_import_file(&self, list_id: String, bytes: Vec<u8>) -> Result<HomeImported, KtError> {
         let text = String::from_utf8_lossy(&bytes).trim_start_matches('\u{feff}').to_string();
-        match self.tedit(&list_id, |doc| t::import_json(doc, &text, now_ms())) {
+        match self.tedit(&list_id, |doc| as_backup(doc, &text).and_then(|j| t::import_json(doc, &j, now_ms()))) {
             Ok(r) => Ok(imported(r)),
             Err(e) if matches!(&e, KtError::Failed { msg } if msg.contains("not a")) => Err(fail("not a Cosas file")),
             Err(e) => Err(e),

@@ -14,6 +14,7 @@ import android.os.Build
 import com.jurisgames.cosas.ui.ReminderPrefs
 import com.jurisgames.cosas.ui.warrantyNote
 import com.jurisgames.cosas.ui.warrantyDue
+import com.jurisgames.cosas.ui.warrantyMark
 import com.jurisgames.cosas.ui.tr
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -57,13 +58,22 @@ object Reminders {
             val today = LocalDate.now().toString()
             val posted = ctx.getSharedPreferences("reminders-posted", Context.MODE_PRIVATE)
             if (posted.getString("daily", "") == today) return@runCatching
-            // Cosas: warranties ending in 30 days, in 7 days or today, from every home (none: no reminder)
+            // Cosas: warranties at their month, week or last-day mark not yet posted, from every home (none: no
+            // reminder). Marks are remembered per thing and warranty date, so a missed morning is caught up.
             val day = LocalDate.now()
-            val due = node.lists().flatMap { l ->
-                runCatching { node.warrantySoon(l.id, today, day.plusDays(30).toString()).filter { warrantyDue(it.warranty, day) }.map { it.name to it.warranty } }.getOrDefault(emptyList())
+            val marks = ctx.getSharedPreferences("warranty-marks", Context.MODE_PRIVATE)
+            val hits = node.lists().flatMap { l ->
+                runCatching {
+                    node.warrantySoon(l.id, today, day.plusDays(30).toString()).mapNotNull { t ->
+                        val key = "${l.id}/${t.id}/${t.warranty}"
+                        val was = if (marks.contains(key)) marks.getInt(key, -1) else null
+                        if (warrantyDue(t.warranty, day, was)) Triple(key, warrantyMark(t.warranty, day)!!, t.name to t.warranty) else null
+                    }
+                }.getOrDefault(emptyList())
             }
-            val text = warrantyNote(due) ?: return@runCatching
+            val text = warrantyNote(hits.map { it.third }) ?: return@runCatching
             posted.edit().putString("daily", today).apply()
+            marks.edit().apply { hits.forEach { putInt(it.first, it.second) } }.apply()
             post(ctx, text)
         }
         schedule(ctx)

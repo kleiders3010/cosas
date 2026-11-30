@@ -219,8 +219,9 @@ internal fun blankThing(place: String = "") = ThingDraft("", place, 1, 0, "", ""
 private fun ThingItem.toDraft() = ThingDraft(name, place, qty, value, cur, bought, warranty, serial, notes, tags)
 
 /** Under a thing's name: "Lent to Ana · Garage › Box 3 · ×2"; inside [within] (a place's path) only what is below it. */
-fun thingLine(t: ThingItem, showPlace: Boolean = true, within: String = ""): String = listOfNotNull(
-    t.lent.takeIf { it.isNotEmpty() }?.let { tr("Lent to {name}", "name" to it) }, // first: a one-line row cuts the end (U-C18)
+fun thingLine(t: ThingItem, showPlace: Boolean = true, within: String = "", on: LocalDate = LocalDate.now()): String = listOfNotNull(
+    // first: a one-line row cuts the end (U-C18); with how long it has been out (U-C16)
+    t.lent.takeIf { it.isNotEmpty() }?.let { tr("Lent to {name}", "name" to it) + (lentFor(t.lentOn, on)?.let { " · $it" } ?: "") },
     (if (within.isNotEmpty() && t.path.startsWith("$within › ")) t.path.removePrefix("$within › ") else t.path).takeIf { showPlace && it.isNotEmpty() },
     if (t.qty > 1) "×${t.qty}" else null,
 ).joinToString(" · ")
@@ -413,7 +414,7 @@ private fun HomePaneInner(
                                 .onFailure { say(tr("Couldn't export. Try again.")) }
                         }
                     }
-                    env.onImport?.let { im -> item(tr("Import a Cosas file"), "importFile") { im { bytes -> importing = bytes } } }
+                    env.onImport?.let { im -> item(tr("Import a Cosas file or spreadsheet (CSV)"), "importFile") { im { bytes -> importing = bytes } } }
                     item(tr("Recently deleted"), "menuDeleted") { deletedOpen = true }
                     if (shared && members.size > 1) item(tr("Undo someone's changes…"), "menuUndo", listMenu.undo)
                     HorizontalDivider()
@@ -469,9 +470,45 @@ private fun HomePaneInner(
 }
 
 /** A warranty a reminder is for today: it ends in 30 days, in 7 days, or today. */
-fun warrantyDue(warranty: String, on: LocalDate): Boolean {
-    val w = date(warranty) ?: return false
-    return w == on || w == on.plusDays(7) || w == on.plusDays(30)
+/** "Lent out": what has been away longest first (the one to ask back), undated ones last (U-C16). */
+fun lentOldestFirst(all: List<ThingItem>): List<ThingItem> =
+    all.filter { it.lent.isNotEmpty() }.sortedWith(compareBy({ it.lentOn.isEmpty() }, { it.lentOn }))
+
+/** How long something has been lent: "since today", "3 days", "2 weeks", "4 months"; null = no date. */
+fun lentFor(lentOn: String, on: LocalDate): String? {
+    val d = date(lentOn) ?: return null
+    val days = java.time.temporal.ChronoUnit.DAYS.between(d, on)
+    return when {
+        days <= 0 -> tr("since today")
+        days == 1L -> tr("1 day")
+        days < 14 -> tr("{n} days", "n" to days)
+        days < 61 -> tr("{n} weeks", "n" to days / 7)
+        days < 730 -> tr("{n} months", "n" to days / 30)
+        else -> tr("{n} years", "n" to days / 365)
+    }
+}
+
+fun warrantyDue(warranty: String, on: LocalDate, posted: Int? = null): Boolean {
+    val m = warrantyMark(warranty, on) ?: return false
+    return posted == null || m < posted
+}
+
+/**
+ * Which reminder a warranty is at on `on`: 30 (a month or less left), 7 (a week or less), 0 (the last day); null =
+ * more than 30 days left, ended, or no date. The daily reminder posts a mark once (remembered per thing), so a
+ * morning the phone was off is caught up the next day, and one added with 5 days left still gets its week reminder
+ * (U-C24, 2026-11-30; it used to ring only on exactly day 30, 7 and 0).
+ */
+fun warrantyMark(warranty: String, on: LocalDate): Int? {
+    val w = date(warranty) ?: return null
+    val d = java.time.temporal.ChronoUnit.DAYS.between(on, w)
+    return when {
+        d < 0 -> null
+        d == 0L -> 0
+        d <= 7 -> 7
+        d <= 30 -> 30
+        else -> null
+    }
 }
 
 /** The day's reminder: "Warranty ends soon: Drill (Dec 10), Fridge (Dec 29)"; null = none. */
@@ -522,12 +559,12 @@ private fun ThingList(env: Env, list: ListItem, accent: Color, place: String, on
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             Button(onClick = onAdd, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("addFirst")) { Text(tr("Add the first thing")) }
             OutlinedButton(onClick = onPlaces, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("placesFirst")) { Text(tr("Set up rooms and boxes")) }
-            onImport?.let { im -> TextButton(onClick = im, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("importFirst")) { Text(tr("Import a Cosas file")) } }
+            onImport?.let { im -> TextButton(onClick = im, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("importFirst")) { Text(tr("Import a Cosas file or spreadsheet (CSV)")) } }
         }
         return
     }
     val shown = when (only) {
-        "lent" -> all.filter { it.lent.isNotEmpty() }
+        "lent" -> lentOldestFirst(all)
         "warranty" -> soon.filter { s -> all.any { it.id == s.id } }
         else -> all
     }
@@ -784,25 +821,62 @@ private fun SameThingDialog(name: String, same: ThingItem, onClose: () -> Unit, 
 
 // ---- places ----------------------------------------------------------------------------------
 
+/** Above this many places the chooser and the Places dialog get a search field (U-C23). */
+const val PLACE_SEARCH_FROM = 15
+
+/** The places whose name or path has every typed word (accents and case ignored); all of them when nothing is typed. */
+fun placeMatches(places: List<PlaceItem>, q: String): List<PlaceItem> {
+    val words = foldLocal(q).split(' ').filter { it.isNotEmpty() }
+    if (words.isEmpty()) return places
+    return places.filter { p -> val hay = foldLocal(p.path.ifEmpty { p.name }); words.all { it in hay } }
+}
+
+/** Indent per level, stopping at 4 levels so a deep box keeps room for its name on a small phone (U-C23). */
+fun placeIndent(depth: Int): Int = depth.coerceIn(0, 4) * 16
+
+/** What a row shows under a place's name: where it is, when the indent no longer says it (deep or a search hit). */
+fun placeWhere(p: PlaceItem, searching: Boolean): String? =
+    p.path.substringBeforeLast(" › ", "").takeIf { it.isNotEmpty() && (searching || p.depth.toInt() > 4) }
+
+@Composable
+private fun PlaceSearch(q: String, onQ: (String) -> Unit) {
+    OutlinedTextField(q, onQ, singleLine = true, placeholder = { Text(tr("Find a place")) }, leadingIcon = { Icon(Ic.Search, null) },
+        modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp).testTag("placeSearch"))
+}
+
+@Composable
+private fun PlaceName(p: PlaceItem, searching: Boolean, bold: Boolean = false) {
+    Column(Modifier.fillMaxWidth()) {
+        Text(p.name, fontWeight = if (bold) FontWeight.SemiBold else null)
+        placeWhere(p, searching)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+    }
+}
+
 /** Pick a place: every place indented under the one it is in, and "No place". */
 @Composable
 fun PlaceChooser(places: List<PlaceItem>, title: String, current: String, onClose: () -> Unit, onPick: (String) -> Unit) {
+    var q by rememberSaveable { mutableStateOf("") }
+    val shown = placeMatches(places, q)
     AlertDialog(
         onDismissRequest = onClose,
         title = { Text(title) },
         text = {
+            Column {
+            if (places.size > PLACE_SEARCH_FROM) PlaceSearch(q) { q = it }
             LazyColumn(Modifier.fillMaxWidth().heightIn(max = 420.dp)) {
-                item {
+                if (q.isBlank()) item {
                     TextButton(onClick = { onPick("") }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("pickNoPlace")) {
                         Text(tr("No place"), Modifier.fillMaxWidth(), fontWeight = if (current.isEmpty()) FontWeight.SemiBold else null)
                     }
                 }
-                items(places, key = { it.id }) { p ->
-                    TextButton(onClick = { onPick(p.id) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(start = (p.depth.toInt() * 16).dp).testTag("pick-" + p.name)) {
-                        Text(p.name, Modifier.fillMaxWidth(), fontWeight = if (p.id == current) FontWeight.SemiBold else null)
+                items(shown, key = { it.id }) { p ->
+                    TextButton(onClick = { onPick(p.id) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(start = (if (q.isBlank()) placeIndent(p.depth.toInt()) else 0).dp).testTag("pick-" + p.name)) {
+                        PlaceName(p, q.isNotBlank(), bold = p.id == current)
                     }
                 }
+                if (places.isNotEmpty() && shown.isEmpty()) item { Text(tr("No place is called that."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 if (places.isEmpty()) item { Text(tr("No places yet. Add rooms and boxes in ⋮ › Places."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            }
             }
         },
         confirmButton = {},
@@ -817,16 +891,18 @@ private fun PlacesDialog(env: Env, list: ListItem, onClose: () -> Unit, onOpen: 
     val places = remember(node, env.version, list.id) { runCatching { node.places(list.id) }.getOrDefault(emptyList()) }
     var editing by remember { mutableStateOf<PlaceItem?>(null) }
     var adding by remember { mutableStateOf<String?>(null) } // the place a new one goes inside
+    var q by rememberSaveable { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onClose,
         title = { Text(tr("Places")) },
         text = {
             Column {
                 Text(tr("Rooms, shelves and boxes. A place can be inside another: House › Garage › Box 3."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (places.size > PLACE_SEARCH_FROM) PlaceSearch(q) { q = it }
                 LazyColumn(Modifier.fillMaxWidth().heightIn(max = 380.dp)) {
-                    items(places, key = { it.id }) { p ->
-                        Row(Modifier.fillMaxWidth().padding(start = (p.depth.toInt() * 16).dp), verticalAlignment = Alignment.CenterVertically) {
-                            TextButton(onClick = { onOpen(p.id) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("openPlace-" + p.name)) { Text(p.name, Modifier.fillMaxWidth()) }
+                    items(placeMatches(places, q), key = { it.id }) { p ->
+                        Row(Modifier.fillMaxWidth().padding(start = (if (q.isBlank()) placeIndent(p.depth.toInt()) else 0).dp), verticalAlignment = Alignment.CenterVertically) {
+                            TextButton(onClick = { onOpen(p.id) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("openPlace-" + p.name)) { PlaceName(p, q.isNotBlank()) }
                             IconButton(onClick = { adding = p.id }, modifier = Modifier.testTag("addInside-" + p.name)) { Icon(Ic.Add, tr("Add a place inside {name}", "name" to p.name)) }
                             IconButton(onClick = { editing = p }, modifier = Modifier.testTag("editPlace-" + p.name)) { Icon(Ic.Edit, tr("Edit {name}", "name" to p.name)) }
                         }
@@ -1148,7 +1224,7 @@ private const val PAGE_STYLE = "<style>body{font-family:sans-serif;font-size:12p
     ".label b{display:block;font-size:16px;margin-top:6px}.foot{margin-top:18px;font-size:10px;color:#777}</style>"
 
 private fun page(title: String, body: String): String {
-    val foot = tr("Printed on {date} from Cosas.", "date" to LocalDate.now().toString())
+    val foot = tr("Printed on {date} from Cosas.", "date" to shortDate(LocalDate.now().toString()))
     return "<html><head><meta charset=\"utf-8\">$PAGE_STYLE</head><body><h1>${esc(title)}</h1>$body<p class=\"foot\">${esc(foot)}</p></body></html>"
 }
 
@@ -1157,21 +1233,36 @@ private fun page(title: String, body: String): String {
  * value, bought, warranty, serial; totals per currency at the end. Never notes or who borrowed what.
  */
 fun listHtml(title: String, things: List<ThingItem>, homeCur: String): String {
-    val sb = StringBuilder("<table><tr>")
-    for (h in listOf(tr("Name"), tr("Place"), tr("How many"), tr("Value"), tr("Bought"), tr("Warranty until"), tr("Serial number"))) sb.append("<th>").append(esc(h)).append("</th>")
-    sb.append("</tr>")
-    for (t in things) {
-        val v = if (t.value > 0) moneyText(times(t.value, t.qty), t.cur.ifEmpty { homeCur }) else ""
-        sb.append("<tr><td>").append(esc(t.name)).append("</td><td>").append(esc(t.path)).append("</td><td class=\"n\">").append(t.qty)
-            .append("</td><td class=\"n\">").append(esc(v)).append("</td><td>").append(esc(t.bought)).append("</td><td>").append(esc(t.warranty))
-            .append("</td><td>").append(esc(t.serial)).append("</td></tr>")
+    // room by room, as an insurer's form goes (U-C17): each top place its own table and subtotal, no place last
+    val rooms = things.groupBy { it.path.substringBefore(" › ") }.toList()
+        .sortedWith(compareBy({ it.first.isEmpty() }, { it.first.lowercase(Lang.locale) }))
+    val sb = StringBuilder()
+    val head = listOf(tr("Name"), tr("Place"), tr("How many"), tr("Value each"), tr("Value of all"), tr("Bought"), tr("Warranty until"), tr("Serial number"))
+    for ((room, list) in rooms) {
+        if (rooms.size > 1) sb.append("<h2>").append(esc(room.ifEmpty { tr("No place") })).append("</h2>")
+        sb.append("<table><tr>")
+        for (h in head) sb.append("<th>").append(esc(h)).append("</th>")
+        sb.append("</tr>")
+        for (t in list.sortedWith(compareBy({ it.path.lowercase(Lang.locale) }, { it.name.lowercase(Lang.locale) }))) {
+            val cur = t.cur.ifEmpty { homeCur }
+            val each = if (t.value > 0) moneyText(t.value, cur) else ""
+            val all = if (t.value > 0) moneyText(times(t.value, t.qty), cur) else ""
+            sb.append("<tr><td>").append(esc(t.name)).append("</td><td>").append(esc(t.path)).append("</td><td class=\"n\">").append(t.qty)
+                .append("</td><td class=\"n\">").append(esc(each)).append("</td><td class=\"n\">").append(esc(all))
+                .append("</td><td>").append(esc(if (t.bought.isEmpty()) "" else shortDate(t.bought))).append("</td><td>").append(esc(if (t.warranty.isEmpty()) "" else shortDate(t.warranty)))
+                .append("</td><td>").append(esc(t.serial)).append("</td></tr>")
+        }
+        sb.append("</table>")
+        if (rooms.size > 1) for ((cur, cents) in sums(list, homeCur)) sb.append("<p><b>").append(esc(tr("Subtotal: {sum}", "sum" to moneyText(cents, cur)))).append("</b></p>")
     }
-    sb.append("</table>")
     if (things.isEmpty()) sb.append("<p>").append(esc(tr("Nothing here yet"))).append("</p>")
-    val totals = things.filter { it.value > 0 }.groupBy { it.cur.ifEmpty { homeCur } }.mapValues { (_, v) -> v.fold(0L) { a, x -> val s = a + times(x.value, x.qty); if (s < a) Long.MAX_VALUE else s } }
-    for ((cur, cents) in totals) sb.append("<h2>").append(esc(tr("Total: {sum}", "sum" to moneyText(cents, cur)))).append("</h2>")
+    for ((cur, cents) in sums(things, homeCur)) sb.append("<h2>").append(esc(tr("Total: {sum}", "sum" to moneyText(cents, cur)))).append("</h2>")
     return page(title, sb.toString())
 }
+
+/** Value × how many, added per currency (never wraps negative). */
+private fun sums(things: List<ThingItem>, homeCur: String): Map<String, Long> =
+    things.filter { it.value > 0 }.groupBy { it.cur.ifEmpty { homeCur } }.mapValues { (_, v) -> v.fold(0L) { a, x -> val s = a + times(x.value, x.qty); if (s < a) Long.MAX_VALUE else s } }
 
 /** A QR code as an SVG drawing (no image files: the page prints anywhere). */
 fun qrSvg(text: String, px: Int = 140): String {
