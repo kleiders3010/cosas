@@ -587,8 +587,8 @@ private fun ThingList(env: Env, list: ListItem, accent: Color, place: String, on
             }
         }
         FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (all.any { it.lent.isNotEmpty() }) FilterChip(only == "lent", { only = if (only == "lent") "" else "lent" }, label = { Text(tr("Lent out")) }, modifier = Modifier.testTag("chipLent"))
-            if (soon.isNotEmpty()) FilterChip(only == "warranty", { only = if (only == "warranty") "" else "warranty" }, label = { Text(tr("Warranty ends soon ({n})", "n" to soon.size)) }, modifier = Modifier.testTag("chipWarranty"))
+            if (only == "lent" || all.any { it.lent.isNotEmpty() }) FilterChip(only == "lent", { only = if (only == "lent") "" else "lent" }, label = { Text(tr("Lent out")) }, modifier = Modifier.testTag("chipLent"))
+            if (only == "warranty" || soon.isNotEmpty()) FilterChip(only == "warranty", { only = if (only == "warranty") "" else "warranty" }, label = { Text(tr("Warranty ends soon ({n})", "n" to soon.size)) }, modifier = Modifier.testTag("chipWarranty"))
         }
         val inner = places.filter { it.inside == place }
         val words = foldLocal(query).split(' ').filter { it.isNotEmpty() }
