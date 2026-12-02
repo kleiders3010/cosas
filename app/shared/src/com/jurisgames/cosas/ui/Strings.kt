@@ -40,6 +40,7 @@ fun userError(e: Throwable?, fallback: String): String {
 
 /** The engine's messages that reach people, in the app's own words (the keys are the engine's text). */
 val CORE_WORDS: Map<String?, String> = mapOf(
+    "someone already joined, so it stays shared" to "Someone already joined, so it stays shared.", // built: the engine's message (unshare_list), matched in userError
     "not a backup file" to "This isn't a Cosas backup file.", // built: the engine's message, matched in userError
     "wrong backup password" to "Wrong backup password.", // built: the engine's message, matched in userError
     "password too short" to "The password is too short.", // built: the engine's message, matched in userError
@@ -69,6 +70,10 @@ val ES: Map<String, String> = mapOf(
     "Undo someone's changes…" to "Deshacer cambios de alguien…",
     "Invite made. Waiting for someone to join." to "Invitación creada. Esperando que alguien se una.",
     "Show invite" to "Ver invitación",
+    "Stop sharing" to "Dejar de compartir",
+    "{name} is on this device only again. The invite no longer opens it." to "{name}: otra vez solo en este dispositivo. La invitación ya no la abre.",
+    "Couldn't stop sharing" to "No se pudo dejar de compartir",
+    "Someone already joined, so it stays shared." to "Alguien ya se unió, así que se sigue compartiendo.",
     "Delete {name} for everyone?" to "¿Borrar {name} para todos?",
     "Delete for everyone" to "Borrar para todos",
     "Someone" to "Alguien",
@@ -440,7 +445,7 @@ val ES: Map<String, String> = mapOf(
     "The list has names, places, values and warranties; never notes or who borrowed what." to "La lista tiene nombres, lugares, valores y garantías; nunca notas ni quién pidió prestado qué.",
     "The list of the whole home" to "La lista de toda la casa",
     "The list of {place}" to "La lista de {place}",
-    "The people you invite see everything in this home and add and move things from their own phones. No account. Once shared, the home stays shared." to "Las personas que invitás ven todo lo de esta casa y agregan y mueven cosas desde sus teléfonos. Sin cuenta. Una vez compartida, la casa sigue compartida.",
+    "The people you invite see everything in this home and add and move things from their own phones. No account. Until someone joins, you can stop sharing; after that the home stays shared." to "Las personas que invitás ven todo lo de esta casa y agregan y mueven cosas desde sus teléfonos. Sin cuenta. Hasta que alguien se una, podés dejar de compartirla; después la casa sigue compartida.",
     "There is already “{name}” here." to "Ya hay “{name}” acá.",
     "These devices have your homes and get every change." to "Estos dispositivos tienen tus casas y reciben cada cambio.",
     "This device already has a home. Restoring adds the backup's things to the home with the same name (or as a new home). Nothing here is removed, and a shared home is joined again with an invite." to "Este dispositivo ya tiene una casa. Restaurar agrega las cosas de la copia a la casa con el mismo nombre (o como casa nueva). No se borra nada de acá, y a una casa compartida se vuelve a entrar con una invitación.",

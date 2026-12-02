@@ -268,6 +268,19 @@ private fun Home(env: Env, openedCode: String?) {
         },
         rename = { dialog = Dialog.Rename },
         style = { dialog = Dialog.Style },
+        // while nobody has joined, sharing can be taken back (Olla U-O8, APP-RULE 152); Undo shares it again
+        stopShare = {
+            current?.let { l ->
+                runCatching { node.unshareList(l.id) }.onSuccess { p ->
+                    open(p)
+                    env.changed()
+                    scope.launch {
+                        val r = snackbar.showSnackbar(tr("{name} is on this device only again. The invite no longer opens it.", "name" to l.name), actionLabel = tr("Undo"), duration = SnackbarDuration.Long)
+                        if (r == SnackbarResult.ActionPerformed) share(p)
+                    }
+                }.onFailure { e -> scope.launch { snackbar.showSnackbar(userError(e, tr("Couldn't stop sharing"))) } }
+            }
+        },
         undo = { dialog = Dialog.Undo },
         delete = { current?.let(::deleteList) },
         openTree = ::open,
@@ -395,7 +408,7 @@ private fun Home(env: Env, openedCode: String?) {
         AlertDialog(
             onDismissRequest = { askShare = null },
             title = { Text(tr("Share “{name}” with your household?", "name" to l.name)) },
-            text = { Text(tr("The people you invite see everything in this home and add and move things from their own phones. No account. Once shared, the home stays shared.")) },
+            text = { Text(tr("The people you invite see everything in this home and add and move things from their own phones. No account. Until someone joins, you can stop sharing; after that the home stays shared.")) },
             confirmButton = { TextButton(onClick = { askShare = null; share(l) }, modifier = Modifier.testTag("shareGo")) { Text(tr("Create invite")) } },
             dismissButton = { TextButton(onClick = { askShare = null }) { Text(tr("Cancel")) } },
             modifier = Modifier.testTag("shareAsk"),
@@ -404,7 +417,7 @@ private fun Home(env: Env, openedCode: String?) {
 }
 
 class MenuActions(val join: () -> Unit, val linkThis: () -> Unit, val linkCode: () -> Unit, val settings: () -> Unit, val feedback: () -> Unit, val devices: () -> Unit = {}, val deleted: () -> Unit = {})
-class ListActions(val share: () -> Unit, val rename: () -> Unit, val style: () -> Unit, val undo: () -> Unit, val delete: () -> Unit, val openTree: ((ListItem) -> Unit)? = null)
+class ListActions(val share: () -> Unit, val rename: () -> Unit, val style: () -> Unit, val undo: () -> Unit, val delete: () -> Unit, val stopShare: () -> Unit = {}, val openTree: ((ListItem) -> Unit)? = null)
 
 @Composable
 private fun SidebarRow(l: ListItem?, selected: Boolean, label: String? = null, onClick: () -> Unit) {

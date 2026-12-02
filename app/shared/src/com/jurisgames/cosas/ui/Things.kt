@@ -431,6 +431,7 @@ private fun HomePaneInner(
             Row(pad.testTag("waitingJoin"), verticalAlignment = Alignment.CenterVertically) {
                 Text(tr("Invite made. Waiting for someone to join."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f, fill = false))
                 TextButton(onClick = listMenu.share) { Text(tr("Show invite")) }
+                TextButton(onClick = listMenu.stopShare, modifier = Modifier.testTag("stopShare")) { Text(tr("Stop sharing")) }
             }
         }
         if (shared && members.size > 1) {
