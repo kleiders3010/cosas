@@ -375,7 +375,7 @@ private fun Home(env: Env, openedCode: String?) {
         // A device link never comes prefilled from a link: linking hands over every tree, so the code is typed or
         // scanned here, from the other device's own screen (safety audit round 4, T6).
         Dialog.LinkThis -> LinkThisDialog(env, opened?.contains("/link") == true, scope) { dialog = null }
-        Dialog.LinkCode -> runCatching { node.linkCode() }.getOrNull()?.let { info ->
+        Dialog.LinkCode -> remember { runCatching { node.linkCode() }.getOrNull() }?.let { info -> // once per opening: a new code on every redraw changed it under his eyes when he tapped Copy (2026-12-06)
             CodeDialog(tr("Show a link code"), tr("On your other device, open Cosas and tap Enter a link code (on its first screen or in its menu), then type this code or scan it."), info, env.onShare, codeLabel = tr("Or type this code there")) { dialog = null }
         }
         Dialog.Devices -> DevicesDialog(env) { dialog = null }
